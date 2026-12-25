@@ -56,6 +56,7 @@ test('Main chat review, separate start and all three amendment decisions',async(
       globalThis.fetch=(url,opts)=>{
         if(!String(url).endsWith('/chat'))return original(url,opts)
         const request=JSON.parse(opts.body)
+        if(request.format?.type==='array')return Response.json({message:{content:'[]'}})
         const content=request.format?JSON.stringify(blueprint):'Change SQLite and the form. Test saved notes.'
         return Response.json({message:{content}})
       }
@@ -82,6 +83,11 @@ test('Main chat review, separate start and all three amendment decisions',async(
     await page.getByRole('checkbox').check()
     await click('Start development')
     await page.getByText(/Development authorized/).waitFor()
+    await click('Close')
+    await click('Activity')
+    await page.getByText(/Unsupported assignment/).waitFor()
+    await click('Close')
+    await click('Plan')
     async function change(text,choice){
       await page.getByLabel('Change request').fill(text)
       await click('Show impact')

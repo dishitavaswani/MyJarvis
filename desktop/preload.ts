@@ -1,11 +1,15 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {Blueprint,Plan} from '../core/plans'
+import type {Run,Coordinator} from '../core/coordinator'
 export type Project = {id:number,name:string,updated:number|null,latest:number|null,excerpt:string|null}
 export type Source = {id:number,scope:number,name:string}
 export type Fact = {id:number,text:string,source:number|null}
 export type Message = {id:number,role:'user'|'assistant', content:string, time:number,sources?:Source[], archived?:number}
 export type State = {scope:number,messages:Message[], draft:string, muted:boolean}
 const bridge = {
+  summaries:():Promise<ReturnType<Coordinator['summaries']>>=>ipcRenderer.invoke('summaries'),
+  activity:(project:number):Promise<Run|undefined>=>ipcRenderer.invoke('activity',project),
+  control:(project:number,revision:number,action:string):Promise<Run>=>ipcRenderer.invoke('control',{project,revision,action}),
   plan: ():Promise<{plan:Plan|null,ideas:string[]}>=>ipcRenderer.invoke('plan'),
   folder: ():Promise<string>=>ipcRenderer.invoke('folder'),
   outline: ():Promise<Blueprint>=>ipcRenderer.invoke('outline'),

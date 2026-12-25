@@ -46,3 +46,7 @@ Use the header selector for Main chat and project chats. New project creates a c
 Open Plan from the header. Choose Draft from chat or enter the blueprint manually. Check the handoff summary, decisions and unresolved questions. Choose the folder and approve the plan. Expand each document for review. Confirm review and select Start development to record authorization.
 
 Use Revise plan to correct a document through its source fields. For new scope, enter a change request and choose Show impact. Add to current plan opens an editable amendment. Save for later keeps the idea in the project. Discard removes it. Review and approve the amendment before authorizing the revised work.
+
+## Phase 5 activity
+
+After Start development, close Plan and open Activity. The right panel displays the current assignment, queued files and check results. Expand a proposal or repair for side-by-side source comparisons. Pause to interrupt work and Resume to continue. Interrupted work reopens paused. Conflict shows the owner and staged versions. Recheck owner edits after resolving the overlap. Checked means static verification has finished. The browser walkthrough and first build review follow in Phase 6.

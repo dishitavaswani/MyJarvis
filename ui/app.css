@@ -62,3 +62,10 @@ dialog p,dialog form{margin:12px 0}
 .source,.saveFact{color:#69dded;margin-top:8px}
 textarea{min-width:0}
 @media(max-width:850px){header>b,header>svg{display:none}header{gap:4px;padding:10px}nav button,header button{padding:6px}}
+.activity{margin-right:0;max-height:100vh;height:100vh;width:min(860px,96vw);border-radius:18px 0 0 18px}
+.activity .entry{margin:14px 0}
+.activity summary{cursor:pointer;padding:10px 0}
+.versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.versions pre{background:#19222d;padding:12px;white-space:pre-wrap;font:14px/1.5 Consolas,monospace}
+.activity button{border:1px solid #364958;margin:10px 0}
+.activity .dialogTitle button{margin-left:auto}

@@ -68,13 +68,29 @@ app.whenReady().then(()=>{
     available()
     const selected=chat.plans.current(scope)?.folder??folder
     const plan=chat.plans.approve(scope,revision,name,selected,blueprint,idea)
+    chat.coordinator.supersede(plan.project)
     folder=''
     return plan
   })
   handle('start',({project,revision})=>{
     available()
     if(scope===1||project!==scope)throw Error('Open the reviewed project')
-    return chat.plans.start(scope,revision)
+    const plan=chat.plans.start(scope,revision)
+    chat.coordinator.start(scope,revision)
+    return plan
+  })
+  handle('activity',project=>{
+    if(project!==scope||scope===1)throw Error('Open the project')
+    return chat.coordinator.status(project)
+  })
+  handle('summaries',()=>{
+    mainOnly()
+    return chat.coordinator.summaries()
+  })
+  handle('control',({project,revision,action})=>{
+    if(project!==scope||scope===1)throw Error('Open the project')
+    chat.coordinator.control(project,revision,action)
+    return chat.coordinator.status(project)
   })
   handle('idea',({idea,save})=>chat.plans.idea(scope,idea,save))
   async function generate(instruction:string,input:string,structured=false){

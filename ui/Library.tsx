@@ -15,6 +15,7 @@ export function Library({scope,projects,disabled,navigate,create,reload,selectio
   const [panel,setPanel]=useState<Panel>('Search')
   const [input,setInput]=useState('')
   const [facts,setFacts]=useState<Fact[]>([])
+  const [runs,setRuns]=useState<Awaited<ReturnType<typeof api.summaries>>>([])
   const [current,setCurrent]=useState<Fact>()
   const [matches,setMatches]=useState<(Source & {content:string,time:number})[]>([])
   const [error,setError]=useState('')
@@ -29,6 +30,7 @@ export function Library({scope,projects,disabled,navigate,create,reload,selectio
     setMatches([])
     dialog.current?.showModal()
     if(next==='Memory')api.facts().then(setFacts).catch(()=>setError('Unable to load memory.'))
+    if(next==='Last activity')api.summaries().then(setRuns).catch(()=>setError('Unable to load worker status.'))
   }
   useEffect(()=>{if(dialog.current?.open)field.current?.focus()},[panel])
   function close(){dialog.current?.close()}
@@ -75,9 +77,12 @@ export function Library({scope,projects,disabled,navigate,create,reload,selectio
     <dialog aria-label={panel} ref={dialog}>
       <div className="dialogTitle"><h2>{panel}</h2><button aria-label="Close" onClick={close}><X/></button></div>
       {panel==='Last activity'&&<>
-        <p>Most recent chat activity on this PC</p>
+        <p>Latest local work and chat activity</p>
         {projects.slice(1).map(p=><button className="entry" key={p.id} onClick={()=>{close();navigate(p.id,p.latest??undefined)}}>
           <b>{p.name}</b>{p.updated?new Date(p.updated).toLocaleString():'No recent messages'}
+          {runs.filter(run=>run.project===p.id).map(run=><div key={run.revision}>
+            v{run.revision} · {run.state} · {run.passed}/{run.total} checked · {new Date(run.updated).toLocaleString()}
+          </div>)}
           {p.excerpt&&<div>{p.excerpt}</div>}</button>)}
         {projects.length===1&&<p>Create a project to track its activity.</p>}
       </>}

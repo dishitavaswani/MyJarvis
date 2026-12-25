@@ -1,5 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {Plans} from './plans'
+import {Coordinator} from './coordinator'
 import type {Message,State,Fact,Project,Source} from '../desktop/preload'
 
 function label(value:unknown,max:number){
@@ -8,11 +9,13 @@ function label(value:unknown,max:number){
 }
 
 export class Chat {
+  readonly coordinator:Coordinator
   readonly plans:Plans
   private db:DatabaseSync
   constructor(path:string){
     this.db=new DatabaseSync(path)
     this.plans=new Plans(this.db)
+    this.coordinator=new Coordinator(this.db,this.plans)
     this.transaction(()=>{
       this.db.exec(`
         CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, role TEXT, content TEXT, time INTEGER);

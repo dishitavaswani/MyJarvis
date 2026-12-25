@@ -59,12 +59,7 @@ def run(folder, sid, command):
         kernel.DeleteProcThreadAttributeList(attrs)
 
 
-def probe(root, sid):
-    work = root / "work"
-    work.mkdir()
-    outside = root / "outside"
-    outside.mkdir()
-    (outside / "sample").write_text("outside")
+def grant(work, sid):
     label = c.c_wchar_p()
     check(advapi.ConvertSidToStringSidW(sid, c.byref(label)))
     try:
@@ -72,6 +67,15 @@ def probe(root, sid):
                        check=True, stdout=subprocess.DEVNULL)
     finally:
         kernel.LocalFree(label)
+
+
+def probe(root, sid):
+    work = root / "work"
+    work.mkdir()
+    outside = root / "outside"
+    outside.mkdir()
+    (outside / "sample").write_text("outside")
+    grant(work, sid)
     subprocess.run(["cmd", "/d", "/c", "mklink", "/J", "link", str(outside)],
                    cwd=work, check=True, stdout=subprocess.DEVNULL)
     for prefix in ("", "cmd.exe /d /c "):
@@ -85,7 +89,7 @@ def probe(root, sid):
             print(prefix or "direct", path, "read/write blocked")
 
 
-if __name__ == "__main__":
+def isolated(callback):
     if c.sizeof(ptr) != 8 or not __debug__:
         raise RuntimeError("Run with standard x64 Python and assertions enabled")
     name = "MyJarvis.Probe." + uuid.uuid4().hex
@@ -94,9 +98,13 @@ if __name__ == "__main__":
     if result:
         raise c.WinError(result)
     try:
-        with tempfile.TemporaryDirectory(dir=".phase1") as directory:
-            probe(Path(directory).resolve(), sid)
+        with tempfile.TemporaryDirectory() as directory:
+            callback(Path(directory).resolve(), sid)
     finally:
         advapi.FreeSid(sid)
         if userenv.DeleteAppContainerProfile(name):
             raise RuntimeError("Could not remove temporary profile " + name)
+
+
+if __name__ == "__main__":
+    isolated(probe)

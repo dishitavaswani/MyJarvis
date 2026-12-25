@@ -37,3 +37,11 @@ The Plan dialog drafts nine editable fields locally. Main chat approval creates 
 All six npm tests passed. The two planning tests verified the handoff, project isolation, six documents, persistence after reopening SQLite, changed-file rejection, stale and cross-project authorization rejection and all three amendment choices. The Electron planning test supplied fixture responses and a temporary directory in place of the native picker. A separate live Qwen 3.5 4B smoke test produced all nine fields for the tracker brief. The native picker was not manually exercised.
 
 Phase 5 should call Plans.requireDevelopment for the exact revision before dispatch and recheck before applying work. Implement restricted workers, activity, tests, repair limits and conflict recovery. Keep automatic execution disabled until containment is verified.
+
+## Phase 5 managed development
+
+Start development now queues one authorized revision. The lead assigns small local web tasks to OpenCode. Activity shows static check evidence, repairs and owner conflicts. Main chat Last activity shows timestamped run summaries. The staged copy and checkpoints live in SQLite. The owner directory receives no generated code at this stage.
+
+All ten npm tests passed. Controlled tests covered two failed repairs with a coordinator restart during verification, preservation of the last checked copy, pause and resume, conflict evidence, hard links, invalid paths, stale approvals, parsing without execution, and child and junction isolation. The Electron test checked a blocked assignment in Activity. A real disposable Hello World run passed with local Qwen 4B, OpenCode and 7B. The first smoke run stalled on stdin. Explicitly closing the input stream resolved it.
+
+Next is Phase 6. Add end-to-end tracker checks, browser walkthrough, isolated launch, first review and safe application. Revalidate the full revision and baseline when materializing files. Static checks alone do not authorize preview or application. Code generation is currently limited to the web files listed in Architecture. No general shell access.

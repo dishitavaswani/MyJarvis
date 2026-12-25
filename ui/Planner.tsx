@@ -87,7 +87,7 @@ export function Planner({name,disabled,navigate}:{name:string,disabled:boolean,n
             {Object.entries(plan.documents).map(([file,content])=><details key={file}>
               <summary>{file}</summary><pre>{content}</pre>
             </details>)}
-            {plan.started?<p>Development authorized for v{plan.revision}. Worker execution is scheduled for Phase 5.</p>:<>
+            {plan.started?<p>Development authorized for v{plan.revision}. Close this dialog and open Activity to inspect the queue.</p>:<>
               <label><input type="checkbox" checked={reviewed} onChange={e=>setReviewed(e.target.checked)}/> I reviewed these documents</label>
               <button className="send" disabled={!reviewed||disabled} onClick={()=>run('Verifying files',async()=>setPlan(await api.start(plan.project,plan.revision)))}>
                 Start development</button>
