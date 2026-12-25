@@ -53,3 +53,11 @@ The desktop Plan dialog offers the Job application tracker preset. The reviewed 
 All eleven npm tests passed. An additional Electron smoke run exercised the preset, real local OpenCode and Windows verifier, isolated Chrome walkthrough and Open prototype using a temporary profile. The folder picker and external browser launch were intercepted. Chrome separately exercised the preview itself, including persisted personal fixtures, server restart, first approval, an automatic subsequent version and a blocked owner conflict.
 
 Owner review remains pending. No approval was recorded for the owner's personal project. Phase 7 covers Windows packaging, recovery and final end-to-end installation checks. Include the trusted tracker resources and browser dependency when packaging.
+
+## Phase 7 Windows release
+
+Built the unsigned x64 NSIS installer with npm run release. Installed for the current Windows user, verified the Start menu shortcut and matched 149 packaged application files to their installed copies. The installer is local in release/MyJarvis-Setup.exe. Source and release configuration are tracked in Git.
+
+npm test passed all eleven regression tests. npm run test:installed passed two additional tests on the installed executable from an unrelated working directory. The tests exercised local chat, mute, synthetic F8 dictation, abrupt main process exit, recovered draft and chat, a separate renderer crash, the tracker plan and approval flow, OpenCode, Windows checks, Chrome walkthrough, preview shutdown, relaunch and SQLite persistence.
+
+The tests used isolated profiles and synthetic jobs. They substituted a temporary folder for the picker and passed the captured external preview URL to Chrome. The owner's personal project review remains pending. The desktop release is ready for use on this PC. See [Windows setup and limits](Architecture.md#phase-7-windows-release).

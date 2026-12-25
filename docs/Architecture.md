@@ -79,3 +79,16 @@ Each walkthrough uses a new browser context, a disposable SQLite directory and a
 Open prototype starts or reuses one loopback server for the approved revision. A random path scopes requests. Writes require a local matching origin and JSON. Job versions prevent stale updates. Personal data lives in Jarvis-tracker-<project ID>/applications.sqlite inside the selected folder. Close the desktop app to stop the preview. After application, run node server.mjs inside the applied version folder for standalone access.
 
 Approve and apply publishes the first reviewed source snapshot by renaming a staged directory to v1 or the applicable revision number. Later verified revisions receive new sibling directories. Compare prior applied files with their saved contents before automatic publication. On divergence show both versions and pause. Earlier versions and the database stay outside code replacement.
+
+## Phase 7 Windows release
+
+Use Windows 11 x64, Node 26 under Program Files, PowerShell 7 for setup, Windows PowerShell with installed voices, Python x64 on PATH and Chrome. Start Ollama on loopback port 11434 with qwen3.5:4b and qwen2.5-coder:7b installed. The worker expects the npm OpenCode CLI under the current user's roaming npm folder. These services and system tools remain external.
+
+1. Restore the pinned dependency tree with npm ci. Ensure the Electron distribution exists using node node_modules/electron/install.js if necessary. Download and verify the local voice runtime with npm run voice.
+2. Run npm test. Run npm run release to build the x64 NSIS installer with electron-builder. Packaging uses an explicit file list and the local Electron distribution. Playwright is a runtime dependency. Files stay unpacked so Whisper, Python and tracker resources work by path.
+3. Run release/MyJarvis-Setup.exe for the current user. The tested silent invocation uses /S. The default target is %LOCALAPPDATA%/Programs/MyJarvis. Open the Start menu shortcut. This personal installer is unsigned. Release output is local and excluded from Git.
+4. Run npm run test:installed against the default installation. Tests use disposable profiles, synthetic audio and jobs. The test harness supplies the project folder and captures the preview URL for isolated Chrome. It terminates its own test process to check recovery.
+
+One instance owns each profile. App data lives in chat.sqlite under the Electron userData directory. Close MyJarvis before backing up the profile and selected project folders. Personal tracker records live separately in the project folder. Shutdown pauses active work, stops the preview and silences speech. After an unexpected exit, reopen the project and check Activity before resuming an interrupted task. A renderer crash reloads the chat window.
+
+The tracker preset is the supported end-to-end build. Other projects retain the restricted file set and static checks documented above. A signed distribution, automatic updates and multiple machines are outside this release.

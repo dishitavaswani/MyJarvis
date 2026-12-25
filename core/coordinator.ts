@@ -46,6 +46,14 @@ export class Coordinator{
     this.db.prepare('INSERT OR REPLACE INTO runs VALUES(?,?,?)').run(run.project,run.revision,JSON.stringify(run))
   }
   status(project:number){return this.runs.get(project)}
+  async shutdown(){
+    this.active?.controller.abort()
+    for(const run of this.runs.values()){
+      if(['Queued','Planning','Coding','Checking'].includes(run.state))
+        this.save(run,'Paused','Closed during development. Resume to continue.')
+    }
+    await this.preview.stop()
+  }
   summaries(){
     return [...this.runs.values()].map(({project,revision,state,updated,index,tasks})=>
       ({project,revision,state,updated,passed:index,total:tasks.length}))

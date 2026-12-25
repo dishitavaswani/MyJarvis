@@ -16,13 +16,29 @@ function validate(text:unknown):asserts text is string {
   if(typeof text!=='string'||text.length>8000) throw Error('Invalid draft')
 }
 
-app.whenReady().then(()=>{
+if(!app.requestSingleInstanceLock())app.quit()
+else app.whenReady().then(()=>{
   const chat=new Chat(join(app.getPath('userData'),'chat.sqlite'))
-  app.on('before-quit',()=>void chat.coordinator.preview.stop())
+  let closing=false
+  app.once('before-quit',event=>{
+    event.preventDefault()
+    closing=true
+    silence()
+    void chat.coordinator.shutdown().finally(()=>app.quit())
+  })
   const win=new BrowserWindow({width:1080,height:760,minWidth:620,minHeight:520,
     backgroundColor:'#10151C',autoHideMenuBar:true,
     webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   const contents=win.webContents
+  app.on('second-instance',()=>{
+    if(win.isDestroyed())return
+    if(win.isMinimized())win.restore()
+    win.show()
+    win.focus()
+  })
+  contents.on('render-process-gone',(_event,details)=>{
+    if(!closing&&details.reason!=='clean-exit'&&!win.isDestroyed())void win.loadFile(page)
+  })
   contents.setWindowOpenHandler(()=>({action:'deny'}))
   contents.on('will-navigate',event=>event.preventDefault())
   session.defaultSession.setPermissionRequestHandler((sender,permission,callback,details)=>{

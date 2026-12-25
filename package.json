@@ -1,24 +1,47 @@
 {
   "name": "myjarvis",
+  "productName": "MyJarvis",
+  "description": "Local desktop assistant and project workspace",
   "private": true,
   "version": "0.2.0",
   "main": "dist/main.cjs",
   "scripts": {
+    "release": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "test:installed": "node --test release-tests/installed.mjs",
     "build": "tsc --noEmit && node build.mjs",
     "start": "npm run build && electron .",
     "test": "npm run build && node --test tests/*.mjs",
     "voice": "pwsh -NoProfile -File setup-voice.ps1"
+  },
+  "build": {
+    "appId": "local.myjarvis.desktop",
+    "directories": {"output": "release"},
+    "electronDist": "node_modules/electron/dist",
+    "asar": false,
+    "npmRebuild": false,
+    "files": [
+      "dist/main.cjs", "dist/preload.cjs", "dist/app.js", "dist/app.css", "dist/index.html",
+      "tracker/index.html", "tracker/app.js", "tracker/styles.css", "tracker/server.mjs",
+      "workers/check.py", "phase1/isolation.py", ".voice/tiny.bin",
+      ".voice/bin/Release/whisper-cli.exe", ".voice/bin/Release/*.dll"
+    ],
+    "win": {"target": "nsis", "signAndEditExecutable": false},
+    "nsis": {"oneClick": false, "perMachine": false, "allowElevation": false,
+      "runAfterFinish": false, "createDesktopShortcut": false, "artifactName": "MyJarvis-Setup.exe"}
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "electron": "^45.8.2",
+    "electron-builder": "26.18.0",
     "esbuild": "^0.28.2",
     "lucide-react": "^1.96.0",
-    "playwright-core": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
   }
 }
