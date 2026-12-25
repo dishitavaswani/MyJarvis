@@ -1,0 +1,43 @@
+# Jarvis architecture
+
+## System flow
+
+All components below are proposed. One local coordinator serializes model-heavy jobs to limit memory pressure on the i7-11850H with 31.7 GB usable RAM. Parallel model services would add contention. Dedicated GPU availability remains unknown.
+
+| Proposed entry | Responsibility and tradeoff |
+|---|---|
+| desktop/main.ts | Electron window, push-to-talk shortcut, lifecycle and browser launch. Accept higher memory use than Tauri for a single TypeScript toolchain. |
+| desktop/preload.ts | Expose named commands to a sandboxed React renderer with Node access disabled. |
+| ui/App.tsx | Render [chat and review states](Design.md). Display events from the coordinator. |
+| core/coordinator.ts | Persist approvals, queue tasks, enforce permissions and recover interrupted runs. |
+| core/store.ts | SQLite transactions and full-text retrieval. Avoid running a separate search service. |
+| workers/coding.ts | Run OpenCode in a restricted Windows worker. Reuse its editing tools behind an adapter. |
+| workers/verify.ts | Run approved checks and Playwright in a fresh browser profile with synthetic data. |
+
+Text or local whisper.cpp transcripts enter the scoped conversation. Ollama serves Qwen 3.5 4B for the lead and Qwen 2.5 Coder 7B for coding. Compare Qwen 3 30B A3B with 4B on the same planning brief. Use Windows speech output for short replies. Keep model requests local and queue model switches visibly.
+
+## Contracts and data
+
+The renderer sends typed requests carrying project ID, plan version and operation. Validate sender, scope, arguments and current state in trusted code. Return a run ID or an actionable error. Persist ordered events with task ID, status, time and evidence references. Repeated launch or start commands reuse the active run.
+
+1. Store conversations, messages, projects, task status, grants, plan revisions, approvals, runs, repair snapshots and check evidence in a per-user SQLite database under Windows LocalAppData. Scope search before retrieval. Link results to original messages.
+2. Keep explicitly saved facts editable. Exclude forgotten facts from retrieval, indexes and summaries. Suppress affected source passages when uncertain. Project specialists receive only reviewed project context. Log access decisions without copying sensitive contents.
+3. Bind development authorization to a project, folder and approved revision. The coordinator schedules scoped tasks through the [OpenCode SDK](https://opencode.ai/docs/sdk/) using [local Ollama](https://docs.ollama.com/integrations/opencode). Stop on missing services or unsupported tool calls. Show recovery steps and preserve drafts.
+4. Use isolated Git worktrees or staged directory copies. Record the user's baseline including uncommitted edits. Compare baseline, worker output and current files before applying. Recheck at write time and preserve recovery copies for interrupted applies. Follow [repair rules](Rules.md).
+5. Start the tracker on loopback with an available port. Validate the local origin and requests. Expose operations to list, add and edit jobs, complete follow-ups and reschedule dates. Store local calendar dates and stable job IDs. Use a temporary SQLite file for checks and a project-owned personal file for previews. Keep both outside code replacement. Reuse a healthy server only for the same build and data mode.
+
+## Running the project
+
+Target Windows 11 on one PC. Verify Git, Node.js, Ollama, model availability, OpenCode, Playwright browser binaries, whisper.cpp and installed voices during setup. Only the README predates planning. Installation, configuration, start and test commands await implementation and verification. Record them here as each entry point becomes usable.
+
+Begin with a local development build. Package for Windows after the walkthrough passes. Pin dependencies, back up data before migrations and test recovery. Local inference avoids recurring API fees. Measure RAM, disk growth, model switch delay and speech latency before expanding concurrency.
+
+## Phase 1 probes
+
+Run from the repository root on Windows with x64 Python, Node 26, Ollama and OpenCode installed. Create the ignored .phase1 directory first. Use synthetic inputs only.
+
+1. Set OLLAMA_HOST to 127.0.0.1:11547, OLLAMA_NO_CLOUD to 1 and OLLAMA_MAX_LOADED_MODELS to 1 in a dedicated terminal. Run ollama serve. In another terminal run node phase1/benchmark.mjs. This unloads the planning models between measurements. The 30B model requires substantial memory.
+2. Run python phase1/isolation.py with permission to create and remove a disposable AppContainer profile. The probe creates an ephemeral junction and grants the profile modify access only on its synthetic work directory.
+3. Run phase1/opencode.ps1 in PowerShell from the root with the local service running. The CLI generates a candidate with tools denied. The trusted harness validates the exact edit and checks the fixture before and after. Stop the dedicated service after use.
+
+See [measured results](Memory.md). The Python probe exercises the Windows boundary independently from the OpenCode proposal. Integrating both into a production worker remains milestone 5 work.

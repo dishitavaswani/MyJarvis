@@ -1,0 +1,17 @@
+# Implementation handoff
+
+Phase 1 feasibility checks completed on Windows 11. Phase 2 desktop assistant is next. Keep model jobs sequential. Use 4B for chat and 7B for coding. Keep 30B opt-in because of memory pressure. Owner to judge conversational latency in the desktop trial.
+
+| Local model | Load seconds | Total seconds | Tokens/s | Ollama loaded GiB | Available GiB after reply |
+|---|---:|---:|---:|---:|---:|
+| Qwen 3.5 4B | 4.92 | 21.43 | 11.28 | 2.93 | 13.39 |
+| Qwen 3 30B A3B | 25.81 | 37.39 | 16.63 | 17.74 | 0.59 |
+| Qwen 2.5 Coder 7B | 7.38 | 24.51 | 8.27 | 4.72 | 13.74 |
+
+One CPU run per model, same tracker prompt, 4096 context and 180 token cap. Available memory is a point sample. 4B covered rescheduling but confused reminder and application status in its filter. 30B separated completion and status but missed rescheduling and proposed a flawed in-memory reconnect test. Neither gave a reliable restart test. Require explicit acceptance checks.
+
+OpenCode 2.6.4 returned a valid one-line fix via local 7B with tools denied. A trusted harness applied the allowlisted edit to a synthetic fixture. Baseline failed and both corrected cases passed. Direct agent tool calling remains unverified.
+
+A disposable Windows AppContainer allowed workspace reads and writes and blocked all eight outside operations across direct and nested shells, parent traversal and junctions. This covers synthetic sibling files. Keep arbitrary execution disabled pending production worker integration and broader ACL tests.
+
+The temporary Ollama server was stopped. Local access required elevated execution in the development environment. Next verify speech dependencies, build the text shell and measure voice latency. No desktop build yet.

@@ -1,0 +1,34 @@
+# Jarvis interface design
+
+## Experience
+
+One person uses Jarvis on Windows while working in other apps. Keep the conversation readable and let the owner inspect evidence without losing their place. Speak short updates in a calm voice. Keep full details on screen.
+
+The sidebar holds Main chat, projects, search, Memory and Settings. The central conversation shows the active scope and selected folder. An expandable right panel shows assignments, model queue, file diffs, checks and repair history. On narrow windows use a dismissible panel that returns focus to its trigger.
+
+## Visual system
+
+Proposed tokens for the first usability review
+
+| Role | Value | Use |
+|---|---|---|
+| Canvas and panels | #10151C and #19222D | Chat and activity surfaces |
+| Primary and secondary text | #F2F6FA and #BBC8D6 | Answers and timestamps |
+| Accent | #69DDED | Focus rings, active project and primary actions with dark text |
+| Status | #83E3AA, #FFD080, #FF9696 | Passed, waiting and failed with icons and text |
+| Type | Segoe UI 16 px body, 22 px headings, Consolas 14 px code | Readable conversation and aligned diffs |
+
+Use an 8 px spacing grid, visible keyboard focus, labeled controls, scalable text and reduced motion. Test contrast and keyboard navigation at Windows display scaling. Announce meaningful state changes to screen readers without reading streaming logs.
+
+## R1 interaction
+
+1. **Main chat.** Show a text composer, hold-to-talk shortcut and independent mute toggle. Show Listening only while capturing, then Transcribing and an editable transcript. On microphone failure offer text input. Link recalled answers to their sources.
+2. **Plan review.** Place the blueprint beside the editable summary. Show the selected folder, unresolved choices and included context. After **Approve plan**, display project documents and a separate **Start development** control.
+3. **Project activity.** Label each task queued, waiting for model, working, awaiting approval, paused, failed or finished. Expand a task for side-by-side diffs and passed, failed or skipped checks. Offer Pause and show the last update time.
+4. **Decision required.** Explain affected work and offer Add to current plan, Save for later or Discard. Show outside access requests with operation, path, reason and Allow or Deny. Show conflicting versions before any overwrite.
+5. **Prototype review.** Show **Open prototype** after required checks pass. While launching show progress. On failure retain evidence and offer retry. Identify the reviewed build beside **Approve and apply**. If it changes, require a fresh review.
+6. **Memory.** List saved details with source links, edit and forget controls. Explain that the original chat remains readable. Confirm the recall exclusion and offer a way to inspect its scope.
+
+## Tracker preview
+
+Show **Due today and overdue** first, with oldest dates first. Each row offers Done and Reschedule. Keep the full job list below with Add job and inline status edits. Show an empty state when nothing is due. Preserve form entries on validation or storage failure and confirm saves only after persistence succeeds. See the [acceptance scenario](PRD.md).
