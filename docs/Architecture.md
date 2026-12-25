@@ -69,3 +69,13 @@ core/coordinator.ts serializes development runs and saves each transition to SQL
 workers/coding.ts calls loopback Ollama for structured assignments and the Windows npm OpenCode executable with tools denied for text proposals. It uses a disposable directory and the local 7B provider. OpenCode runs as a trusted local client outside the AppContainer. The project supplies no executable commands. workers/verify.ts invokes isolated x64 Python with a fixed checker. Windows AppContainer tests staged file access and parses JavaScript with a temporary copy of the installed Node executable in syntax-only mode. Python checks required HTML elements and CSS brace balance. These checks measure structure. Browser behavior, SQLite persistence and launch require Phase 6.
 
 Use npm test on Windows with the Phase 2 prerequisites, x64 Python, Windows AppContainer permissions and Node in its default Program Files location. Live generation also needs the Windows npm OpenCode CLI and both local models. Automated tests use controlled model outputs for failure injection.
+
+## Phase 6 local tracker
+
+The preset in core/preset.ts selects a bounded workflow. The coordinator stages tracker/index.html, styles.css, app.js and server.mjs. The style worker contributes a six-digit hex accent. core/tracker.ts checks the source against bundled files and loads only the bundled server. Custom applications remain static-check-only. Chrome must be installed for Playwright. Use npm test from the repository root.
+
+Each walkthrough uses a new browser context, a disposable SQLite directory and a controlled calendar. Only the local preview URL is available to the test. Verify two reminders, status, completion, rescheduling, server restart on the same database and next-day visibility. Persist each successful step in Activity. An incomplete walkthrough blocks review.
+
+Open prototype starts or reuses one loopback server for the approved revision. A random path scopes requests. Writes require a local matching origin and JSON. Job versions prevent stale updates. Personal data lives in Jarvis-tracker-<project ID>/applications.sqlite inside the selected folder. Close the desktop app to stop the preview. After application, run node server.mjs inside the applied version folder for standalone access.
+
+Approve and apply publishes the first reviewed source snapshot by renaming a staged directory to v1 or the applicable revision number. Later verified revisions receive new sibling directories. Compare prior applied files with their saved contents before automatic publication. On divergence show both versions and pause. Earlier versions and the database stay outside code replacement.

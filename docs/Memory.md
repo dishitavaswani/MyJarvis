@@ -45,3 +45,11 @@ Start development now queues one authorized revision. The lead assigns small loc
 All ten npm tests passed. Controlled tests covered two failed repairs with a coordinator restart during verification, preservation of the last checked copy, pause and resume, conflict evidence, hard links, invalid paths, stale approvals, parsing without execution, and child and junction isolation. The Electron test checked a blocked assignment in Activity. A real disposable Hello World run passed with local Qwen 4B, OpenCode and 7B. The first smoke run stalled on stdin. Explicitly closing the input stream resolved it.
 
 Next is Phase 6. Add end-to-end tracker checks, browser walkthrough, isolated launch, first review and safe application. Revalidate the full revision and baseline when materializing files. Static checks alone do not authorize preview or application. Code generation is currently limited to the web files listed in Architecture. No general shell access.
+
+## Phase 6 tracker review
+
+The desktop Plan dialog offers the Job application tracker preset. The reviewed app uses the bundled tracker files, OpenCode proposes an accent color and the coordinator stages and checks each file. Both the server and client are fixed audited inputs to preview. Other project architectures still receive Phase 5 static checks. Custom features require a separate implementation and browser contract.
+
+All eleven npm tests passed. An additional Electron smoke run exercised the preset, real local OpenCode and Windows verifier, isolated Chrome walkthrough and Open prototype using a temporary profile. The folder picker and external browser launch were intercepted. Chrome separately exercised the preview itself, including persisted personal fixtures, server restart, first approval, an automatic subsequent version and a blocked owner conflict.
+
+Owner review remains pending. No approval was recorded for the owner's personal project. Phase 7 covers Windows packaging, recovery and final end-to-end installation checks. Include the trusted tracker resources and browser dependency when packaging.

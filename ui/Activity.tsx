@@ -12,6 +12,15 @@ export function Activity({project}:{project:number}){
   const [run,setRun]=useState<Run>()
   const [error,setError]=useState('')
   const [visible,setVisible]=useState(false)
+  const [waiting,setWaiting]=useState(false)
+  async function review(action:'open'|'apply'){
+    if(!run||waiting)return
+    setWaiting(true)
+    setError('')
+    try{setRun(await window.jarvis.review(project,run.revision,action))}
+    catch{setError('Could not '+action+' the build. Check the approved files and destination folder.')}
+    finally{setWaiting(false)}
+  }
   useEffect(()=>{
     if(!visible)return
     let active=true
@@ -41,6 +50,11 @@ export function Activity({project}:{project:number}){
         <strong>v{run.revision} · {run.state}</strong>
         <time>{new Date(run.updated).toLocaleString()}</time>
         <p role="status">{run.detail}</p>
+        {run.evidence?.map(step=><p key={step}>✓ {step}</p>)}
+        {['Review','Applied'].includes(run.state)&&<div className="actions">
+          <button className="send" disabled={waiting} onClick={()=>review('open')}>Open prototype</button>
+          {run.state==='Review'&&<button disabled={!run.opened||waiting} onClick={()=>review('apply')}>Approve and apply</button>}
+        </div>}
         {['Queued','Planning','Coding','Checking'].includes(run.state)&&<button onClick={()=>control('pause')}>Pause</button>}
         {['Paused','Blocked'].includes(run.state)&&<button onClick={()=>control('resume')}>Resume</button>}
         {['Conflict','Checked'].includes(run.state)&&<button onClick={()=>control('recheck')}>Recheck owner edits</button>}
@@ -53,7 +67,7 @@ export function Activity({project}:{project:number}){
           {task.attempts.map((attempt,i)=><details key={i}>
             <summary>{i?'Repair '+i:'First proposal'} · {attempt.error?'Failed':'Passed'}</summary>
             {attempt.error&&<p>{attempt.error}</p>}
-            <small>{i?'Previous attempt':'Original'} / OpenCode proposal</small>
+            <small>{i?'Previous attempt':'Original'} / {run.tracker?'Tracker build':'OpenCode proposal'}</small>
             {versions(i?task.attempts[i-1].source:run.baseline[task.file],attempt.source)}
           </details>)}
         </div>)}

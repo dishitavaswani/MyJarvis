@@ -1,4 +1,4 @@
-import {app,BrowserWindow,ipcMain,session,dialog} from 'electron'
+import {app,BrowserWindow,ipcMain,session,dialog,shell} from 'electron'
 import {realpathSync} from 'node:fs'
 import {fields,validateBlueprint} from '../core/plans'
 import {join} from 'node:path'
@@ -18,6 +18,7 @@ function validate(text:unknown):asserts text is string {
 
 app.whenReady().then(()=>{
   const chat=new Chat(join(app.getPath('userData'),'chat.sqlite'))
+  app.on('before-quit',()=>void chat.coordinator.preview.stop())
   const win=new BrowserWindow({width:1080,height:760,minWidth:620,minHeight:520,
     backgroundColor:'#10151C',autoHideMenuBar:true,
     webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
@@ -82,6 +83,10 @@ app.whenReady().then(()=>{
   handle('activity',project=>{
     if(project!==scope||scope===1)throw Error('Open the project')
     return chat.coordinator.status(project)
+  })
+  handle('review',({project,revision,action})=>{
+    if(project!==scope||scope===1||!['open','apply'].includes(action))throw Error('Invalid review')
+    return chat.coordinator.review(project,revision,action==='open'?url=>shell.openExternal(url):undefined)
   })
   handle('summaries',()=>{
     mainOnly()

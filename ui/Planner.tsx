@@ -1,3 +1,4 @@
+import {tracker} from '../core/preset'
 import {useRef,useState} from 'react'
 import type {Blueprint,Plan} from '../core/plans'
 
@@ -68,10 +69,12 @@ export function Planner({name,disabled,navigate}:{name:string,disabled:boolean,n
           {editing?<div>
             {!name&&<label>Project name<input maxLength={60} value={title} onChange={e=>setTitle(e.target.value)}/></label>}
             {!plan&&<div className="actions">
+              <button onClick={()=>{setDraft(tracker);if(!title)setTitle('Job application tracker')}}>Job application tracker</button>
               <button onClick={()=>run('Drafting from recent chat',async()=>setDraft(await api.outline()))}>Draft from chat</button>
               <button onClick={()=>run('Selecting folder',async()=>setFolder(await api.folder()))}>Choose folder</button>
             </div>}
             <p>{folder||'Select a folder to store the six project documents.'}</p>
+            {draft.architecture===tracker.architecture&&<p>The tracker preset supports an editable handoff and accent color. Keep the preset scope and checks for browser verification. Custom architectures receive static checks only.</p>}
             <div className="blueprint">{(Object.keys(empty) as (keyof Blueprint)[]).map(key=>
               <label key={key}>{key==='summary'?'Handoff summary':key}
                 <textarea aria-label={key==="summary"?"Handoff summary":key} maxLength={5000} value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}/>

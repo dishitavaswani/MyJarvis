@@ -7,6 +7,7 @@ export type Fact = {id:number,text:string,source:number|null}
 export type Message = {id:number,role:'user'|'assistant', content:string, time:number,sources?:Source[], archived?:number}
 export type State = {scope:number,messages:Message[], draft:string, muted:boolean}
 const bridge = {
+  review:(project:number,revision:number,action:'open'|'apply'):Promise<Run>=>ipcRenderer.invoke('review',{project,revision,action}),
   summaries:():Promise<ReturnType<Coordinator['summaries']>>=>ipcRenderer.invoke('summaries'),
   activity:(project:number):Promise<Run|undefined>=>ipcRenderer.invoke('activity',project),
   control:(project:number,revision:number,action:string):Promise<Run>=>ipcRenderer.invoke('control',{project,revision,action}),

@@ -50,3 +50,9 @@ Use Revise plan to correct a document through its source fields. For new scope, 
 ## Phase 5 activity
 
 After Start development, close Plan and open Activity. The right panel displays the current assignment, queued files and check results. Expand a proposal or repair for side-by-side source comparisons. Pause to interrupt work and Resume to continue. Interrupted work reopens paused. Conflict shows the owner and staged versions. Recheck owner edits after resolving the overlap. Checked means static verification has finished. The browser walkthrough and first build review follow in Phase 6.
+
+## Phase 6 first review
+
+Choose Plan and Job application tracker. Review the preset, choose a folder, approve the plan and inspect the documents before Start development. Close the plan and open Activity. Once the four Chrome checks pass, Open prototype launches the tracker. Try a personal entry, close the tab and reopen the tracker. Approve and apply is a separate action.
+
+The tracker displays due and overdue reminders first, then all applications. Done clears a date while preserving status. Choose a new date and Reschedule to move a reminder. The full list allows inline status and date updates. A conflicting save refreshes the list and prompts a retry.
