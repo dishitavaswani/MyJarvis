@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:0;background:#10151c;color:#f2f6fa;font:16px/1.55 "Segoe UI",sans-serif}
+main{height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+header,button,small,.composer{display:flex;align-items:center;gap:10px}
+header{padding:15px 26px;border-bottom:1px solid #293441}
+header>b{font-size:21px}
+header span{border-left:1px solid #354455;padding-left:18px;margin-left:10px}
+header button,small span{margin-left:auto}
+button{background:transparent;border:0;color:inherit;cursor:pointer;padding:10px;border-radius:12px;font:inherit}
+button:hover{background:#293847}
+button:focus-visible,textarea:focus-visible{outline:2px solid #69dded}
+button:disabled{opacity:.5;cursor:default}
+.history{overflow:auto;scrollbar-color:#334255 transparent;display:flex;flex-direction:column}
+section{margin:auto;text-align:center}
+.orb{width:126px;height:126px;display:grid;place-items:center;margin:auto;border-radius:50%;border:1px solid #58cfe677;background:radial-gradient(circle,#235468,#10212e);box-shadow:0 0 80px #2dcef326,inset 0 0 20px #47e2ff33}
+h1{margin:26px 0 4px;font-size:32px;font-weight:550;letter-spacing:-1px}
+p{margin:0}
+p,small,header span,time{color:#bbc8d6}
+article,footer{width:min(780px,90%);margin:0 auto}
+article{padding:22px 0;overflow-wrap:anywhere}
+article div{white-space:pre-wrap;margin-top:8px}
+.user{padding:16px 22px;background:#19222d;border-radius:18px;margin-top:24px}
+strong,header>svg,.orb,[role=status]{color:#69dded}
+.user strong{color:#f2f6fa}
+time{font-size:13px;margin-left:14px}
+footer{padding:10px 0 20px}
+.composer{background:#19222d;border:1px solid #364958;border-radius:20px;padding:12px;align-items:flex-end}
+textarea{font:inherit;color:inherit;border:0;background:transparent;resize:none;flex:1;padding:8px;border-radius:8px}
+.send,.send:hover{background:#69dded;color:#10151c}
+small{padding:10px 5px 0}
+[role=status]{min-height:28px}
+button[aria-label="Hold to talk"]{touch-action:none}

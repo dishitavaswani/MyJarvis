@@ -1,0 +1,24 @@
+{
+  "name": "myjarvis",
+  "private": true,
+  "version": "0.2.0",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "start": "npm run build && electron .",
+    "test": "npm run build && node --test tests/*.mjs",
+    "voice": "pwsh -NoProfile -File setup-voice.ps1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.96.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2"
+  }
+}

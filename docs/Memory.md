@@ -15,3 +15,9 @@ OpenCode 2.6.4 returned a valid one-line fix via local 7B with tools denied. A t
 A disposable Windows AppContainer allowed workspace reads and writes and blocked all eight outside operations across direct and nested shells, parent traversal and junctions. This covers synthetic sibling files. Keep arbitrary execution disabled pending production worker integration and broader ACL tests.
 
 The temporary Ollama server was stopped. Local access required elevated execution in the development environment. Next verify speech dependencies, build the text shell and measure voice latency. No desktop build yet.
+
+## Phase 2 desktop checks
+
+TypeScript and Electron bundle passed. Playwright verified a typed answer from local Qwen 3.5 4B, successful Windows speech process exit, mute suppressing the next speech process, editable F8 transcript from synthetic Windows speech through Whisper in 859 ms, and a Paris reply. Four messages and mute survived relaunch. Stopped a separate Ollama server on 11548 and routed the test client there. The failed question stayed in the draft through restart with no duplicate messages.
+
+The real microphone opened and released independently. Live pronunciation accuracy and perceived speaker quality await owner feedback. Start with npm start and hold F8 in the focused window. See [setup](Architecture.md). Next milestone is project history and scoped memory. Keep all coding workers disabled in the desktop app until later approval and containment gates.

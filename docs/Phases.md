@@ -2,7 +2,7 @@
 
 ## Active work
 
-Development authorized. Phase 1 feasibility checks passed. Phase 2 is next. See [Memory](Memory.md) for measured results and blockers.
+Development authorized. Phase 1 feasibility checks passed. Phase 2 desktop checks passed. Phase 3 is next. See [Memory](Memory.md) for measured results and blockers.
 
 ## Ordered milestones
 

@@ -32,3 +32,7 @@ Use an 8 px spacing grid, visible keyboard focus, labeled controls, scalable tex
 ## Tracker preview
 
 Show **Due today and overdue** first, with oldest dates first. Each row offers Done and Reschedule. Keep the full job list below with Add job and inline status edits. Show an empty state when nothing is due. Preserve form entries on validation or storage failure and confirm saves only after persistence succeeds. See the [acceptance scenario](PRD.md).
+
+## Desktop controls shipped in Phase 2
+
+Use Enter to send and Shift+Enter for a new line. Hold F8 in the focused window or hold the microphone button, then release and edit before sending. Recording stops on focus loss or after one minute. Muting stops current speech and preserves dictation. The main chat is the only available scope until Phase 3.

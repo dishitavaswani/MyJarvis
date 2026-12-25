@@ -2,7 +2,7 @@
 
 ## System flow
 
-All components below are proposed. One local coordinator serializes model-heavy jobs to limit memory pressure on the i7-11850H with 31.7 GB usable RAM. Parallel model services would add contention. Dedicated GPU availability remains unknown.
+Phase 2 implements the desktop window, preload, chat and SQLite store. The coordinator and specialist workers remain planned. One local coordinator serializes model-heavy jobs to limit memory pressure on the i7-11850H with 31.7 GB usable RAM. Parallel model services would add contention. Dedicated GPU availability remains unknown.
 
 | Proposed entry | Responsibility and tradeoff |
 |---|---|
@@ -28,7 +28,7 @@ The renderer sends typed requests carrying project ID, plan version and operatio
 
 ## Running the project
 
-Target Windows 11 on one PC. Verify Git, Node.js, Ollama, model availability, OpenCode, Playwright browser binaries, whisper.cpp and installed voices during setup. Only the README predates planning. Installation, configuration, start and test commands await implementation and verification. Record them here as each entry point becomes usable.
+Target Windows 11 on one PC. Verify Git, Node.js, Ollama, model availability, OpenCode, Playwright browser binaries, whisper.cpp and installed voices during setup. Only the README predates planning. See the Windows instructions below.
 
 Begin with a local development build. Package for Windows after the walkthrough passes. Pin dependencies, back up data before migrations and test recovery. Local inference avoids recurring API fees. Measure RAM, disk growth, model switch delay and speech latency before expanding concurrency.
 
@@ -41,3 +41,9 @@ Run from the repository root on Windows with x64 Python, Node 26, Ollama and Ope
 3. Run phase1/opencode.ps1 in PowerShell from the root with the local service running. The CLI generates a candidate with tools denied. The trusted harness validates the exact edit and checks the fixture before and after. Stop the dedicated service after use.
 
 See [measured results](Memory.md). The Python probe exercises the Windows boundary independently from the OpenCode proposal. Integrating both into a production worker remains milestone 5 work.
+
+## Phase 2 Windows desktop
+
+Use PowerShell 7, Node 26, npm, Windows PowerShell with System.Speech, and Ollama on 127.0.0.1:11434 with qwen3.5:4b installed. From the repository root install dependencies with npm ci. If Electron binaries are missing run node node_modules/electron/install.js. Run npm run voice to download the pinned whisper.cpp CLI and English tiny model with SHA-256 checks. Keep .voice local. Run npm start to type-check, bundle with esbuild and open Electron. npm test builds the same app and runs Playwright against disposable profiles. Tests use port 11548 for a temporary Ollama server and briefly check microphone access.
+
+The sandboxed renderer receives named IPC operations only. desktop/main.ts validates the sender and sends up to ten recent messages plus the question to loopback Ollama. core/store.ts uses Node SQLite under Electron userData in chat.sqlite. Drafts save on input. Each successful exchange commits both messages in a transaction. desktop/voice.ts sends a short answer to Windows speech through standard input. Microphone samples are converted to a temporary WAV for local transcription and removed after the attempt. History is local plaintext. Test profiles under .test-run are ignored.
