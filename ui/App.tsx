@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {AudioLines,ArrowUp,Mic,Volume2,VolumeX,ShieldCheck} from 'lucide-react'
 import type {Bridge,State,Project} from '../desktop/preload'
 import {Library} from './Library'
+import {Planner} from './Planner'
 import {record} from './record'
 import './app.css'
 
@@ -113,6 +114,7 @@ function App(){
   },[phase,chat.draft])
   return <main>
     <header><AudioLines size={26}/><b>Jarvis</b><Library {...library}/>
+      <Planner disabled={!idle} name={chat.scope===1?'':projects.find(p=>p.id===chat.scope)?.name??''} navigate={navigate}/>
       <button aria-label={chat.muted?'Unmute':'Mute'} onClick={async()=>{
         await api.mute(!chat.muted)
         setChat(previous=>({...previous,muted:!previous.muted}))

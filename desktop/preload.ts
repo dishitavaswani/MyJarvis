@@ -1,10 +1,19 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type {Blueprint,Plan} from '../core/plans'
 export type Project = {id:number,name:string,updated:number|null,latest:number|null,excerpt:string|null}
 export type Source = {id:number,scope:number,name:string}
 export type Fact = {id:number,text:string,source:number|null}
 export type Message = {id:number,role:'user'|'assistant', content:string, time:number,sources?:Source[], archived?:number}
 export type State = {scope:number,messages:Message[], draft:string, muted:boolean}
 const bridge = {
+  plan: ():Promise<{plan:Plan|null,ideas:string[]}>=>ipcRenderer.invoke('plan'),
+  folder: ():Promise<string>=>ipcRenderer.invoke('folder'),
+  outline: ():Promise<Blueprint>=>ipcRenderer.invoke('outline'),
+  impact: (idea:string):Promise<string>=>ipcRenderer.invoke('impact',idea),
+  idea: (idea:string,save:boolean):Promise<string[]>=>ipcRenderer.invoke('idea',{idea,save}),
+  approve: (name:string,revision:number,blueprint:Blueprint,idea:string):Promise<Plan>=>
+    ipcRenderer.invoke('approve',{name,revision,blueprint,idea}),
+  start: (project:number,revision:number):Promise<Plan>=>ipcRenderer.invoke('start',{project,revision}),
   speechError: (callback:()=>void) => { ipcRenderer.on('speech-error',()=>callback()) },
   load: (): Promise<State> => ipcRenderer.invoke('load'),
   projects: ():Promise<Project[]> => ipcRenderer.invoke('projects'),

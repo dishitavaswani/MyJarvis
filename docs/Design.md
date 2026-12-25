@@ -40,3 +40,9 @@ Use Enter to send and Shift+Enter for a new line. Hold F8 in the focused window 
 ## Phase 3 navigation
 
 Use the header selector for Main chat and project chats. New project creates a chat without granting filesystem access. Search follows the active scope. Choose a result, a dated Last activity entry or a source chip to center and highlight the original message. Main chat offers Memory and Save fact. Review the warning before confirming an edit or removal. Archived messages are labeled and remain readable when scrolling.
+
+## Phase 4 review
+
+Open Plan from the header. Choose Draft from chat or enter the blueprint manually. Check the handoff summary, decisions and unresolved questions. Choose the folder and approve the plan. Expand each document for review. Confirm review and select Start development to record authorization.
+
+Use Revise plan to correct a document through its source fields. For new scope, enter a change request and choose Show impact. Add to current plan opens an editable amendment. Save for later keeps the idea in the project. Discard removes it. Review and approve the amendment before authorizing the revised work.

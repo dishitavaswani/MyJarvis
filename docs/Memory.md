@@ -29,3 +29,11 @@ The SQLite upgrade preserves the Phase 2 conversation in Main chat and transfers
 npm test passed type checking, bundling and four tests. The database test covered migration, worker scope, invalid citation rollback, edits and exclusion of older paraphrases after reopening. The project Electron test used synthetic replies and inspected the actual outgoing prompts for cross-project leakage, verified search, source jumps, dated project activity, personal memory changes and independent drafts across restarts. The separate live desktop and microphone tests passed with local Ollama, voice, mute and offline recovery.
 
 Editing or forgetting a fact retires the entire earlier chat history across projects from search, citations, recent model context and activity excerpts. Messages remain readable. Personal facts are independently managed. See [architecture](Architecture.md). Next is Phase 4 plan review and separate coding authorization.
+
+## Phase 4 planning and approvals
+
+The Plan dialog drafts nine editable fields locally. Main chat approval creates a project and copies only reviewed fields. Project chats can prepare their own plan. Versioned folders keep six generated Markdown documents separate from existing files. Start development authorizes one approved revision. The desktop still has no code execution path.
+
+All six npm tests passed. The two planning tests verified the handoff, project isolation, six documents, persistence after reopening SQLite, changed-file rejection, stale and cross-project authorization rejection and all three amendment choices. The Electron planning test supplied fixture responses and a temporary directory in place of the native picker. A separate live Qwen 3.5 4B smoke test produced all nine fields for the tracker brief. The native picker was not manually exercised.
+
+Phase 5 should call Plans.requireDevelopment for the exact revision before dispatch and recheck before applying work. Implement restricted workers, activity, tests, repair limits and conflict recovery. Keep automatic execution disabled until containment is verified.

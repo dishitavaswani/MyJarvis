@@ -55,3 +55,9 @@ The desktop process owns the active scope. The preload exposes scoped operations
 SQLite FTS5 matches individual words and returns up to 40 results. Prompt assembly uses up to ten recent turns within a 4,000-character budget and up to four additional excerpts of 450 characters each. Main chat can retrieve the latest message for projects named in the question and includes up to 1,200 characters of saved facts, newest first. Timestamps describe chat activity. No build status is inferred.
 
 Editing or forgetting advances a persisted high-water mark in the same transaction as the fact change. Clear the retrieval index and citations so previous messages, including unrecognized paraphrases, cannot be recalled on restart. The archive remains readable in SQLite. Project names and other explicitly saved facts remain active. This provides recall exclusion, not physical erasure. New messages can introduce a fact again.
+
+## Phase 4 approval contracts
+
+The native folder picker supplies the canonical project directory to the main process. The renderer can review the path. core/plans.ts validates the nine blueprint fields and creates a new versioned directory under that folder for each approval. It stages the six files together, renames the staging directory and commits the SQLite revision and project handoff in a transaction. An abrupt shutdown between rename and commit can leave an unreferenced folder. Files alone grant no authority.
+
+The chat database stores revision snapshots, approval times, optional development authorization times and deferred ideas. The approval boundary checks the active project, latest revision, directory and exact file content. The next approved revision starts without authorization. The local outline request uses up to 7,200 characters of recent active chat. Review any omitted decisions before approval. Explicit plan snapshots and generated files persist independently of chat recall.

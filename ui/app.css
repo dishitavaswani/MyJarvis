@@ -1,4 +1,15 @@
 *{box-sizing:border-box}
+.planner{width:min(920px,94vw);overflow-wrap:anywhere}
+.planner fieldset{border:0;padding:0;margin:0;min-width:0}
+.planner label{display:block;margin:12px 0;text-transform:capitalize}
+.planner textarea,.planner input[type=text],.planner input:not([type]){width:100%;background:#10151c;display:block;margin-top:5px}
+.planner textarea{height:110px;resize:vertical}
+.planner details{padding:12px;border-bottom:1px solid #364958}
+.planner summary{cursor:pointer;color:#69dded}
+.planner pre{white-space:pre-wrap;font:inherit}
+.blueprint{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.planner .actions{flex-wrap:wrap}
+@media(max-width:700px){.blueprint{grid-template-columns:1fr}}
 body{margin:0;background:#10151c;color:#f2f6fa;font:16px/1.55 "Segoe UI",sans-serif}
 main{height:100vh;display:grid;grid-template-rows:auto 1fr auto}
 header,button,small,.composer{display:flex;align-items:center;gap:10px}
