@@ -21,3 +21,11 @@ The temporary Ollama server was stopped. Local access required elevated executio
 TypeScript and Electron bundle passed. Playwright verified a typed answer from local Qwen 3.5 4B, successful Windows speech process exit, mute suppressing the next speech process, editable F8 transcript from synthetic Windows speech through Whisper in 859 ms, and a Paris reply. Four messages and mute survived relaunch. Stopped a separate Ollama server on 11548 and routed the test client there. The failed question stayed in the draft through restart with no duplicate messages.
 
 The real microphone opened and released independently. Live pronunciation accuracy and perceived speaker quality await owner feedback. Start with npm start and hold F8 in the focused window. See [setup](Architecture.md). Next milestone is project history and scoped memory. Keep all coding workers disabled in the desktop app until later approval and containment gates.
+
+## Phase 3 projects and memory
+
+The SQLite upgrade preserves the Phase 2 conversation in Main chat and transfers the existing draft. Main chat searches all active histories. Projects use their own drafts and retrieved messages. The stored worker interface binds a project at creation and rejects Main chat. Execution remains disabled.
+
+npm test passed type checking, bundling and four tests. The database test covered migration, worker scope, invalid citation rollback, edits and exclusion of older paraphrases after reopening. The project Electron test used synthetic replies and inspected the actual outgoing prompts for cross-project leakage, verified search, source jumps, dated project activity, personal memory changes and independent drafts across restarts. The separate live desktop and microphone tests passed with local Ollama, voice, mute and offline recovery.
+
+Editing or forgetting a fact retires the entire earlier chat history across projects from search, citations, recent model context and activity excerpts. Messages remain readable. Personal facts are independently managed. See [architecture](Architecture.md). Next is Phase 4 plan review and separate coding authorization.

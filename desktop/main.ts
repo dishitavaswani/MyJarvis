@@ -34,8 +34,38 @@ app.whenReady().then(()=>{
       return action(value)
     })
   }
-  handle('load',()=>chat.load())
-  handle('draft',text=>{validate(text); chat.save(text)})
+  let scope=1
+  function available(){
+    if(busy) throw Error('Chat busy')
+  }
+  function mainOnly(){
+    available()
+    if(scope!==1)throw Error('Open Main chat to manage personal memory')
+  }
+  function open(id:number){
+    available()
+    const state=chat.load(id)
+    silence()
+    scope=id
+    return state
+  }
+  handle('load',()=>chat.load(scope))
+  handle('open',open)
+  handle('create',name=>{available();return open(chat.create(name))})
+  handle('projects',()=>chat.projects())
+  handle('search',query=>chat.search(scope,query))
+  handle('facts',()=>{mainOnly();return chat.facts()})
+  handle('remember',({text,source})=>{
+    mainOnly()
+    chat.remember(text,source)
+    return chat.facts()
+  })
+  handle('revise',({id,text})=>{
+    mainOnly()
+    chat.revise(id,text)
+    return chat.facts()
+  })
+  handle('draft',text=>{validate(text); chat.save(scope,text)})
   handle('mute',value=>{
     if(typeof value!=='boolean') throw Error('Invalid mute')
     chat.mute(value)
@@ -57,8 +87,8 @@ app.whenReady().then(()=>{
     busy=true
     try{
       silence()
-      chat.save(question)
-      const messages=chat.load().messages.slice(-10).map(({role,content})=>({role,content}))
+      chat.save(scope,question)
+      const {messages,sources}=chat.forChat(scope,question)
       const response=await fetch(api+'chat',{method:'POST',redirect:'error',signal:AbortSignal.timeout(180000),
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({model,think:false,stream:false,options:{num_ctx:4096,num_predict:512},
@@ -67,8 +97,8 @@ app.whenReady().then(()=>{
       if(!response.ok) throw Error('Ollama unavailable')
       const answer=(await response.json()).message?.content
       if(typeof answer!=='string'||!answer.trim()) throw Error('No answer')
-      chat.complete(question,answer)
-      const state=chat.load()
+      chat.complete(scope,question,answer,sources)
+      const state=chat.load(scope)
       if(!state.muted&&!contents.isDestroyed()) speak(answer,()=>{
         if(!contents.isDestroyed()) contents.send('speech-error')
       })

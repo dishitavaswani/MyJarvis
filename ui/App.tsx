@@ -1,14 +1,17 @@
 import {useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {AudioLines,ArrowUp,Mic,Volume2,VolumeX,ShieldCheck} from 'lucide-react'
-import type {Bridge,State} from '../desktop/preload'
+import type {Bridge,State,Project} from '../desktop/preload'
+import {Library} from './Library'
 import {record} from './record'
 import './app.css'
 
 declare global {interface Window {jarvis:Bridge}}
 const api=window.jarvis
 function App(){
-  const [chat,setChat]=useState<State>({draft:'',messages:[],muted:false})
+  const [chat,setChat]=useState<State>({scope:1,draft:'',messages:[],muted:false})
+  const [projects,setProjects]=useState<Project[]>([])
+  const [target,setTarget]=useState<number>()
   const [online,setOnline]=useState(false)
   const [phase,setPhase]=useState('Loading')
   const [error,setError]=useState('')
@@ -17,17 +20,34 @@ function App(){
   const recording=useRef<ReturnType<typeof record>|null>(null)
   const idle=!phase
   function refresh(){api.status().then(setOnline)}
+  async function change(request:Promise<State>,source?:number){
+    setPhase('Loading')
+    setError('')
+    try{
+      const state=await request
+      setChat(state)
+      setTarget(source)
+      setProjects(await api.projects())
+    }catch{setError('Unable to open chat. Check the project name or restart Jarvis.')}
+    finally{setPhase('')}
+  }
+  function navigate(id:number,source?:number){
+    void change(api.open(id),source)
+  }
+  const library={scope:chat.scope,projects,disabled:!idle,navigate,
+    create:(name:string)=>void change(api.create(name)),reload:()=>void change(api.load())}
   useEffect(()=>{
     api.speechError(()=>setError('Voice output failed. Check your Windows speech settings.'))
-    api.load().then(value=>{setChat(value);setPhase('')}).catch(()=>setError('Unable to open chat history. Restart Jarvis.'))
+    void change(api.load())
     refresh()
     const timer=setInterval(refresh,15000)
     return ()=>clearInterval(timer)
   },[])
   useEffect(()=>{
-    if(log.current)log.current.scrollTop=log.current.scrollHeight
+    if(target)document.getElementById('msg-'+target)?.scrollIntoView({block:'center'})
+    else if(log.current)log.current.scrollTop=log.current.scrollHeight
     if(idle)input.current?.focus()
-  },[chat.messages,phase])
+  },[chat.messages,phase,target])
   function draft(text:string){
     setChat(previous=>({...previous,draft:text}))
     api.save(text).catch(()=>setError('Draft could not be saved. Copy it before closing.'))
@@ -35,9 +55,11 @@ function App(){
   async function send(){
     if(!idle||!chat.draft.trim())return
     setPhase('Thinking')
+    setTarget(undefined)
     setError('')
     try{
       const messages=await api.ask(chat.draft)
+      setProjects(await api.projects())
       setChat(previous=>({...previous,messages,draft:''}))
       setOnline(true)
     }catch{
@@ -46,7 +68,7 @@ function App(){
     }finally{setPhase('')}
   }
   function start(){
-    if(!idle||recording.current)return
+    if(!idle||recording.current||document.querySelector('dialog[open]'))return
     setError('')
     setPhase('Opening microphone')
     const capture=record()
@@ -90,7 +112,7 @@ function App(){
     }
   },[phase,chat.draft])
   return <main>
-    <header><AudioLines size={26}/><b>Jarvis</b><span>Main chat</span>
+    <header><AudioLines size={26}/><b>Jarvis</b><Library {...library}/>
       <button aria-label={chat.muted?'Unmute':'Mute'} onClick={async()=>{
         await api.mute(!chat.muted)
         setChat(previous=>({...previous,muted:!previous.muted}))
@@ -102,10 +124,14 @@ function App(){
         <h1>How can I help?</h1>
         <p>Type a message or hold F8 to talk.</p>
       </section>}
-      {chat.messages.map((item,i)=><article key={i} className={item.role}>
+      {chat.messages.map(item=><article id={'msg-'+item.id} key={item.id} className={item.role+(target===item.id?' selected':'')}>
         <strong>{item.role==='user'?'You':'Jarvis'}</strong>
         <time>{new Date(item.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</time>
         <div>{item.content}</div>
+        {item.archived===1?<small>Excluded from search and recall</small>:
+          chat.scope===1&&item.role==='user'&&<Library {...library} selection={{id:item.id,text:item.content}}/>}
+        {item.sources?.map(source=><button key={source.id} disabled={!idle} className="source"
+          onClick={()=>navigate(source.scope,source.id)}>Source · {source.name} #{source.id}</button>)}
       </article>)}
     </div>
     <footer>

@@ -36,3 +36,7 @@ Show **Due today and overdue** first, with oldest dates first. Each row offers D
 ## Desktop controls shipped in Phase 2
 
 Use Enter to send and Shift+Enter for a new line. Hold F8 in the focused window or hold the microphone button, then release and edit before sending. Recording stops on focus loss or after one minute. Muting stops current speech and preserves dictation. The main chat is the only available scope until Phase 3.
+
+## Phase 3 navigation
+
+Use the header selector for Main chat and project chats. New project creates a chat without granting filesystem access. Search follows the active scope. Choose a result, a dated Last activity entry or a source chip to center and highlight the original message. Main chat offers Memory and Save fact. Review the warning before confirming an edit or removal. Archived messages are labeled and remain readable when scrolling.
