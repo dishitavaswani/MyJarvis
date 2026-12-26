@@ -34,7 +34,7 @@ Each milestone depends on the preceding exit check. Record actual results and bl
 | 14 | R12 desktop (window layout verified in preview) | Exercise all modes, takeover approval, manual intervention and emergency stop. |
 | 15 | R13 Windows presence (verified in preview) | Verify low-resource tray startup, shortcuts, floating controls and explicit quit. |
 | 15.1 | R7 routing (verified in preview) | Check benchmark-based selection, RAM constraints, failed probes, direct arithmetic, chat isolation and live 2B/4B dispatch. |
-| 16 | R12 scheduling | Verify quiet hours, notification preferences, missed runs and duplicate prevention. |
+| 16 | R12 scheduling (verified in preview) | Verify quiet hours, notification preferences, missed runs and duplicate prevention. |
 | 17 | R13 voice | Verify opt-in wake word, interruption, timeout and microphone disablement. |
 | 18 | R13 personalization | Test adaptive responses, voice consent, guest limits and removal. |
 | 19 | R13 design | Review desktop and floating workflows with keyboard and scaling checks. |

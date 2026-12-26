@@ -1,7 +1,8 @@
+import {Schedule} from '../core/schedule'
 import {presence} from './presence'
 import {desktopControl} from './control'
 import {researchPlan,readPages,report} from '../core/research'
-import {app,BrowserWindow,ipcMain,session,dialog,shell} from 'electron'
+import {app,BrowserWindow,ipcMain,session,dialog,shell,Notification,powerMonitor} from 'electron'
 import {lstatSync,realpathSync,readFileSync} from 'node:fs'
 import {fields,validateBlueprint} from '../core/plans'
 import {connectCloud,QuotaError} from '../core/cloud'
@@ -81,6 +82,41 @@ else app.whenReady().then(()=>{
     if(['close','stop','take','pause'].includes(request?.action))return desktop.act(request)
     mainOnly()
     return desktop.act(request)
+  })
+  const schedule=new Schedule(join(app.getPath('userData'),'routines.sqlite'),()=>{
+    const runs=chat.coordinator.summaries()
+    if(!runs.length)return 'No development runs yet.'
+    const counts=new Map<string,number>()
+    for(const run of runs)counts.set(run.state,(counts.get(run.state)??0)+1)
+    return Array.from(counts,([state,count])=>state+' '+count).join(' · ')
+  },()=>{
+    if(!Notification.isSupported())return
+    const notice=new Notification({title:'MyJarvis',body:'Check Routines in Main chat for updates.',silent:true})
+    notice.on('click',()=>{if(!closing)display('full')})
+    notice.show()
+  })
+  let timer:ReturnType<typeof setTimeout>|undefined
+  function checkRoutines(){
+    clearTimeout(timer)
+    if(closing)return
+    try{
+      if(schedule.tick()&&scope===1&&!contents.isDestroyed()&&contents.getURL()===origin)
+        contents.send('routines-changed')
+      if(!schedule.act({action:'list'}).entries.some(r=>r.due&&!r.paused&&!r.pending))return
+    }catch{console.warn('Local routine check failed. Retrying next minute.')}
+    timer=setTimeout(checkRoutines,60000-Date.now()%60000+50)
+  }
+  powerMonitor.on('resume',checkRoutines)
+  app.once('before-quit',()=>{
+    clearTimeout(timer)
+    powerMonitor.off('resume',checkRoutines)
+    schedule.close()
+  })
+  handle('routines',request=>{
+    if(scope!==1)throw Error('Open Main chat')
+    const state=schedule.act(request)
+    if(request.action!=='list')checkRoutines()
+    return state
   })
   handle('load',()=>chat.load(scope))
   handle('plan',()=>({plan:chat.plans.current(scope),ideas:chat.plans.ideas(scope)}))
@@ -330,6 +366,7 @@ else app.whenReady().then(()=>{
     desktop.act({action:'stop'})
   })
   handle('display',display)
+  checkRoutines()
 })
 app.on('window-all-closed',()=>app.quit())
 app.on('before-quit',silence)

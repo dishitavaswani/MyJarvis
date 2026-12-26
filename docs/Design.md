@@ -106,3 +106,7 @@ Models offers a dedicated chat comparison separately from the routing benchmark.
 ## Phase 15.1 route feedback
 
 Open Models to inspect the latest task across the app. Show the chosen local model, task group, elapsed milliseconds and whether another attempt was needed. Direct arithmetic reports a local calculation. The footer continues to show model availability. The comparison button leaves routing history intact.
+
+## Phase 16 routine review
+
+Main chat shows a Routines count for unread results and pending decisions. Schedule a named one-time, daily or weekday reminder or a project status count. Default to Ask and in-app delivery. Require explicit approval on creation and replacement. Present the next local time, pause state, pending choice and latest result together. Keep missed choices available after marking results read. Require a separate confirmation to delete. Allow global Windows alerts, per-routine requests and configurable quiet hours. Keep Windows alerts generic and silent.

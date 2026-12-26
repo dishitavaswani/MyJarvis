@@ -32,3 +32,7 @@ Keep activation separate from import, drafting and testing. Require per-version 
 ### Desktop control
 
 Keep layout approval specific to the selected windows and current session. Never accept raw handles or commands from chat or skills. Require a working emergency shortcut and separate foreground consent before dispatch. Stop on target changes and preserve manual edits. A layout grant carries no typing, clicking, account, installation or system configuration authority.
+
+### Local routines
+
+A schedule authorizes only its named reminder or read-only count of project run states. Never execute reminder text, run imported skills, send messages, access accounts or take over the desktop from this permission. Keep settings and results local. Suppress native alerts when either notification switch is off or quiet hours apply. Never make up missed external actions.

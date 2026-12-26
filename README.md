@@ -114,3 +114,15 @@ Optionally download Qwen 3.5 2B with `ollama pull qwen3.5:2b` in PowerShell. Che
 ## Phase 15.1 routing preview
 
 Quit any running MyJarvis copy from its tray menu, then launch release/phase151/win-unpacked/MyJarvis.exe. Open **Models** after a request for the most recent task, selected model and elapsed time. Try “Hello Jarvis”, “Draft a follow-up email”, “Review my code” and “14:40 plus 45 minutes”. The last example runs locally without inference. Typed and dictated messages follow the same rules.
+
+## Phase 16 local routines
+
+Quit the previous build from its tray menu and open release/phase16/win-unpacked/MyJarvis.exe. In **Main chat → Routines**, enter a name and pick a reminder or a project summary. Choose once, daily or weekdays, set the local time, choose a missed-run policy and select **Approve routine**. The summary counts development runs by status. No model or online account is required.
+
+- **Ask** keeps a missed occurrence here for Run now or Skip this run.
+- **Catch up** produces one result for the missed period.
+- **Skip** discards overdue work and records the skip.
+
+Keep Jarvis running in the tray. After sleep or a full quit it checks overdue routines on resume or next launch. Pausing intentionally skips elapsed occurrences. Edit replaces the previous result and any pending choice. Delete removes the routine and its result.
+
+The Routines count shows unread results and decisions. Optional silent Windows alerts contain no reminder text. Allow them in Windows, enable the per-routine alert and check **Notifications and quiet hours**. By default, alerts are quiet from 22:00 to 07:00. In-app results are still available.

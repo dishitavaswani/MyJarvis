@@ -1,3 +1,4 @@
+import {Routines} from './Routines'
 import {Desktop} from './Desktop'
 import {useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -207,6 +208,7 @@ function App(){
         <button className="send"  aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={send}><ArrowUp/></button>
       </div>
       <small><ShieldCheck size={16}/> Local AI <span>{online||'No available model'}</span>
+        {chat.scope===1&&<Routines disabled={!idle}/>}
         {chat.scope===1&&<Desktop disabled={!idle}/>}
         {chat.scope===1&&<Connections awake={awake} disabled={!idle}/>}
         {chat.scope===1&&<Storage disabled={!idle} reload={library.reload}/>}

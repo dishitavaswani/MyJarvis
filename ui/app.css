@@ -98,3 +98,11 @@ footer>small{flex-wrap:wrap}
 .floating h1{font-size:22px;margin-top:10px}
 .floating article{padding:10px}
 .floating dialog{max-height:85vh;overflow:auto}
+
+.routines{max-height:86vh;font-size:15px;color:#e3edf6}
+.routines form{display:block;border-top:1px solid #354455}
+.routines label{display:block;margin:8px 0}
+.routines .actions{flex-wrap:wrap}
+.routines input[type=checkbox]{accent-color:#69dded}
+.routines summary,.routines button[type=submit]{color:#69dded;cursor:pointer}
+.routines button{border:1px solid #354455;padding:6px 10px}
