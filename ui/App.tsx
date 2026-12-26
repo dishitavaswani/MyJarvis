@@ -33,6 +33,11 @@ function App(){
   const input=useRef<HTMLTextAreaElement>(null)
   const recording=useRef<ReturnType<typeof record>|null>(null)
   const idle=!phase
+  const [pending,setPending]=useState('')
+  const [live,setLive]=useState('')
+  const [speaking,setSpeaking]=useState(false)
+  const thinking=phase==='Thinking'&&!pending.startsWith('/')
+  const interrupted=useRef(false)
   function refresh(){api.status().then(setOnline)}
   async function change(request:Promise<State>,source?:number){
     setPhase('Loading')
@@ -51,6 +56,8 @@ function App(){
   const library={scope:chat.scope,projects,disabled:!idle,navigate,
     create:(name:string)=>void change(api.create(name)),reload:()=>void change(api.load())}
   useEffect(()=>{
+    api.progress(setLive)
+    api.speaking(setSpeaking)
     api.speechError(()=>setError('Voice output failed. Check your Windows speech settings.'))
     void change(api.load())
     refresh()
@@ -60,29 +67,46 @@ function App(){
   useEffect(()=>{
     if(target)document.getElementById('msg-'+target)?.scrollIntoView({block:'center'})
     else if(log.current)log.current.scrollTop=log.current.scrollHeight
-    if(idle)input.current?.focus()
-  },[chat.messages,phase,target])
+    if(idle||thinking)input.current?.focus()
+  },[chat.messages,phase,target,live])
   function draft(text:string){
     setChat(previous=>({...previous,draft:text}))
     api.save(text).catch(()=>setError('Draft could not be saved. Copy it before closing.'))
   }
   async function send(){
     if(!idle||!chat.draft.trim())return
+    interrupted.current=false
+    setPending(chat.draft)
+    setLive('')
+    setChat(previous=>({...previous,draft:''}))
     setPhase('Thinking')
     setTarget(undefined)
     setError('')
     try{
       const messages=await api.ask(chat.draft)
+      if(!messages){
+        if(!interrupted.current)setChat(previous=>({...previous,draft:previous.draft||chat.draft}))
+        return
+      }
+      setChat(previous=>({...previous,messages}))
       setProjects(await api.projects())
-      setChat(previous=>({...previous,messages,draft:''}))
       refresh()
     }catch{
       refresh()
+      setChat(previous=>({...previous,draft:previous.draft||chat.draft}))
       setError(chat.draft.startsWith('/')?'Skill unavailable or cancelled. Check Skills, enter /name followed by a message and verify Ollama.':'No reply. Check Ollama, installed models and free memory, then press Send to retry.')
-    }finally{setPhase('')}
+    }finally{
+      setPending('')
+      if(!interrupted.current)setPhase('')
+    }
   }
   function start(){
-    if(!idle||recording.current||document.querySelector('dialog[open]'))return
+    if((!idle&&!thinking)||recording.current||document.querySelector('dialog[open]'))return
+    if(thinking){
+      interrupted.current=true
+      draft(chat.draft)
+    }
+    void api.stop()
     setError('')
     setPhase('Opening microphone')
     const capture=record()
@@ -136,7 +160,7 @@ function App(){
       }}>{chat.muted?<VolumeX/>:<Volume2/>}{chat.muted?'Muted':'Voice on'}</button>
     </header>
     <div className="history" ref={log} role="log">
-      {!chat.messages.length&&<section>
+      {!chat.messages.length&&!pending&&<section>
         <div className="orb"><AudioLines size={62}/></div>
         <h1>How can I help?</h1>
         <p>Type a message or hold F8 to talk.</p>
@@ -150,23 +174,27 @@ function App(){
         {item.sources?.map(source=><button key={source.id} disabled={!idle} className="source"
           onClick={()=>navigate(source.scope,source.id)}>Source · {source.name} #{source.id}</button>)}
       </article>)}
+      {pending&&<><article className="user"><strong>You</strong><div>{pending}</div></article>
+        {live&&<article className="stream"><strong>Jarvis</strong><div>{live}</div></article>}</>}
     </div>
     <footer>
       <div role="status">{error||phase}</div>
-      <div className="composer">
+      <div className="composer" aria-busy={!idle}>
         <textarea ref={input} aria-label="Message" placeholder="Message Jarvis…" maxLength={8000}
-          value={chat.draft} readOnly={!idle} onChange={e=>draft(e.target.value)}
+          value={chat.draft} readOnly={!idle&&!thinking} onChange={e=>draft(e.target.value)}
           onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void send()}}}/>
         <button aria-label="Hold to talk" onPointerDown={e=>{
           if(e.button===0){e.currentTarget.setPointerCapture(e.pointerId);start()}
         }} onLostPointerCapture={()=>void finish()} onKeyDown={e=>{
           if(e.key===' '&&!e.repeat)start()
         }} onKeyUp={e=>{if(e.key===' ')void finish()}}><Mic/></button>
-        <button className="send" aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={send}><ArrowUp/></button>
+        {(thinking||speaking)&&<button onClick={()=>void api.stop()}>Stop</button>}
+        <button className="send"  aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={send}><ArrowUp/></button>
       </div>
-      <small><ShieldCheck size={16}/> Local processing <span>{online||'No available model'}</span>
+      <small><ShieldCheck size={16}/> Local AI <span>{online||'No available model'}</span>
         {chat.scope===1&&<Connections disabled={!idle}/>}
         {chat.scope===1&&<Storage disabled={!idle} reload={library.reload}/>}
+        <button disabled={!idle} onClick={()=>{draft(('Research: '+chat.draft).slice(0,8000));input.current?.focus()}}>Research</button>
         <Skills key={chat.scope} scope={chat.scope} idle={idle}/>
         <button onClick={()=>benchmarks.current?.showModal()}>Models</button>
       </small>

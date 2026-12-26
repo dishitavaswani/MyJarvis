@@ -4,12 +4,15 @@ import {mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 
 let speech:ChildProcess|undefined
+let finished:(()=>void)|undefined
 export function silence(){
   speech?.kill()
+  finished?.()
+  finished=undefined
   speech=undefined
 }
 
-export function speak(answer:string, failed:()=>void){
+export function speak(answer:string, failed:()=>void,done?:()=>void){
   silence()
   const sentence=answer.replace(/\x60[\s\S]*?\x60/g,'').split(/(?<=[.!?])\s/)[0]
   const brief=sentence.length>180 ? 'Your reply is ready on screen.' : sentence
@@ -17,17 +20,22 @@ export function speak(answer:string, failed:()=>void){
   const child=spawn(join(process.env.SystemRoot!,'System32/WindowsPowerShell/v1.0/powershell.exe'),
     ['-NoProfile','-NonInteractive','-Command',command],{windowsHide:true,stdio:['pipe','ignore','ignore']})
   speech=child
+  finished=done
   child.stdin.on('error',()=>{})
   child.stdin.end(brief)
   child.on('error',()=>{
     if(speech===child){
       speech=undefined
+      finished?.()
+      finished=undefined
       failed()
     }
   })
   child.on('exit',code=>{
     if(speech===child){
       speech=undefined
+      finished?.()
+      finished=undefined
       if(code!==0) failed()
     }
   })

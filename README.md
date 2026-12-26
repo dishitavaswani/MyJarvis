@@ -88,3 +88,9 @@ node --test release-tests/skills.mjs
 node --test release-tests/storage.mjs
 node --test release-tests/connections.mjs
 ```
+
+## Phase 13 preview
+
+Open release/phase13/win-unpacked/MyJarvis.exe after closing other MyJarvis windows. Start Ollama. Type a follow-up while Jarvis answers. Press Stop to interrupt or hold F8 to dictate, then review and send. Mute silences speech while text continues.
+
+Choose Research or ask for the latest news. Review the exact search before sending it. For a comparison without a search engine, paste up to five public HTTPS links into the request. Reports include numbered sources with copyable addresses and list unreadable pages separately. Check important claims yourself.

@@ -1,3 +1,4 @@
+import {researchPlan,readPages,report} from '../core/research'
 import {app,BrowserWindow,ipcMain,session,dialog,shell} from 'electron'
 import {lstatSync,realpathSync,readFileSync} from 'node:fs'
 import {fields,validateBlueprint} from '../core/plans'
@@ -253,6 +254,11 @@ else app.whenReady().then(()=>{
     silence()
     return transcribe(pcm)
   })
+  let active:AbortController|undefined
+  function stop(){active?.abort();silence()}
+  handle('stop',stop)
+  contents.on('render-process-gone',stop)
+  app.on('before-quit',stop)
   handle('ask',async question=>{
     validate(question)
     if(!question.trim()||busy) throw Error('Unavailable')
@@ -260,23 +266,56 @@ else app.whenReady().then(()=>{
     try{
       silence()
       chat.save(scope,question)
+      const plan=researchPlan(question)
+      const controller=new AbortController()
+      if(!question.startsWith('/'))active=controller
+      const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(180000)])
+      let voiced=false
+      function say(text:string){
+        if(voiced||signal.aborted||contents.isDestroyed()||chat.isMuted())return
+        voiced=true
+        contents.send('speaking',true)
+        speak(text,()=>{if(!contents.isDestroyed())contents.send('speech-error')},
+          ()=>{if(!contents.isDestroyed())contents.send('speaking',false)})
+      }
+      function progress(text:string){
+        signal.throwIfAborted()
+        if(!contents.isDestroyed())contents.send('progress',text)
+      }
       let answer:string
       if(question.startsWith('/')){
         answer=await skills.invoke(scope,question,text=>chat.complete(scope,question,text,[]))
+      }else if(plan){
+        const {response}=await dialog.showMessageBox(win,{type:'question',buttons:['Cancel','Read public pages'],
+          defaultId:0,cancelId:0,message:plan.links.length?'Visit these links and follow public redirects?':'Send this search to DuckDuckGo and, if needed, Bing? Jarvis may visit up to five results and follow redirects.',
+          detail:(plan.links.length?plan.links.join('\n'):plan.query)+'\n\nCheck for private information before continuing.'})
+        if(!response)return null
+        progress('Reading public sources…')
+        const pages=await readPages(plan,signal)
+        progress('Checking the evidence…')
+        answer=await report(question,pages,messages=>router.run('plan',model=>
+          chatCompletion(model,{messages,options:{num_ctx:4096,num_predict:650}},signal),signal))
+        signal.throwIfAborted()
+        chat.complete(scope,question,answer,[])
       }else{
         const {messages,sources}=chat.forChat(scope,question)
         const complex=question.length>800||/\b(architect(?:ure)?|brainstorm|plan|tradeoffs|compare)\b/i.test(question)
         answer=await router.run(complex?'plan':'chat',model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
-            messages:[{role:'system',content:'You are Jarvis, a local desktop assistant. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
-            ...messages,{role:'user',content:question}]}))
+            messages:[{role:'system',content:'You are Jarvis, a local desktop assistant. Speak naturally, with warmth and occasional dry wit. Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
+            ...messages,{role:'user',content:question}]},signal,text=>{
+              progress(text)
+              if(!voiced&&/[.!?]\s/.test(text))say(text)
+            }),signal)
+        signal.throwIfAborted()
         chat.complete(scope,question,answer,sources)
       }
-      const state=chat.load(scope)
-      if(!state.muted&&!contents.isDestroyed()) speak(answer,()=>{
-        if(!contents.isDestroyed()) contents.send('speech-error')
-      })
-      return state.messages
-    } finally {busy=false}
+      say(answer)
+      return chat.load(scope).messages
+    } catch(error){
+      silence()
+      if(active?.signal.aborted)return null
+      throw error
+    } finally {active=undefined;busy=false}
   })
   win.loadFile(page)
 })

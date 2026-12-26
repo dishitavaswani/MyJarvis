@@ -36,11 +36,36 @@ async function inventory(path:string):Promise<Model[]>{
   return (await response.json()).models
 }
 
-export async function chatCompletion(model:string,body:object,signal=AbortSignal.timeout(180000)){
+export async function chatCompletion(model:string,body:object,signal=AbortSignal.timeout(180000),progress?:(text:string)=>void){
   const response=await fetch(api+'chat',{method:'POST',redirect:'error',signal,
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({...body,model,think:false,stream:false,keep_alive:'2m'})})
+    body:JSON.stringify({...body,model,think:false,stream:!!progress,keep_alive:progress?'5m':'2m'})})
   if(!response.ok)throw Error('Local generation failed')
+  if(progress&&response.body&&!response.headers.get('content-type')?.startsWith('application/json')){
+    const reader=response.body.getReader()
+    const decoder=new TextDecoder()
+    let pending='',answer=''
+    try{
+      while(true){
+        const {value,done}=await reader.read()
+        signal.throwIfAborted()
+        pending+=decoder.decode(value,{stream:!done})
+        const lines=pending.split('\n')
+        pending=done?'':lines.pop()!
+        for(const line of lines){
+          if(!line.trim())continue
+          const part=JSON.parse(line)
+          if(part.error)throw Error('Stream failed')
+          if(part.message?.content){
+            answer+=part.message.content
+            progress(answer)
+          }
+          if(part.done&&answer.trim())return answer.trim()
+        }
+        if(done)throw Error('Incomplete reply')
+      }
+    }finally{await reader.cancel().catch(()=>{})}
+  }
   const answer=(await response.json()).message?.content
   if(typeof answer!=='string'||!answer.trim())throw Error('Empty local response')
   return answer.trim() as string

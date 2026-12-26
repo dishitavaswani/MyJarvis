@@ -88,3 +88,7 @@ Main chat highlights likely preferences for review without creating a fact autom
 ### Phase 12 connection review
 
 Main chat offers a Connections panel with unchecked operation choices. Show provider requirements before opening sign-in. Display the account name, provider identifier and requested operations before temporary or saved approval. Each operation has a separate revoke control. Show the expiry and a disconnect control for each account. Keep results in the panel and clear them on close. Drive linking leads back to a separate sync confirmation in Storage.
+
+## Phase 13 interaction
+
+Show the question immediately and reveal ordinary replies as they arrive. Keep the composer editable for the next turn. Stop cuts off playback or generation. Holding F8 interrupts and begins a new dictation. Releasing F8 leaves a reviewable draft. A muted chat stays silent. Research asks permission first, shows reading and comparison progress, then presents the report and sources together.

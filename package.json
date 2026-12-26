@@ -24,7 +24,7 @@
       "tracker/index.html", "tracker/app.js", "tracker/styles.css", "tracker/server.mjs",
       {"from":"node_modules/@esbuild/win32-x64","to":"offline/@esbuild/win32-x64","filter":["esbuild.exe"]},
       {"from":"node_modules/lodash","to":"offline/lodash","filter":["lodash.min.js","package.json","LICENSE"]},
-      "workers/vault.py", "workers/check.py", "phase1/isolation.py", ".voice/tiny.bin",
+      "workers/vault.py", "workers/research.py", "workers/check.py", "phase1/isolation.py", ".voice/tiny.bin",
       ".voice/bin/Release/whisper-cli.exe", ".voice/bin/Release/*.dll"
     ],
     "win": {"target": "nsis", "signAndEditExecutable": false},

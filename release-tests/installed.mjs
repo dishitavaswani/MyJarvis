@@ -34,7 +34,7 @@ test('Installed MyJarvis recovers a profile and runs the local tracker workflow'
   async function submit(text){
     await message().fill(text)
     await message().press('Enter')
-    await page.waitForSelector('textarea:not([readonly])',{timeout:190000})
+    await page.waitForSelector('.composer[aria-busy="false"] textarea:not([readonly])',{timeout:190000})
     assert.equal(await message().inputValue(),'')
   }
   try{

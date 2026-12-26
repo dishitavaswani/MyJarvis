@@ -91,6 +91,9 @@ export class Chat {
     this.check(scope)
     this.db.prepare('UPDATE chats SET draft=? WHERE id=?').run(text,scope)
   }
+  isMuted(){
+    return Boolean(this.db.prepare('SELECT muted FROM settings WHERE id=1').get()!.muted)
+  }
   mute(value:boolean){
     this.db.prepare('UPDATE settings SET muted=? WHERE id=1').run(Number(value))
   }

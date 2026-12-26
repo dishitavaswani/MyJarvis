@@ -91,7 +91,7 @@ test('Project navigation, sources, memory and restart in Electron', {timeout:900
     const box=page.locator('textarea')
     await box.fill(text)
     await box.press('Enter')
-    await page.waitForFunction(()=>document.querySelector('textarea').value===''&&!document.querySelector('textarea').readOnly)
+    await page.waitForFunction(()=>document.querySelector('textarea').value===''&&!document.querySelector('[aria-busy="true"]'))
   }
   async function fill(value){
     await page.locator('dialog[open] input').fill(value)

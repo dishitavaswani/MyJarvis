@@ -30,7 +30,7 @@ Each milestone depends on the preceding exit check. Record actual results and bl
 | 10 | R9 skills | Import and author skills. Test permission review, sandboxing, version changes and revocation. |
 | 11 | R10 data | Verify offline sync, conflicts, quotas, selective forgetting and consent for saving memories. |
 | 12 | R11 connections | Verify scoped GitHub and Google operations, LinkedIn capability limits, temporary access and disconnection. |
-| 13 | R11 research | Compare cited sources, handle inaccessible pages and generate a requested report. |
+| 13 | R11 research (verified in preview) | Compare cited sources, handle inaccessible pages and generate a requested report. |
 | 14 | R12 desktop | Exercise all modes, takeover approval, manual intervention and emergency stop. |
 | 15 | R13 Windows presence | Verify low-resource tray startup, shortcuts, floating controls and explicit quit. |
 | 16 | R12 scheduling | Verify quiet hours, notification preferences, missed runs and duplicate prevention. |

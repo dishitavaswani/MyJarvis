@@ -127,3 +127,11 @@ Added Connections in Main chat for GitHub device sign-in, Google desktop OAuth a
 41 automated tests and five packaged tests passed. Verified the separate release/phase12/win-unpacked/MyJarvis.exe preview (0.7.0) without changing the installed app. Used synthetic accounts, real loopback callbacks, mocked provider responses and an isolated Windows generic test credential saved and removed by the desktop walkthrough. Verified dependency-free credential storage, partial consent rejection, account isolation, expiry, in-flight revocation and restricted LinkedIn capabilities. No personal account was linked or accessed during testing.
 
 Live OAuth registration and provider access are unverified. GitHub requests public access and read:user. Google offers the unread inbox count, primary calendar events, app-accessible Drive files and optional snapshot delegation. LinkedIn needs native approval and only displays the signed-in profile. Phase 13 covers source-based research.
+
+## Phase 13 verified
+
+The owner wants a more natural conversation. Implemented streamed local chat, early first-sentence speech, type-ahead, Stop and F8 interruption. Dictation still requires review and Enter. A warm local 4B probe delivered the first streamed text in 129 ms and completed in 6.38 s versus 6.33 s without streaming. This measures model output, not audible latency.
+
+Added consent-gated public web research and locally generated reports. A synthetic photosynthesis search returned three readable pages and two failures. All 45 automated checks and six packaged checks passed on the separate 0.8.0 Windows preview in release/phase13. The live packaged comparison cited both Python.org pages, disclosed a missing.invalid failure and took 59 s under concurrent test load. Other packaged checks covered recovery, voice, tracker generation, browser verification, skills, storage and simulated account access. No production accounts used or installed release replaced.
+
+Coverage is limited to public HTTPS text readable without scripts, with short excerpts and copyable source addresses. Citation numbering is checked, factual entailment is unverified. No background listening or automatic voice submission. Next is Phase 14 desktop control after owner direction.
