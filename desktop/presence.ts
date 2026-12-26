@@ -42,7 +42,7 @@ function icon(){
   return nativeImage.createFromBitmap(pixels,{width:32,height:32})
 }
 
-export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void){
+export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void,onMicOff?:()=>void){
   const tray=new Tray(icon())
   const shortcut='Control+Alt+J'
   const login=startup(join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','Startup','MyJarvis.lnk'),process.execPath)
@@ -97,6 +97,7 @@ export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void){
       {label:'Open MyJarvis',click:()=>show(false)},
       {label:registered?'Floating assistant    Ctrl + Alt + J':'Floating assistant (shortcut unavailable)',click:toggle},
       {label:'Hide to tray',click:hide},
+      {label:'Disable microphone',click:()=>onMicOff?.()},
       {type:'separator'},
       {label:'Start this build in tray at sign-in',type:'checkbox',enabled:app.isPackaged,checked,click:async()=>{
         try{
@@ -120,7 +121,11 @@ export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void){
   })
   if(!process.argv.includes('--tray'))show(false)
   return (mode:unknown)=>{
-    if(mode==='hide')hide()
+    if(mode==='listening'||mode==='standby'){
+      if(!quitting)tray.setToolTip(mode==='listening'?'MyJarvis · Listening for Hey Jarvis':'MyJarvis')
+    }else if(mode==='wake'){
+      if(!win.isVisible()||win.isMinimized())show(true)
+    }else if(mode==='hide')hide()
     else if(mode==='full'||mode==='float')show(mode==='float')
   }
 }

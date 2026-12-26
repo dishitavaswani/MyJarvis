@@ -1,3 +1,4 @@
+import {voiceIntent,type MicMode} from '../core/voice'
 import {Schedule} from '../core/schedule'
 import {presence} from './presence'
 import {desktopControl} from './control'
@@ -39,18 +40,42 @@ else app.whenReady().then(()=>{
     backgroundColor:'#10151C',autoHideMenuBar:true,
     webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   const contents=win.webContents
+  let mic:MicMode=chat.microphoneDisabled()?'off':'push'
+  let recognition=new AbortController()
+  function resetAudio(){
+    recognition.abort()
+    recognition=new AbortController()
+  }
+  function microphone(mode:MicMode){
+    if(!['off','push','wake'].includes(mode))throw Error('Unknown microphone setting')
+    if(mode==='wake'&&(scope!==1||!win.isVisible()))throw Error('Open Main chat')
+    resetAudio()
+    mic=mode
+    display(mic==='wake'?'listening':'standby')
+    if(!contents.isDestroyed()&&contents.getURL()===origin)contents.send('mic-mode',mode)
+    chat.disableMicrophone(mode==='off')
+    return mic
+  }
+  function endListening(){
+    if(!closing&&mic!=='off')microphone('push')
+  }
+  powerMonitor.on('lock-screen',endListening)
+  powerMonitor.on('suspend',endListening)
+  contents.on('did-start-loading',()=>{if(mic==='wake')endListening()})
+  app.once('before-quit',resetAudio)
   contents.on('render-process-gone',(_event,details)=>{
+    endListening()
     connections.cancel()
     if(!closing&&details.reason!=='clean-exit'&&!win.isDestroyed())void win.loadFile(page)
   })
   contents.setWindowOpenHandler(()=>({action:'deny'}))
   contents.on('will-navigate',event=>event.preventDefault())
   session.defaultSession.setPermissionRequestHandler((sender,permission,callback,details)=>{
-    callback(sender===contents && sender.getURL()===origin && permission==='media' &&
+    callback(mic!=='off'&&sender===contents && sender.getURL()===origin && permission==='media' &&
       "mediaTypes" in details && details.mediaTypes?.join() ==='audio')
   })
   session.defaultSession.setPermissionCheckHandler((sender,permission,_url,details)=>
-    sender===contents && contents.getURL()===origin && permission==='media' && details.mediaType==='audio')
+    mic!=='off'&&sender===contents && contents.getURL()===origin && permission==='media' && details.mediaType==='audio')
   function handle(name:string,action:(value:any)=>unknown){
     ipcMain.handle(name,(event,value)=>{
       if(event.senderFrame!==contents.mainFrame || event.senderFrame.url!==origin) throw Error('Invalid caller')
@@ -72,6 +97,7 @@ else app.whenReady().then(()=>{
     silence()
     connections.cancel()
     desktop.close()
+    if(mic==='wake')endListening()
     scope=id
     folder=''
     return state
@@ -291,22 +317,41 @@ else app.whenReady().then(()=>{
   handle('status',()=>router.status().catch(()=>''))
   handle('routing',()=>router.summary)
   handle('benchmark',compare=>compare===true?router.compareChat():router.benchmark())
+  handle('microphone',value=>value===undefined?mic:microphone(value))
+  handle('hear',async({pcm,follow,occupied})=>{
+    if(mic!=='wake'||scope!==1)throw Error('Wake mode unavailable')
+    const {signal}=recognition
+    const text=await transcribe(pcm,signal)
+    signal.throwIfAborted()
+    const intent=voiceIntent(text,follow===true,busy||occupied===true)
+    if(intent?.action==='disable')microphone('off')
+    if(intent?.action==='stop'||intent?.action==='disable')stop()
+    return intent
+  })
   handle('dictate',async pcm=>{
+    if(mic==='off')throw Error('Microphone disabled')
+    resetAudio()
     silence()
-    return transcribe(pcm)
+    const text=await transcribe(pcm,recognition.signal)
+    if(!text)throw Error('No speech')
+    return text
   })
   let active:AbortController|undefined
   function stop(){active?.abort();silence()}
   handle('stop',stop)
   contents.on('render-process-gone',stop)
   app.on('before-quit',stop)
-  handle('ask',async question=>{
+  handle('ask',async request=>{
+    const spoken=typeof request!=='string'
+    const question=spoken?request?.spoken:request
     validate(question)
+    if(spoken&&(mic!=='wake'||scope!==1||question.trim().startsWith('/')||chat.load(scope).draft))
+      throw Error('Voice turn unavailable')
     if(!question.trim()||busy) throw Error('Unavailable')
     busy=true
     try{
       silence()
-      chat.save(scope,question)
+      if(!spoken)chat.save(scope,question)
       const plan=researchPlan(question)
       const controller=new AbortController()
       if(!question.startsWith('/'))active=controller
@@ -364,8 +409,8 @@ else app.whenReady().then(()=>{
   const display=presence(win,()=>void win.loadFile(page),()=>{
     silence()
     desktop.act({action:'stop'})
-  })
-  handle('display',display)
+  },()=>microphone('off'))
+  handle('display',mode=>{if(['full','float','hide'].includes(mode)||(mode==='wake'&&mic==='wake'))display(mode)})
   checkRoutines()
 })
 app.on('window-all-closed',()=>app.quit())

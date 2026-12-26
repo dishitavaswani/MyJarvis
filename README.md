@@ -126,3 +126,12 @@ Quit the previous build from its tray menu and open release/phase16/win-unpacked
 Keep Jarvis running in the tray. After sleep or a full quit it checks overdue routines on resume or next launch. Pausing intentionally skips elapsed occurrences. Edit replaces the previous result and any pending choice. Delete removes the routine and its result.
 
 The Routines count shows unread results and decisions. Optional silent Windows alerts contain no reminder text. Allow them in Windows, enable the per-routine alert and check **Notifications and quiet hours**. By default, alerts are quiet from 22:00 to 07:00. In-app results are still available.
+
+## Phase 17 local voice preview
+
+Quit the previous copy from its tray menu. Open release/phase17/win-unpacked/MyJarvis.exe. F8 still produces an editable draft. To opt in, open **Main chat → F8 · Mic → Enable Hey Jarvis for this session**. Leave the composer empty and close dialogs. Say **Hey Jarvis, what is the capital of France?** Pause briefly at the end. After the reply, ask a follow-up within 12 seconds. After timeout, use the wake phrase again.
+
+- Say **Hey Jarvis, stop** to interrupt a reply, or use Stop or F8.
+- Say **Hey Jarvis, stop listening** to disable the mic. The tray menu and microphone settings also offer **Disable microphone**. This persists after restart. Muting output alone leaves input enabled.
+- Hands-free mode continues in the tray and ends on restart, Windows lock, suspend or leaving Main chat. The tray tooltip indicates wake mode. A typed draft pauses wake capture.
+- Anyone nearby can trigger this mode. Nearby speech is processed locally. Successful requests are stored in Main chat, where they may use personal context. Audio is not saved. Web searches still require approval. For sensitive conversations, disable the microphone.

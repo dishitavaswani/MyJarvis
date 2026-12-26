@@ -106,3 +106,7 @@ footer>small{flex-wrap:wrap}
 .routines input[type=checkbox]{accent-color:#69dded}
 .routines summary,.routines button[type=submit]{color:#69dded;cursor:pointer}
 .routines button{border:1px solid #354455;padding:6px 10px}
+
+.voiceBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.voiceBar [role=status]{flex:1;font-size:14px}
+.voiceBar button{font-size:14px;color:#69dded;padding:6px}

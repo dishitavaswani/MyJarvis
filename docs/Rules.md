@@ -36,3 +36,7 @@ Keep layout approval specific to the selected windows and current session. Never
 ### Local routines
 
 A schedule authorizes only its named reminder or read-only count of project run states. Never execute reminder text, run imported skills, send messages, access accounts or take over the desktop from this permission. Keep settings and results local. Suppress native alerts when either notification switch is off or quiet hours apply. Never make up missed external actions.
+
+### Hands-free voice
+
+Require a fresh opt-in for each wake session. Never treat nearby speech as identity, permission approval or authorization to run a skill. Keep existing confirmations for web transfers and consequential actions. Do not save ambient audio or nonmatching transcripts. A disabled microphone remains disabled across restart until explicitly re-enabled. Never enable hands-free mode in the owner's profile during tests.

@@ -1,24 +1,47 @@
-export async function record(){
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+import {Utterance} from '../core/voice'
+
+async function capture(onFrame:(frame:Int16Array)=>void,ended?:()=>void){
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
   const stop=()=>stream.getTracks().forEach(track=>track.stop())
-  try {
+  try{
     const context=new AudioContext({sampleRate:16000})
     const source=context.createMediaStreamSource(stream)
-    const processor=context.createScriptProcessor(2048,1,1)
-    const samples=new Int16Array(60*16000)
-    let length=0
+    const processor=context.createScriptProcessor(1024,1,1)
     processor.onaudioprocess=event=>{
-      for(const value of event.inputBuffer.getChannelData(0)){
-        if(length<samples.length) samples[length++]=Math.max(-1,Math.min(1,value))*32767
-      }
+      const input=event.inputBuffer.getChannelData(0)
+      onFrame(Int16Array.from(input,value=>Math.max(-1,Math.min(1,value))*32767))
     }
+    if(ended)stream.getAudioTracks()[0].onended=ended
     source.connect(processor).connect(context.destination)
     return ()=>{
       stop()
+      processor.onaudioprocess=null
       processor.disconnect()
       source.disconnect()
       void context.close()
-      return samples.slice(0,length)
     }
-  } catch(error){stop();throw error}
+  }catch(error){stop();throw error}
+}
+
+export async function record(){
+  const samples=new Int16Array(60*16000)
+  let length=0
+  const stop=await capture(frame=>{
+    const take=frame.subarray(0,samples.length-length)
+    samples.set(take,length)
+    length+=take.length
+  })
+  return ()=>{stop();return samples.slice(0,length)}
+}
+
+export function listen(allowed:()=>boolean,receive:(pcm:Int16Array)=>Promise<void>,lost:()=>void){
+  const segment=new Utterance()
+  let processing=false
+  return capture(frame=>{
+    if(processing||!allowed()){segment.reset();return}
+    const audio=segment.feed(frame)
+    if(!audio)return
+    processing=true
+    void receive(audio).finally(()=>{processing=false})
+  },lost)
 }

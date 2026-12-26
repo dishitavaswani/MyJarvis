@@ -24,6 +24,7 @@ export class Chat {
     this.transaction(()=>{
       this.db.exec(`
         CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, role TEXT, content TEXT, time INTEGER);
+        CREATE TABLE IF NOT EXISTS microphone(id INTEGER PRIMARY KEY, disabled INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY, draft TEXT, muted INTEGER);
         INSERT OR IGNORE INTO settings VALUES(1,'',0);
         CREATE TABLE IF NOT EXISTS chats(id INTEGER PRIMARY KEY, name TEXT UNIQUE COLLATE NOCASE, draft TEXT);
@@ -90,6 +91,12 @@ export class Chat {
   save(scope:number,text:string){
     this.check(scope)
     this.db.prepare('UPDATE chats SET draft=? WHERE id=?').run(text,scope)
+  }
+  microphoneDisabled(){
+    return Boolean(this.db.prepare('SELECT disabled FROM microphone WHERE id=1').get()?.disabled)
+  }
+  disableMicrophone(value:boolean){
+    this.db.prepare('INSERT OR REPLACE INTO microphone VALUES(1,?)').run(Number(value))
   }
   isMuted(){
     return Boolean(this.db.prepare('SELECT muted FROM settings WHERE id=1').get()!.muted)

@@ -1,3 +1,4 @@
+import type {MicMode,voiceIntent} from '../core/voice'
 import type {ScheduleAction,ScheduleState} from '../core/schedule'
 import type {DesktopAction,DesktopState} from './control'
 import type {Grant,ConnectionRequest} from '../core/permissions'
@@ -53,10 +54,14 @@ const bridge = {
   stop: ()=>ipcRenderer.invoke('stop'),
   progress: (callback:(text:string)=>void)=>{ipcRenderer.on('progress',(_,text)=>callback(text))},
   speaking: (callback:(value:boolean)=>void)=>{ipcRenderer.on('speaking',(_,value)=>callback(value))},
-  ask: (draft:string):Promise<Message[]|null> => ipcRenderer.invoke('ask',draft),
+  ask: (draft:string,spoken=false):Promise<Message[]|null> => ipcRenderer.invoke('ask',spoken?{spoken:draft}:draft),
+  microphone: (mode?:MicMode):Promise<MicMode>=>ipcRenderer.invoke('microphone',mode),
+  micMode: (receive:(mode:MicMode)=>void)=>{ipcRenderer.on('mic-mode',(_,mode)=>receive(mode))},
+  hear: (pcm:Int16Array,follow:boolean,occupied:boolean):Promise<ReturnType<typeof voiceIntent>>=>
+    ipcRenderer.invoke('hear',{pcm,follow,occupied}),
   mute: (value:boolean) => ipcRenderer.invoke('mute',value),
   dictate: (pcm:Int16Array):Promise<string> => ipcRenderer.invoke('dictate',pcm),
-  display: (mode:'float'|'full'|'hide')=>ipcRenderer.invoke('display',mode),
+  display: (mode:'float'|'full'|'hide'|'wake')=>ipcRenderer.invoke('display',mode),
   floating: (receive:(value:boolean,visible:boolean)=>void)=>{ipcRenderer.on('floating',(_,value,visible)=>receive(value,visible))},
   routing: ():Promise<string>=>ipcRenderer.invoke('routing'),
   benchmark: (compare=false):Promise<string[]> => ipcRenderer.invoke('benchmark',compare),

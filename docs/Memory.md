@@ -167,3 +167,13 @@ Main chat supports explicit approval of reminders and read-only project run coun
 Tests covered restart, concurrent checks, clock rollback, day boundaries, pause and resume, quiet hours, notification failure and invalid requests. The separate packaged preview retained a synthetic routine across relaunch, fired the actual timer while hidden and suppressed a duplicate after a simulated wake. The walkthrough also resolved a missed run, edited, paused, resumed and deleted a routine. Tests used a process-local clock and intercepted Windows notifications. Actual OS banner delivery and physical sleep were not tested. No personal routines, installation or startup changes were made.
 
 All 58 automated and ten packaged checks passed on release/phase16/win-unpacked/MyJarvis.exe (0.11.0). Next is Phase 17 opt-in voice after owner direction.
+
+## Phase 17 local hands-free voice
+
+Wake detection uses the bundled local Whisper CLI after an energy gate. Pass WAV bytes through stdin for both F8 and hands-free input. Opt in from Main chat for one session only. An empty draft allows tray wake and 12-second follow-ups. Lock, suspend, chat change or restart ends wake mode. Disable microphone persists in SQLite and is separate from muting output. Recognized hands-free chat requests can be saved and use nearby personal context. No speaker authentication or external action approval by voice.
+
+The first walkthrough exposed a cancelled spoken request saved as a draft. Spoken turns now skip the draft write. Verified wake, rejection of nonmatching speech, a second question without the wake phrase, real timeout, interruption of pending inference, empty draft after cancellation, microphone track release, restart behavior and simulated lock in a disposable profile. The packaged test used synthetic Windows speech, real audio segmentation and Whisper, and stubbed chat replies. Live model routing and F8 speech output have separate checks. No downloads or permanent installation, startup or personal microphone setting changes.
+
+Room noise, accents, physical sleep, speaker echo and real-world false activations have not been measured. Speech during local decoding may be missed. This implementation consumes CPU on nearby speech even before recognizing a wake phrase.
+
+All 61 automated checks and 11 packaged checks passed on release/phase17/win-unpacked/MyJarvis.exe (0.12.0). Next is Phase 18 personalization after owner direction.

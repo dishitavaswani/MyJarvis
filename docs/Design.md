@@ -110,3 +110,7 @@ Open Models to inspect the latest task across the app. Show the chosen local mod
 ## Phase 16 routine review
 
 Main chat shows a Routines count for unread results and pending decisions. Schedule a named one-time, daily or weekday reminder or a project status count. Default to Ask and in-app delivery. Require explicit approval on creation and replacement. Present the next local time, pause state, pending choice and latest result together. Keep missed choices available after marking results read. Require a separate confirmation to delete. Allow global Windows alerts, per-routine requests and configurable quiet hours. Keep Windows alerts generic and silent.
+
+## Phase 17 hands-free conversation
+
+Microphone settings sit above the composer in full and floating views. Explain session scope, nearby speaker access and transcript storage before opt-in. Show wake listening, decoding, draft pause and follow-up states. A wake request from the tray summons the compact window. A wake phrase alone opens the question window. After generation and speech finish, allow 12 seconds for another question. End returns to wake-only listening. Disable microphone stops input and persists. The independent speaker button changes only output.

@@ -10,7 +10,8 @@ import {Connections} from './Connections'
 import {Storage} from './Storage'
 import {Skills} from './Skills'
 import {Activity} from './Activity'
-import {record} from './record'
+import {followMs,type MicMode} from '../core/voice'
+import {listen,record} from './record'
 import './app.css'
 
 declare global {interface Window {jarvis:Bridge}}
@@ -43,6 +44,29 @@ function App(){
   const [speaking,setSpeaking]=useState(false)
   const thinking=phase==='Thinking'&&!pending.startsWith('/')
   const interrupted=useRef(false)
+  const settings=useRef<HTMLDialogElement>(null)
+  const [mic,setMic]=useState<MicMode>('off')
+  const [following,setFollowing]=useState(false)
+  const [listening,setListening]=useState(false)
+  const [decoding,setDecoding]=useState(false)
+  const generation=useRef(0)
+  function modeChanged(mode:MicMode){
+    generation.current++
+    setMic(mode)
+    setFollowing(false)
+    setDecoding(false)
+    const capture=recording.current
+    recording.current=null
+    if(capture)void capture.then(stop=>stop()).catch(()=>{})
+    setPhase(old=>['Opening microphone','Listening','Transcribing'].includes(old)?'':old)
+  }
+  async function chooseMic(mode:MicMode){
+    try{
+      setError('')
+      await api.microphone(mode)
+      settings.current?.close()
+    }catch{setError('Could not change microphone access.')}
+  }
   function refresh(){if(!document.hidden)api.status().then(setOnline)}
   async function change(request:Promise<State>,source?:number){
     setPhase('Loading')
@@ -61,6 +85,8 @@ function App(){
   const library={scope:chat.scope,projects,disabled:!idle,navigate,
     create:(name:string)=>void change(api.create(name)),reload:()=>void change(api.load())}
   useEffect(()=>{
+    api.micMode(modeChanged)
+    void api.microphone().then(setMic)
     api.progress(setLive)
     api.speaking(setSpeaking)
     api.speechError(()=>setError('Voice output failed. Check your Windows speech settings.'))
@@ -83,24 +109,28 @@ function App(){
     if(idle||thinking)input.current?.focus()
   },[chat.messages,phase,target,live])
   function draft(text:string){
+    setFollowing(false)
     setChat(previous=>({...previous,draft:text}))
     api.save(text).catch(()=>setError('Draft could not be saved. Copy it before closing.'))
   }
-  async function send(){
-    if(!idle||!chat.draft.trim())return
+  async function send(spoken?:string){
+    const question=spoken??chat.draft
+    if(!idle||!question.trim())return
+    setFollowing(false)
     interrupted.current=false
-    setPending(chat.draft)
+    setPending(question)
     setLive('')
     setChat(previous=>({...previous,draft:''}))
     setPhase('Thinking')
     setTarget(undefined)
     setError('')
     try{
-      const messages=await api.ask(chat.draft)
+      const messages=await api.ask(question,!!spoken)
       if(!messages){
         if(!interrupted.current)setChat(previous=>({...previous,draft:previous.draft||chat.draft}))
         return
       }
+      if(spoken&&!interrupted.current)setFollowing(true)
       setChat(previous=>({...previous,messages}))
       setProjects(await api.projects())
       refresh()
@@ -114,7 +144,8 @@ function App(){
     }
   }
   function start(){
-    if((!idle&&!thinking)||recording.current||document.querySelector('dialog[open]'))return
+    if(mic==='off'||(!idle&&!thinking)||recording.current||document.querySelector('dialog[open]'))return
+    setFollowing(false)
     if(thinking){
       interrupted.current=true
       draft(chat.draft)
@@ -127,6 +158,7 @@ function App(){
     capture.then(()=>{
       if(recording.current===capture)setPhase('Listening')
     }).catch(()=>{
+      if(recording.current!==capture)return
       recording.current=null
       setPhase('')
       setError('Microphone unavailable. Check Windows permissions or type below.')
@@ -136,14 +168,18 @@ function App(){
     const capture=recording.current
     if(!capture)return
     recording.current=null
+    const version=generation.current
     setPhase('Transcribing')
     try{
       const pcm=(await capture)()
+      if(version!==generation.current)return
       const text=await api.dictate(pcm)
+      if(version!==generation.current)return
       draft([chat.draft,text].filter(Boolean).join(' ').slice(0,8000))
     }catch{
+      if(version!==generation.current)return
       setError('Could not transcribe. Check the microphone and voice setup, then hold longer or type.')
-    }finally{setPhase('')}
+    }finally{if(version===generation.current)setPhase('')}
   }
   useEffect(()=>{
     const down=(event:KeyboardEvent)=>{
@@ -161,7 +197,58 @@ function App(){
       window.removeEventListener('keyup',up)
       window.removeEventListener('blur',blur)
     }
-  },[phase,chat.draft])
+  },[phase,chat.draft,mic])
+  const pushActive=['Opening microphone','Listening','Transcribing'].includes(phase)
+  const hasDraft=!!chat.draft
+  const current=useRef({phase,speaking,following,chat,send})
+  current.current={phase,speaking,following,chat,send}
+  useEffect(()=>{
+    if(!following||speaking||!idle)return
+    if(mic!=='wake'||chat.draft||!awake){setFollowing(false);return}
+    const timer=setTimeout(()=>setFollowing(false),followMs)
+    return ()=>clearTimeout(timer)
+  },[following,speaking,idle,mic,chat.draft,awake])
+  useEffect(()=>{
+    if(mic!=='wake'||pushActive||hasDraft||chat.scope!==1)return
+    let closed=false
+    const version=generation.current
+    const valid=()=>!closed&&version===generation.current
+    const allowed=()=>valid()&&!current.current.chat.draft&&!document.querySelector('dialog[open]')
+    function lost(){
+      if(!valid())return
+      void api.microphone('push')
+      setError('Hands-free microphone unavailable. Check Windows permissions.')
+    }
+    let lastBusy=-Infinity
+    const capture=listen(()=>{
+      if(current.current.phase||current.current.speaking)lastBusy=performance.now()
+      return allowed()
+    },async pcm=>{
+      const before=current.current
+      const occupied=!!before.phase||before.speaking||performance.now()-lastBusy<900
+      setDecoding(true)
+      try{
+        const intent=await api.hear(pcm,before.following&&!occupied,occupied)
+        if(!intent||!allowed())return
+        if(intent.action==='stop'||intent.action==='disable'){setFollowing(false);return}
+        if(current.current.phase||current.current.speaking)return
+        if(before.following&&!current.current.following)return
+        await api.display('wake')
+        if(!allowed()||current.current.phase)return
+        if(intent.action==='ready')setFollowing(true)
+        else void current.current.send(intent.question)
+      }catch{
+        if(valid())setError('Voice recognition failed. Check the local Whisper setup.')
+      }finally{if(valid())setDecoding(false)}
+    },lost)
+    capture.then(()=>{if(valid())setListening(true)}).catch(lost)
+    return ()=>{
+      closed=true
+      setListening(false)
+      setDecoding(false)
+      void capture.then(stop=>stop()).catch(()=>{})
+    }
+  },[mic,pushActive,chat.scope,hasDraft])
   return <main data-awake={awake} className={floating?'floating':''}>
     <header><AudioLines size={26}/><b>{floating&&chat.scope!==1?projects.find(p=>p.id===chat.scope)?.name:'Jarvis'}</b>
       <div className="workspace"><Library {...library}/>
@@ -194,18 +281,33 @@ function App(){
         {live&&<article className="stream"><strong>Jarvis</strong><div>{live}</div></article>}</>}
     </div>
     <footer>
-      <div role="status">{error||phase}</div>
+      <div className="voiceBar">
+        <div role="status">{error||phase||(mic==='wake'&&hasDraft?'Voice paused for draft':listening?(decoding?'Recognizing speech…':speaking?'Speaking':following?'Listening for follow-up':'Listening for “Hey Jarvis”'):'')}</div>
+        {following&&<button onClick={()=>setFollowing(false)}>End</button>}
+        <button aria-label="Microphone settings" onClick={()=>{setFollowing(false);settings.current?.showModal()}}>
+          {mic==='off'?'Mic off':mic==='wake'?'Hands-free':'F8 · Mic'}
+        </button>
+      </div>
+      <dialog ref={settings} aria-label="Microphone controls">
+        <div className="dialogTitle"><h2>Microphone</h2><button onClick={()=>settings.current?.close()}>Close</button></div>
+        <p>Hold F8 to dictate and review before sending. Mute controls speech output separately.</p>
+        <button disabled={mic==='push'} onClick={()=>void chooseMic('push')}>Use push-to-talk only</button>
+        <p>Hands-free uses local Whisper on nearby speech, including in the tray. Anyone nearby can speak. Say “Hey Jarvis” followed by a question. Recognized requests go straight to Main chat and are saved there. No audio is saved.</p>
+        <p>After a reply, speak within 12 seconds without repeating the wake phrase. Say “Hey Jarvis, stop” to interrupt or “Hey Jarvis, stop listening” to disable the mic.</p>
+        <button disabled={mic==='wake'||chat.scope!==1||!idle} onClick={()=>void chooseMic('wake')}>Enable Hey Jarvis for this session</button>
+        <button disabled={mic==='off'} onClick={()=>void chooseMic('off')}>Disable microphone</button>
+      </dialog>
       <div className="composer" aria-busy={!idle}>
         <textarea ref={input} aria-label="Message" placeholder="Message Jarvis…" maxLength={8000}
           value={chat.draft} readOnly={!idle&&!thinking} onChange={e=>draft(e.target.value)}
           onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void send()}}}/>
-        <button aria-label="Hold to talk" onPointerDown={e=>{
+        <button disabled={mic==='off'} aria-label="Hold to talk" onPointerDown={e=>{
           if(e.button===0){e.currentTarget.setPointerCapture(e.pointerId);start()}
         }} onLostPointerCapture={()=>void finish()} onKeyDown={e=>{
           if(e.key===' '&&!e.repeat)start()
         }} onKeyUp={e=>{if(e.key===' ')void finish()}}><Mic/></button>
         {(thinking||speaking)&&<button onClick={()=>void api.stop()}>Stop</button>}
-        <button className="send"  aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={send}><ArrowUp/></button>
+        <button className="send"  aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={()=>void send()}><ArrowUp/></button>
       </div>
       <small><ShieldCheck size={16}/> Local AI <span>{online||'No available model'}</span>
         {chat.scope===1&&<Routines disabled={!idle}/>}
