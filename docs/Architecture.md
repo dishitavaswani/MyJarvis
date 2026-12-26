@@ -172,3 +172,11 @@ The Electron main process owns the tray, shortcut and single window. A --tray la
 After confirmation, a packaged build can create a per-user MyJarvis.lnk targeting its own executable with --tray. Preserve the recognized installed shortcut as MyJarvis.lnk.previous and restore it when disabling. Reject unexpected targets and arguments. Never alter Windows sign-in credentials.
 
 The comparison uses the router queue and memory eligibility checks. A synthetic chat prompt with deterministic sampling runs four times per eligible 2B and 4B model. Discard the first timing and report the median of the other three. This comparison does not write to routing history.
+
+## Phase 15.1 local model selection
+
+Select a task with local rules before inference. Standalone greetings and a small set of social prompts skip chat retrieval and prefer qwen3.5:2b. Keep that model warm for up to ten minutes after use. General conversation, skills, brainstorming and cited research prefer qwen3.5:4b. Programming questions and OpenCode prefer qwen2.5-coder:7b. Architecture, project blueprints and dependency assignments prefer qwen3:30b-a3b with a short keep-alive. Prefer 4B as the alternative when the primary specialist is missing or too large.
+
+Exclude cloud models, incompatible context lengths, failed task probes and models beyond available RAM. Allow 2B only for quick requests and reserve 30B and models at least 12 GiB for deep planning. Explicit benchmarks can still probe installed models within the memory budget. Select among eligible models using task preference, capability, latency and reliability. Unknown models must pass the corresponding synthetic probe before receiving task data. A failed probe consumes one of two candidate attempts. Measure by digest and job in local SQLite. The most recent route summary stays in process memory.
+
+A bounded parser handles a single integer operation, explicit 24-hour offsets and simple shifts following one unambiguous time in the prior user turn. It never updates a calendar. Other requests remain subject to model error. Existing permission checks, structured plan validation, dependency checks, build tests and human approvals remain authoritative.

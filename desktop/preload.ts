@@ -52,6 +52,7 @@ const bridge = {
   dictate: (pcm:Int16Array):Promise<string> => ipcRenderer.invoke('dictate',pcm),
   display: (mode:'float'|'full'|'hide')=>ipcRenderer.invoke('display',mode),
   floating: (receive:(value:boolean,visible:boolean)=>void)=>{ipcRenderer.on('floating',(_,value,visible)=>receive(value,visible))},
+  routing: ():Promise<string>=>ipcRenderer.invoke('routing'),
   benchmark: (compare=false):Promise<string[]> => ipcRenderer.invoke('benchmark',compare),
   status: ():Promise<string> => ipcRenderer.invoke('status')
 }

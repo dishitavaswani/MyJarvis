@@ -12,7 +12,7 @@ import {silence,speak,transcribe} from './voice'
 
 const page=join(__dirname,'index.html')
 const origin=pathToFileURL(page).href
-import {router,chatCompletion} from '../core/models'
+import {router,chatCompletion,chatJob,calculate} from '../core/models'
 let busy=false
 
 function validate(text:unknown):asserts text is string {
@@ -130,7 +130,7 @@ else app.whenReady().then(()=>{
     available()
     busy=true
     try{
-      return await router.run('plan',async model=>{
+      return await router.run(structured?'deep':'plan',async model=>{
         const text=await chatCompletion(model,{options:{num_ctx:4096,num_predict:1000},
           format:structured?{type:'object',properties:Object.fromEntries(fields.map(key=>[key,{type:'string'}])),required:fields}:undefined,
           messages:[{role:'system',content:instruction},{role:'user',content:input}]},AbortSignal.timeout(240000))
@@ -253,6 +253,7 @@ else app.whenReady().then(()=>{
     if(value) silence()
   })
   handle('status',()=>router.status().catch(()=>''))
+  handle('routing',()=>router.summary)
   handle('benchmark',compare=>compare===true?router.compareChat():router.benchmark())
   handle('dictate',async pcm=>{
     silence()
@@ -302,16 +303,19 @@ else app.whenReady().then(()=>{
         signal.throwIfAborted()
         chat.complete(scope,question,answer,[])
       }else{
-        const {messages,sources}=chat.forChat(scope,question)
-        const complex=question.length>800||/\b(architect(?:ure)?|brainstorm|plan|tradeoffs|compare)\b/i.test(question)
-        answer=await router.run(complex?'plan':'chat',model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
+        const job=chatJob(question)
+        const {messages,sources}=job==='quick'?{messages:[],sources:[]}:chat.forChat(scope,question)
+        const previous=messages.findLast(m=>m.role==='user')?.content
+        const exact=calculate(question,previous)
+        if(exact)router.summary='Local calculation · no model used'
+        answer=exact??await router.run(job,model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
             messages:[{role:'system',content:'You are Jarvis, a local desktop assistant. Speak naturally, with warmth and occasional dry wit. Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
             ...messages,{role:'user',content:question}]},signal,text=>{
               progress(text)
               if(!voiced&&/[.!?]\s/.test(text))say(text)
             }),signal)
         signal.throwIfAborted()
-        chat.complete(scope,question,answer,sources)
+        chat.complete(scope,question,answer,exact?[]:sources)
       }
       say(answer)
       return chat.load(scope).messages

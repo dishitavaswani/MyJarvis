@@ -3,7 +3,44 @@ import {DatabaseSync} from 'node:sqlite'
 
 const api='http://127.0.0.1:11434/api/'
 const gib=2**30
-type Job='chat'|'plan'|'code'
+type Probe='chat'|'plan'|'code'
+type Job=Probe|'quick'|'deep'
+const fast='qwen3.5:2b',general='qwen3.5:4b',coder='qwen2.5-coder:7b',planner='qwen3:30b-a3b'
+const probeFor:Record<Job,Probe>={quick:'chat',chat:'chat',plan:'plan',deep:'plan',code:'code'}
+const preferred:Record<Job,string>={quick:fast,chat:general,plan:general,deep:planner,code:coder}
+
+export function chatJob(question:string):Job{
+  const text=question.trim()
+  if(/^(?:(?:hey|hi|hello|good (?:morning|afternoon|evening|night)|thanks|thank you|bye|goodbye|how are you|are you there|tell me a joke|what['’]s up)(?:,? jarvis)?|jarvis)[.!? ]*$/i.test(text))return 'quick'
+  if(/\b(architecture|system design|dependency (?:graph|tree)|migration strategy|distributed systems?|complex plan)\b/i.test(text))return 'deep'
+  if(/```|\b(debug|refactor|stack trace|traceback|code review|review (?:this |my )?code|fix (?:this |my )?(?:bug|code)|write (?:a |an )?(?:python|typescript|javascript|function|sql query|script)|python|typescript|javascript|unit tests?)\b/i.test(text))return 'code'
+  return text.length>800||/\b(brainstorm|plan|tradeoffs|compare)\b/i.test(text)?'plan':'chat'
+}
+
+// Accept only complete, unambiguous expressions. Never evaluate user-supplied code.
+export function calculate(question:string,previous=''){
+  const text=question.trim().replace(/^(?:what is|what['’]s|calculate)\s+/i,'').replace(/[?!.]$/,'').trim()
+  const math=/^(-?\d{1,7})\s*([+\-*/×÷])\s*(-?\d{1,7})$/.exec(text)
+  if(math){
+    const a=Number(math[1]),b=Number(math[3])
+    switch(math[2]){
+      case '+':return String(a+b)
+      case '-':return String(a-b)
+      case '*':case '×':return String(a*b)
+      default:return b===0?'Division by zero is undefined.':String(a/b)
+    }
+  }
+  const offset=/^([01]\d|2[0-3]):([0-5]\d)\s*(plus|minus|\+|-)\s*(\d{1,3})\s*(minutes?|mins?|hours?|hrs?)$/i.exec(text)
+  const follow=/^(?:actually[ ,]+)?(?:push|move) it (back|later|earlier) (?:by )?(\d{1,3}) (minutes?|mins?|hours?|hrs?)(?:[.,] (?:reply|respond|answer) (?:with )?(?:just |only )?(?:the )?(?:new )?time(?: in hh:mm)?)?$/i.exec(text)
+  const clocks=previous.match(/\b(?:[01]\d|2[0-3]):[0-5]\d\b/g)
+  if(!offset&&!(follow&&clocks?.length===1&&!/\b[ap]m\b/i.test(previous)))return
+  const [h,m,sign,n,unit]=offset?offset.slice(1):[...clocks![0].split(':'),...follow!.slice(1)]
+  const total=Number(h)*60+Number(m)+Number(n)*(/^h/i.test(unit)?60:1)*(/^(minus|-|earlier)$/i.test(sign)?-1:1)
+  const day=Math.floor(total/1440),minutes=total-day*1440
+  const time=[Math.floor(minutes/60),minutes%60].map(v=>String(v).padStart(2,'0')).join(':')
+  const result=time+(day?' ('+(day>0?'+':'')+day+'d)':'')
+  return follow&&!/\b(reply|respond|answer)\b/i.test(text)?result+'. No event was changed.':result
+}
 type Model={name:string,digest:string,size:number,capabilities?:string[],remote_model?:string,remote_host?:string,context_length?:number}
 type Stats={successes:number,failures:number,latency:number,passed:number|null}
 const probes={
@@ -21,13 +58,14 @@ export function eligible(m:Model,job:Job,free:number,resident:number){
 }
 
 export function score(model:Model,job:Job,stats:Stats){
-  const coder=/coder|codegen|starcode/i.test(model.name)
-  const suitability=job==='code'?(coder?30:0):(coder?-20:10)
+  const specialized=/coder|codegen|starcode/i.test(model.name)
+  const suitability=job==='code'?(specialized?30:0):(specialized?-20:10)
   const size=model.size/gib
   const capacity=job==='chat'?-size*2:Math.min(size,14)
   const reliability=20*(stats.successes-stats.failures)/(stats.successes+stats.failures+2)
   const quality=stats.passed===null?0:stats.passed?25:-45
-  return suitability+capacity+reliability+quality-Math.min(15,stats.latency/1500)
+  const fit=model.name===preferred[job]?80:model.name===general?36:0
+  return fit+suitability+capacity+reliability+quality-Math.min(15,stats.latency/1500)
 }
 
 async function inventory(path:string):Promise<Model[]>{
@@ -39,7 +77,7 @@ async function inventory(path:string):Promise<Model[]>{
 export async function chatCompletion(model:string,body:object,signal=AbortSignal.timeout(180000),progress?:(text:string)=>void){
   const response=await fetch(api+'chat',{method:'POST',redirect:'error',signal,
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({...body,model,think:false,stream:!!progress,keep_alive:progress?'5m':'2m'})})
+    body:JSON.stringify({...body,model,think:false,stream:!!progress,keep_alive:model===fast?'10m':model===planner?'30s':progress?'5m':'2m'})})
   if(!response.ok)throw Error('Local generation failed')
   if(progress&&response.body&&!response.headers.get('content-type')?.startsWith('application/json')){
     const reader=response.body.getReader()
@@ -75,6 +113,7 @@ export class Router{
   private db?:DatabaseSync
   private queue=Promise.resolve()
   last=''
+  summary=''
   init(path:string){
     this.db=new DatabaseSync(path)
     this.db.exec(`CREATE TABLE IF NOT EXISTS measures(digest TEXT,job TEXT,successes INTEGER,
@@ -93,14 +132,17 @@ export class Router{
       latency,probe?Number(ok):previous.passed)
     return elapsed
   }
-  private async order(job:Job){
+  private async order(job:Job,benchmark=false){
     const [models,loaded]=await Promise.all([inventory('tags'),inventory('ps')])
     const free=freemem()
     return models.filter(m=>eligible(m,job,free,loaded.find(l=>l.digest===m.digest)?.size??0))
+      .filter(m=>benchmark||(
+        (job==='deep'||(m.name!==planner&&m.size<12*gib))&&
+        (job==='quick'||m.name!==fast)&&this.stats(m,probeFor[job]).passed!==0))
       .sort((a,b)=>score(b,job,this.stats(b,job))-score(a,job,this.stats(a,job)))
   }
   async status(){
-    const options=await this.order('chat')
+    const options=await this.order('chat',true)
     return options.find(m=>m.name===this.last)?.name??options[0]?.name??''
   }
   private serial<T>(work:()=>Promise<T>){
@@ -109,7 +151,7 @@ export class Router{
     return next
   }
   private async probe(model:Model,job:Job){
-    const [prompt,pattern]=probes[job]
+    const [prompt,pattern]=probes[probeFor[job]]
     const start=Date.now()
     try{
       const text=await chatCompletion(model.name,{messages:[{role:'user',content:prompt}],
@@ -127,25 +169,27 @@ export class Router{
       signal?.throwIfAborted()
       const tried=new Set<string>()
       for(let attempt=0;attempt<2;attempt++){
-        let model=(await this.order(job)).find(m=>!tried.has(m.digest))
+        const model=(await this.order(job)).find(m=>!tried.has(m.digest))
         if(!model)break
-        // Phase 1 established the original local models. Probe a newly selected model before sharing task data.
-        if(!['qwen3.5:4b','qwen2.5-coder:7b','qwen3:30b-a3b'].includes(model.name)&&this.stats(model,job).passed===null){
-          await this.probe(model,job)
-          model=(await this.order(job)).find(m=>!tried.has(m.digest))
-          if(!model)break
+        tried.add(model.digest)
+        signal?.throwIfAborted()
+        if(![fast,general,coder,planner].includes(model.name)&&this.stats(model,probeFor[job]).passed===null){
+          const result=await this.probe(model,probeFor[job])
+          if(!result.startsWith('passed'))continue
         }
         signal?.throwIfAborted()
-        tried.add(model.digest)
         const start=Date.now()
         try{
           const result=await work(model.name)
-          this.record(model,job,start,true)
+          signal?.throwIfAborted()
+          const ms=this.record(model,job,start,true)
           this.last=model.name
+          this.summary=model.name+' · '+job+' · '+ms+' ms'+(attempt?' · retry':'')
           return result
         }catch(error){
           if(signal?.aborted)throw error
           this.record(model,job,start,false)
+          this.summary=model.name+' · '+job+' · failed'
         }
       }
       throw Error('No suitable local response. Check Ollama, installed models and free RAM.')
@@ -155,7 +199,7 @@ export class Router{
     return this.serial(async()=>{
       const lines:string[]=[]
       for(const name of ['qwen3.5:2b','qwen3.5:4b']){
-        const model=(await this.order('chat')).find(m=>m.name===name)
+        const model=(await this.order('chat',true)).find(m=>m.name===name)
         if(!model){lines.push(name+' · missing or insufficient memory');continue}
         const times:number[]=[]
         let passed=0
@@ -179,9 +223,9 @@ export class Router{
     const results:string[]=[]
     const models=await inventory('tags')
     for(const model of models){
-      for(const job of Object.keys(probes) as Job[]){
+      for(const job of Object.keys(probes) as Probe[]){
         const line=await this.serial(async()=>{
-          const allowed=(await this.order(job)).some(m=>m.digest===model.digest&&m.name===model.name)
+          const allowed=(await this.order(job,true)).some(m=>m.digest===model.digest&&m.name===model.name)
           if(!allowed)return model.name+' · '+job+' · skipped (memory or capability)'
           return model.name+' · '+job+' · '+await this.probe(model,job)
         })

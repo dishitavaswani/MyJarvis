@@ -75,3 +75,61 @@ test('Chat comparison warms up, times three checks and skips unrelated models',a
   assert.match(results[0],/2b · 2\/3 correct · median \d+ ms/)
   assert.match(results[1],/4b · 3\/3 correct/)
 })
+
+const {chatJob,calculate}=require('../dist/models.cjs')
+const tiny={name:'qwen3.5:2b',digest:'tiny',size:1e8}
+const deep={name:'qwen3:30b-a3b',digest:'deep',size:1e8}
+
+test('Classify standalone greetings separately from contextual requests',()=>{
+  for(const [input,job] of [
+    ['Hello, Jarvis!','quick'],['Thanks','quick'],['Hey Jarvis, draft an email','chat'],
+    ['What about the second one?','chat'],['Brainstorm my app','plan'],
+    ['Review my code','code'],['Debug this traceback','code'],
+    ['Design the architecture for this Python project','deep']
+  ])assert.equal(chatJob(input),job)
+})
+
+test('Arithmetic and clock offsets use bounded expressions and unambiguous prior times',()=>{
+  assert.equal(calculate('What is 14:40 plus 45 minutes?'),'15:25')
+  assert.equal(calculate('Actually push it back 45 minutes. Reply with just the new time in HH:MM.','Our design review is at 14:40.'),'15:25')
+  assert.equal(calculate('Move it earlier by 1 hour','Meet at 00:30'),'23:30 (-1d). No event was changed.')
+  assert.equal(calculate('23:49 + 15 mins'),'00:04 (+1d)')
+  assert.equal(calculate('Push it back 45 minutes','11:00 or 13:00?'),undefined)
+  assert.equal(calculate('Push it back 45 minutes','11:00 PM'),undefined)
+  assert.equal(calculate('Calculate 9 × -4'),'-36')
+  assert.equal(calculate('3/0'),'Division by zero is undefined.')
+  assert.equal(calculate('4+5 and send an email'),undefined)
+})
+
+test('Prefer measured roles and constrain fallbacks to available memory',async t=>{
+  const router=new Router()
+  router.init(':memory:')
+  let models=[deep,coder,tiny,small]
+  t.mock.method(globalThis,'fetch',async url=>Response.json({models:url.endsWith('tags')?models:[]}))
+  for(const [job,model] of [['quick',tiny],['chat',small],['plan',small],['deep',deep],['code',coder]]){
+    assert.equal(await router.run(job,async name=>name),model.name)
+  }
+  models=[{...deep,size:1000*unit},small,tiny]
+  assert.equal(await router.run('deep',async name=>name),small.name)
+  models=[tiny,deep]
+  await assert.rejects(router.run('code',async()=>assert.fail('ineligible')))
+  models=[small,tiny]
+  assert.equal(await router.run('quick',async name=>{
+    if(name===tiny.name)throw Error('Unavailable')
+    return name
+  }),small.name)
+  assert.match(router.summary,/4b · quick · \d+ ms · retry/)
+})
+
+test('Never forward a user prompt to an unknown model after a failed synthetic probe',async t=>{
+  const router=new Router()
+  router.init(':memory:')
+  const models=[{...small,name:'newmodel:1b',digest:'new'}]
+  let calls=0
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(url.endsWith('chat')){calls++;return Response.json({message:{content:'incorrect'}})}
+    return Response.json({models:url.endsWith('tags')?models:[]})
+  })
+  for(let i=0;i<2;i++)await assert.rejects(router.run('chat',async()=>assert.fail('private data')))
+  assert.equal(calls,1)
+})

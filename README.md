@@ -110,3 +110,7 @@ To use this build at sign-in, choose **Start this build in tray at sign-in** fro
 ### Compare local chat speed
 
 Optionally download Qwen 3.5 2B with `ollama pull qwen3.5:2b` in PowerShell. Check `ollama list` for both qwen3.5:2b and qwen3.5:4b. Plug in the laptop and finish other heavy tasks. Choose **Models → Compare 2B and 4B**. Each model gets a warm-up and three timed answers to the same arithmetic prompt. Compare median total milliseconds among models scoring 3/3. This is a short speed check. Try more realistic prompts before choosing a model for daily use. **Run benchmarks** tests all eligible local models across tasks and updates routing history.
+
+## Phase 15.1 routing preview
+
+Quit any running MyJarvis copy from its tray menu, then launch release/phase151/win-unpacked/MyJarvis.exe. Open **Models** after a request for the most recent task, selected model and elapsed time. Try “Hello Jarvis”, “Draft a follow-up email”, “Review my code” and “14:40 plus 45 minutes”. The last example runs locally without inference. Typed and dictated messages follow the same rules.

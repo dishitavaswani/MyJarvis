@@ -22,7 +22,7 @@ export async function assign(plan:Plan,signal:AbortSignal,existing:Files={}):Pro
     return {file,dependsOn:dependencies?.split(',').map(name=>name.trim()),goal:plan.blueprint.goal.slice(0,1500)}
   })
   const item={type:'object',properties:{file:{type:'string',maxLength:150},goal:{type:'string'},dependsOn:{type:'array',maxItems:7,items:{type:'string'}}},required:['file','goal']}
-  return router.run('plan',async model=>{
+  return router.run('deep',async model=>{
     const text=await chatCompletion(model,{options:{temperature:0,num_predict:900,num_ctx:4096},
       format:{type:'array',items:item,maxItems:8},
       messages:[{role:'system',content:'Assign only necessary changes to this static web project, one task per complete file. Reuse existing paths. Allowed: HTML, CSS, browser JS or MJS with simple relative filenames and subfolders. Optional package.json only for lodash 4.18.1 served as vendor/lodash.min.js. Browser JavaScript including inline script tags is allowed. No package scripts, shell or system actions. Specify matching paths and selectors. Use dependsOn for prerequisite filenames from this assignment list only. No cycles. Keep goals under 50 words. Return [] for unsupported tasks.'},

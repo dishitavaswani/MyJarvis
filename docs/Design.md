@@ -102,3 +102,7 @@ Main chat opens a local permission panel in Observe mode. The owner requests the
 Use Ctrl + Alt + J or the tray menu to toggle a compact, always-on-top chat near the pointer display’s lower-right corner. Keep the active chat name, draft, messages, mute, push-to-talk, Send, Hide and Full app controls together. Full app restores the prior window layout. Closing hides the assistant. Explicit quit lives in the tray menu. Show shortcut unavailability in that menu and keep click access available.
 
 Models offers a dedicated chat comparison separately from the routing benchmark. Show correctness, median elapsed time and missing or unavailable models.
+
+## Phase 15.1 route feedback
+
+Open Models to inspect the latest task across the app. Show the chosen local model, task group, elapsed milliseconds and whether another attempt was needed. Direct arithmetic reports a local calculation. The footer continues to show model availability. The comparison button leaves routing history intact.

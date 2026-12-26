@@ -19,6 +19,7 @@ function App(){
   const [projects,setProjects]=useState<Project[]>([])
   const [target,setTarget]=useState<number>()
   const [online,setOnline]=useState('')
+  const [routing,setRouting]=useState('')
   const benchmarks=useRef<HTMLDialogElement>(null)
   const [results,setResults]=useState<string[]>([])
   const [testing,setTesting]=useState(false)
@@ -212,10 +213,12 @@ function App(){
         <button disabled={!idle} onClick={()=>{draft(('Research: '+chat.draft).slice(0,8000));input.current?.focus()}}>Research</button>
         <Skills key={chat.scope} scope={chat.scope} idle={idle}/>
         <button onClick={()=>api.display('float')}>Float</button>
-        <button onClick={()=>benchmarks.current?.showModal()}>Models</button>
+        <button onClick={async()=>{setRouting(await api.routing());benchmarks.current?.showModal()}}>Models</button>
       </small>
       <dialog ref={benchmarks} aria-label="Local models">
         <div className="dialogTitle"><h2>Local models</h2><button onClick={()=>benchmarks.current?.close()}>Close</button></div>
+        <p>Jarvis prefers 2B for greetings, 4B for conversation and research, Coder 7B for code and 30B for advanced planning when memory permits.</p>
+        {routing&&<p>Last task · {routing}</p>}
         <p>Compare installed models using short chat, planning and coding exercises. Results guide future requests on this PC.</p>
         <button disabled={testing} onClick={()=>benchmark()}>{testing?'Testing models…':'Run benchmarks'}</button>
         <p>Compare chat speed with one warm-up and three timed answers to the same simple question per model. This comparison leaves routing unchanged.</p>

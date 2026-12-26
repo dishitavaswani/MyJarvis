@@ -153,3 +153,9 @@ The packaged browser driver waited for the first navigation on a quiet launch. V
 Added Models → Compare 2B and 4B. Tested warm-up, median reporting, correctness and exclusion of unrelated models with synthetic responses. The local inventory contains qwen3.5:4b, qwen2.5-coder:7b and qwen3:30b-a3b. The owner will install qwen3.5:2b if desired. No download or real 2B benchmark was performed.
 
 All 48 automated checks and eight packaged checks passed on the separate release/phase15/win-unpacked/MyJarvis.exe preview (0.10.0). Next is Phase 16 local scheduling after owner direction.
+
+## Phase 15.1 routing verified
+
+Owner approved the 2B download and benchmark, then authorized routing. Local warm quick-answer medians were 271 ms for 2B and 385 ms for 4B. Across 15 synthetic scenarios the median total times were 2508 ms and 3392 ms respectively. Both made errors on dependencies and arithmetic. Prefer 2B for a short allowlist of standalone social prompts without history. Prefer 4B for general chat, skills, brainstorming and research. Prefer Coder 7B for programming and 30B for deep planning when eligible. 7B and 30B were not compared for quality. Task selection uses local English patterns. Unsupported math and ambiguous scheduling can still reach a model. Permission gates and existing plan and build checks remain independent.
+
+Verified 52 automated and nine packaged checks on release/phase151/win-unpacked/MyJarvis.exe (0.10.1). Real Ollama routing confirmed 4B on a review message, 15:25 from a 14:40 time and 45-minute shift without inference, and 2B with no history on a greeting. Tested 30B selection and low-memory fallback with a simulated inventory. The OpenCode tracker, browser walkthrough, live cited report, Windows tray, recovery, desktop controls, skills, storage and synthetic account checks passed. Working installation and Startup shortcut unchanged. Next is Phase 16 after owner direction.
