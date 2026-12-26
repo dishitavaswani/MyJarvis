@@ -44,7 +44,7 @@ else app.whenReady().then(()=>{
     void chat.coordinator.shutdown().finally(()=>app.quit())
   })
   const win=new BrowserWindow({show:false,width:1080,height:760,minWidth:620,minHeight:520,
-    backgroundColor:'#10151C',autoHideMenuBar:true,
+    backgroundColor:'#0c0c0b',autoHideMenuBar:true,
     webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   const contents=win.webContents
   let mic:MicMode=chat.microphoneDisabled()?'off':'push'

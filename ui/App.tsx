@@ -38,6 +38,10 @@ function App(){
   const [error,setError]=useState('')
   const log=useRef<HTMLDivElement>(null)
   const input=useRef<HTMLTextAreaElement>(null)
+  const wave=useRef<SVGSVGElement>(null)
+  function meter(peak:number){
+    wave.current?.style.setProperty('--level',String(.2+Math.min(.8,peak*5)))
+  }
   const recording=useRef<ReturnType<typeof record>|null>(null)
   const idle=!phase
   const [pending,setPending]=useState('')
@@ -154,7 +158,7 @@ function App(){
     void api.stop()
     setError('')
     setPhase('Opening microphone')
-    const capture=record()
+    const capture=record(meter)
     recording.current=capture
     capture.then(()=>{
       if(recording.current===capture)setPhase('Listening')
@@ -241,7 +245,7 @@ function App(){
       }catch{
         if(valid())setError('Voice recognition failed. Check the local Whisper setup.')
       }finally{if(valid())setDecoding(false)}
-    },lost)
+    },lost,meter)
     capture.then(()=>{if(valid())setListening(true)}).catch(lost)
     return ()=>{
       closed=true
@@ -250,6 +254,7 @@ function App(){
       void capture.then(stop=>stop()).catch(()=>{})
     }
   },[mic,pushActive,chat.scope,hasDraft])
+  const active=thinking||speaking||phase==='Listening'||phase==='Transcribing'||decoding||(following&&listening)
   return <main data-awake={awake} className={floating?'floating':''}>
     <header><AudioLines size={26}/><b>{floating&&chat.scope!==1?projects.find(p=>p.id===chat.scope)?.name:'Jarvis'}</b>
       <div className="workspace"><Library {...library}/>
@@ -264,8 +269,10 @@ function App(){
       {floating&&<button onClick={()=>api.display('hide')}>Hide</button>}
     </header>
     <div className="history" ref={log} role="log">
-      {!chat.messages.length&&!pending&&<section>
-        <div className="orb"><AudioLines size={62}/></div>
+      {!chat.messages.length&&!pending&&!active&&<section>
+        <svg className="orb" viewBox="-60 -60 120 120" aria-hidden="true">
+          {Array.from({length:9},(_,i)=><ellipse key={i} rx={55-i*.45} ry={46+i*.6} transform={'rotate('+i*37+')'}/>)}
+        </svg>
         <h1>How can I help?</h1>
         <p>Type a message or hold F8 to talk.</p>
       </section>}
@@ -282,8 +289,15 @@ function App(){
         {live&&<article className="stream"><strong>Jarvis</strong><div>{live}</div></article>}</>}
     </div>
     <footer>
-      <div className="voiceBar">
-        <div role="status">{error||phase||(mic==='wake'&&hasDraft?'Voice paused for draft':listening?(decoding?'Recognizing speech…':speaking?'Speaking':following?'Listening for follow-up':'Listening for “Hey Jarvis”'):'')}</div>
+      {active&&<svg ref={wave} className="wave" data-mode={speaking?'speech':thinking||decoding||phase==='Transcribing'?'busy':'input'}
+        viewBox="0 -24 400 48" preserveAspectRatio="none" aria-hidden="true">
+        {Array.from({length:9},(_,i)=>{
+          const a=10-i*2.5
+          return <path key={i} d={'M0 0 C80 0 92 '+a*3+' 146 0 S222 '+(-a*2)+' 270 0 S338 0 400 0'}/>
+        })}
+      </svg>}
+      <div className="voiceBar" data-capture={phase==='Listening'||listening}>
+        <div role="status">{error||phase||(speaking?'Speaking':mic==='wake'&&hasDraft?'Voice paused for draft':listening?(decoding?'Recognizing speech…':following?'Listening for follow-up':'Listening for “Hey Jarvis”'):'')}</div>
         {following&&<button onClick={()=>setFollowing(false)}>End</button>}
         <button aria-label="Microphone settings" onClick={()=>{setFollowing(false);settings.current?.showModal()}}>
           {mic==='off'?'Mic off':mic==='wake'?'Hands-free':'F8 · Mic'}

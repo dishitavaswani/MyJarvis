@@ -37,7 +37,7 @@ Each milestone depends on the preceding exit check. Record actual results and bl
 | 16 | R12 scheduling (verified in preview) | Verify quiet hours, notification preferences, missed runs and duplicate prevention. |
 | 17 | R13 voice (verified in preview) | Verify opt-in wake word, interruption, timeout and microphone disablement. |
 | 18 | R13 personalization (verified in preview) | Test adaptive responses, voice consent, guest limits and removal. |
-| 19 | R13 design | Review desktop and floating workflows with keyboard and scaling checks. |
+| 19 | R13 design (verified in preview) | Review desktop and floating workflows with keyboard and scaling checks. |
 | 20 | R7–R13 release | Recheck installation, recovery, performance, migration and the complete user journey. |
 
 ## Deferred work

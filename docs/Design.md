@@ -4,19 +4,21 @@
 
 One person uses Jarvis on Windows while working in other apps. Keep the conversation readable and let the owner inspect evidence without losing their place. Speak short updates in a calm voice. Keep full details on screen.
 
-The sidebar holds Main chat, projects, search, Memory and Settings. The central conversation shows the active scope and selected folder. An expandable right panel shows assignments, model queue, file diffs, checks and repair history. On narrow windows use a dismissible panel that returns focus to its trigger.
+Keep the chat selector and workspace tools in the desktop header and secondary controls in the footer. Open activity on demand. Floating mode shares the active conversation and keeps Full app, mute and Hide accessible.
 
 ## Visual system
 
-Proposed tokens for the first usability review
+Phase 19 uses the same matte palette in both windows.
 
 | Role | Value | Use |
 |---|---|---|
-| Canvas and panels | #10151C and #19222D | Chat and activity surfaces |
-| Primary and secondary text | #F2F6FA and #BBC8D6 | Answers and timestamps |
-| Accent | #69DDED | Focus rings, active project and primary actions with dark text |
-| Status | #83E3AA, #FFD080, #FF9696 | Passed, waiting and failed with icons and text |
+| Canvas and panels | #0C0C0B and #1B1B19 | Chat and activity surfaces |
+| Primary and secondary text | #F4F1EB and #BFBCB5 | Answers and timestamps |
+| Accent | #ECE5D8 | Focus rings, active project and primary actions with dark text |
+| Capture | #FF643B | Microphone indicator beside written status |
 | Type | Segoe UI 16 px body, 22 px headings, Consolas 14 px code | Readable conversation and aligned diffs |
+
+Show a fine rotating ring in an empty chat. Replace it with a waveform above the status during interaction. Input amplitude follows local capture peaks. Processing and speech use timed motion for the duration of the corresponding state. Disable motion when the system requests reduced motion.
 
 Use an 8 px spacing grid, visible keyboard focus, labeled controls, scalable text and reduced motion. Test contrast and keyboard navigation at Windows display scaling. Announce meaningful state changes to screen readers without reading streaming logs.
 

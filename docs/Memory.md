@@ -185,3 +185,9 @@ Added Main chat → Personalize. Cinematic is the default, with Direct and Warm 
 Verified in a disposable Windows profile using synthetic David and Zira voices at different speeds, actual local Whisper, Electron safeStorage and simulated model replies. Checked matched and unmatched greetings, consent, style persistence, guest IPC restrictions, expiry via timer callback, absence of owner context and guest history writes, cancellation of an in-flight answer and removal across restart. Acoustic thresholds are experimental. Real speakers, room noise, similar voices and replay resistance have not been evaluated. No real friend profiles were enrolled or personal settings changed.
 
 All 64 automated checks and 12 packaged checks passed on release/phase18/win-unpacked/MyJarvis.exe (0.13.0). The installed app and Startup shortcut remain unchanged. Next is Phase 19 desktop and floating design review after owner direction.
+
+## Phase 19 desktop design
+
+Approved matte black and warm silver in both windows. Preserved navigation, conversation and permissions. The ring appears in empty chat. Voice input uses local peaks from existing capture. Output animation follows speech start and stop, without measuring playback amplitude.
+
+Preview release/phase19/win-unpacked/MyJarvis.exe (0.14.0) passed 64 automated and 13 packaged checks. The new release-tests/theme.mjs uses simulated input, F8, Tab, Enter, reduced motion, waveform bounds and 100/125/150 percent Electron zoom at current Windows scaling. Inspected native screenshots and corrected clipped waveform peaks. A brief synthetic capture can trigger the expected transcription retry prompt. Separate Whisper round trip passed. No system DPI change, installation or startup changes. Next is Phase 20 release verification after owner direction.
