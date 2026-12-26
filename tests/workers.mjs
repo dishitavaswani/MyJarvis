@@ -26,16 +26,17 @@ function setup(){
   const plan=chat.plans.approve(1,0,'Demo',folder,blueprint)
   const project=plan.project
   chat.plans.start(project,1)
-  function coordinator(tools){
+  function coordinator(tools,real=false){
     return new Coordinator(new DatabaseSync(path),chat.plans,{
-      assign:async()=>jobs,propose:async()=>html,verify:async()=>'',buildSite:async()=>['Test build'],...tools})
+      assign:async()=>jobs,propose:async()=>html,...(real?{}:{verify:async()=>'',buildSite:async()=>['Test build']}),...tools})
   }
   return {folder,project,coordinator,chat,blueprint}
 }
 async function wait(worker,id,state){
-  for(let i=0;i<200;i++){
+  for(let i=0;i<3000;i++){
     const run=worker.status(id)
     if(run?.state===state)return run
+    if(['Blocked','Exhausted','Checked'].includes(run?.state))assert.fail(run.detail)
     await delay(10)
   }
   assert.fail(JSON.stringify(worker.status(id)))
@@ -147,4 +148,81 @@ test('Nested web changes use staged context and reject unsafe or ambiguous assig
   const run=await wait(worker,project,'Checked')
   assert.equal(run.working['src/panel.js'],'const updated=2')
   assert.equal(readFileSync(file,'utf8'),'const old=1')
+})
+
+test('Dependency and runtime errors repair only assigned files, then lessons require consent',async()=>{
+  const {coordinator,project,folder,chat,blueprint}=setup()
+  const manifest={file:'package.json',goal:'Install offline dependency'}
+  const calls=[]
+  const tools={
+    assign:async()=>[manifest,...jobs],
+    propose:async(_,task,files,instruction)=>{
+      calls.push([task.file,instruction])
+      if(task.file===manifest.file)
+        return JSON.stringify({dependencies:{lodash:instruction?'4.18.1':'0.0.1'}})
+      if(task.file==='index.html')return html.replace('</body>','<script src="vendor/lodash.min.js"></script><script src="app.js"></script></body>')
+      return instruction?'document.body.textContent=_.capitalize("ready")':'throw Error("private message")'
+    }}
+  const worker=coordinator(tools,true)
+  worker.start(project,1)
+  const run=await wait(worker,project,'Checked')
+  assert.deepEqual(calls.map(c=>c[0]),['package.json','index.html','app.js','package.json','app.js'])
+  assert.match(calls[3][1],/dependency/)
+  assert.match(calls[4][1],/Chrome/)
+  assert.doesNotMatch(calls[4][1],/private message/)
+  assert.match(run.evidence.join(' '),/Chrome rendered/)
+  assert.equal(run.lesson,undefined)
+  assert.match(run.suggestion,/lodash/)
+  const db=new DatabaseSync(join(folder,'state.sqlite'),{readOnly:true})
+  assert.equal(db.prepare('SELECT count(*) AS n FROM lessons').get().n,0)
+  assert.equal(JSON.parse(db.prepare('SELECT snapshot FROM runs').get().snapshot).suggestion,undefined)
+  db.close()
+  worker.control(project,1,'learn')
+  const next=coordinator({assign:async()=>jobs.slice(0,1),propose:async(_,task,files,hint)=>{
+    assert.equal(hint,run.suggestion)
+    return html
+  }})
+  assert.equal(next.status(project).lesson,run.suggestion)
+  chat.plans.approve(project,1,'Demo',folder,blueprint)
+  chat.plans.start(project,2)
+  next.start(project,2)
+  await wait(next,project,'Checked')
+  next.control(project,2,'forget')
+  assert.equal(coordinator({}).status(project).lesson,undefined)
+})
+
+test('Two unsuccessful dependency repairs restore the original snapshot and survive restart',async()=>{
+  const {coordinator,project,folder}=setup()
+  const path=join(folder,'package.json')
+  writeFileSync(path,'{}')
+  let count=0
+  const worker=coordinator({assign:async()=>[{file:'package.json',goal:'install'}],
+    propose:async()=>JSON.stringify({dependencies:{lodash:String(++count)}})},true)
+  worker.start(project,1)
+  const run=await wait(worker,project,'Exhausted')
+  assert.equal(count,3)
+  assert.equal(run.working['package.json'],'{}')
+  assert.equal(readFileSync(path,'utf8'),'{}')
+  assert.ok(run.tasks[0].attempts.every(a=>a.error.includes('dependency')))
+  const restored=coordinator({})
+  assert.deepEqual(restored.status(project).tasks,run.tasks)
+  assert.throws(()=>restored.control(project,1,'resume'))
+  assert.throws(()=>restored.control(project,1,'learn'))
+})
+
+test('Chrome failure in an unassigned script stops for scope review',async()=>{
+  const {coordinator,project,folder}=setup()
+  const script=join(folder,'outsideTask.js')
+  const source='throw Error("do not include in feedback")'
+  writeFileSync(script,source)
+  let calls=0
+  const worker=coordinator({assign:async()=>jobs.slice(0,1),propose:async()=>{
+    calls++
+    return html.replace('</body>','<script src="outsideTask.js"></script></body>')
+  }},true)
+  worker.start(project,1)
+  const run=await wait(worker,project,'Blocked')
+  assert.match(run.detail,/Review scope before changing outsideTask.js/)
+  assert.equal(calls,1)
+  assert.equal(readFileSync(script,'utf8'),source)
 })

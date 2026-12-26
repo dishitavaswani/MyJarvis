@@ -77,3 +77,11 @@ Live local planning and OpenCode generated index.html and theme.css for Aurora f
 All 16 npm tests passed including outside access, junctions, blocked system scripts, unsafe paths, offline install and missing references. The Windows voice assertion waits for the process to finish. Both packaged tests passed against release/phase82/win-unpacked/MyJarvis.exe (0.3.1). Its packaged worker separately installed lodash 4.18.1 and built two assets offline. The stable installation remains unchanged.
 
 Custom static projects stop at Checked. Only the offline lodash version above is supported. No general package manager, runtime verification or automatic application for custom projects yet. Next is Phase 8.3, bounded build repairs, browser checks and owner-approved lessons.
+
+## Phase 8.3 verified
+
+All 19 npm tests and both packaged desktop tests passed. Tested release/phase83/win-unpacked/MyJarvis.exe (0.3.2) separately from the stable installation. Recovery, voice, the tracker walkthrough and SQLite persistence passed. No stable installation changes.
+
+Forced an unavailable dependency and a JavaScript startup exception with controlled proposals using the real Windows build worker and Chrome. Verified targeted repairs, two unsuccessful repairs restoring the baseline, attempt history across restart, refusal to edit an unassigned script, consent before persistence, reuse in a new revision and deletion. A separate live test supplied a throwing app.js as the first proposal. Local OpenCode repaired it in one attempt, Chrome rendered the Ready heading and the workspace remained untouched. No lesson was saved in that run.
+
+Checks cover startup only. No HTML means no browser run. The approved lesson is a project-local rule-based hint. Custom runs still stop at Checked. Phase 8.4 will exercise an expense tracker from scratch with browser interactions, owner review, persistence and edit preservation.

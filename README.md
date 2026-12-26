@@ -13,10 +13,12 @@ Phase 8.1 adds local model routing. Run npm start from the working tree or open 
 
 Phase 8.2 supports staged static web projects. Choose a dedicated folder containing only project sources you want the local models to see. In a custom plan, specify relative HTML, CSS and JavaScript filenames and the desired changes. After approval and Start development, inspect the original and proposed files and build evidence in Activity. Checked means the temporary build passed. Only the tracker preset currently supports launching and applying a preview.
 
+Phase 8.3 checks HTML pages at startup in headless Chrome. Open **Activity** to compare failed attempts and inspect browser evidence. A file gets up to two repairs across its checks. If both fail, Jarvis stops and retains the proposals for review. Source-only projects skip Chrome. A successful repair may offer **Save project lesson**. Review the text before saving it for future coding in that project. Use **Forget lesson** to stop reuse.
+
 To reproduce the separate build after npm run build, run the following in PowerShell.
 
 ```powershell
-node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase82 --config.extraMetadata.version=0.3.1
-$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase82/win-unpacked/MyJarvis.exe').Path
+node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase83 --config.extraMetadata.version=0.3.2
+$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase83/win-unpacked/MyJarvis.exe').Path
 npm.cmd run test:installed
 ```

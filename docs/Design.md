@@ -64,3 +64,7 @@ The Models control in the chat footer runs local benchmarks and reports per-mode
 Prioritize visible decisions over a visual redesign. Show manager assignments, dependencies, execution environment, redacted commands and evidence in Activity. Present fine-grained permission choices with purpose, duration, account and revocation. Review suggested memories and lessons before saving. Keep friend controls limited to enrollment, name, permissions and removal.
 
 Later provide an always-visible stop control during foreground automation, microphone and listening indicators, accessible keyboard shortcuts, quiet hours and per-routine missed-run controls. Preserve keyboard navigation and readable status labels through the Phase 19 redesign.
+
+### Phase 8.3 repair review
+
+Activity lists the original proposal and up to two repairs with source comparisons and failure messages. Browser evidence identifies each HTML entry. An exhausted run stops for review. A checked repair offers the exact project lesson before saving or replacing it. Forget removes it from future coding prompts. Leaving the suggestion untouched saves nothing.

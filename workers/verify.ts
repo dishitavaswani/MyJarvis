@@ -1,5 +1,8 @@
 import {execFile} from 'node:child_process'
+import {createRequire} from 'node:module'
 import {join} from 'node:path'
+
+const base=process.versions.electron?join(__dirname,'..'):process.cwd()
 
 export function verify(file:string,source:string){
   if(!source.trim()||source.includes('\x60\x60\x60'))return Promise.resolve('Expected nonempty source without Markdown fences.')
@@ -10,21 +13,91 @@ export function verify(file:string,source:string){
   return invoke({file:canonical,source}) as Promise<string>
 }
 
-export async function buildSite(files:Record<string,string|null>){
-  const result=await invoke({files})
-  if(typeof result==='string')throw Error(result)
-  if(!Array.isArray(result)||!result.length)throw Error('Missing build evidence')
-  return result
+export class CheckFailure extends Error{
+  constructor(readonly file:string,message:string){super(message)}
+}
+type Site={steps:string[],assets:Record<string,string>}
+
+export async function buildSite(files:Record<string,string|null>,signal:AbortSignal){
+  const result=await invoke({files,browser:true})
+  signal.throwIfAborted()
+  if(typeof result==='string'){
+    if(result.startsWith('Outside dependency'))throw new CheckFailure('package.json',result)
+    const target=result.match(/^(?:Missing or external script or stylesheet in |Isolated build failed for )(.+)$/)?.[1]
+    if(target)throw new CheckFailure(target,result)
+    throw Error(result)
+  }
+  if(!result.steps?.length||!result.assets)throw Error('Missing build evidence')
+  return [...result.steps,...await browserCheck(result.assets,signal)]
 }
 
 function invoke(input:object){
-  return new Promise<string|string[]>((resolve,reject)=>{
-    const child=execFile('python.exe',['-I','-B',join(__dirname,'../workers/check.py')],
-      {windowsHide:true,timeout:45000},(error,output)=>{
+  return new Promise<string|Site>((resolve,reject)=>{
+    const child=execFile('python.exe',['-I','-B',join(base,'workers/check.py')],
+      {windowsHide:true,timeout:45000,maxBuffer:12000000},(error,output)=>{
         if(error)return reject(Error('Isolated check unavailable. Check Python, Node and AppContainer permissions.'))
         try{resolve(JSON.parse(output))}catch{reject(Error('Unreadable verifier response'))}
       })
     child.stdin?.on('error',reject)
     child.stdin?.end(JSON.stringify(input))
   })
+}
+
+
+
+export async function browserCheck(assets:Site['assets'],signal:AbortSignal){
+  const pages=Object.keys(assets).filter(file=>file.endsWith('.html'))
+  if(!pages.length)return ['Source checks only. Browser skipped because there is no HTML entry point.']
+
+  const playwright:typeof import('playwright-core')=createRequire(join(base,'package.json'))('playwright-core')
+  const browser=await playwright.chromium.launch({channel:'chrome',chromiumSandbox:true,headless:true,
+    args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']})
+  const stop=()=>{void browser.close().catch(()=>{})}
+  signal.addEventListener('abort',stop,{once:true})
+  const evidence:string[]=[]
+  const origin='https://project.invalid/'
+  try{
+    for(const file of pages){
+      signal.throwIfAborted()
+      const page=await browser.newPage({serviceWorkers:'block',acceptDownloads:false})
+      let failure:CheckFailure|undefined
+      const fail=(reason:string,target=file)=>{failure??=new CheckFailure(target,reason)}
+      page.on('pageerror',error=>{
+        const script=error.stack?.match(/https:\/\/project\.invalid\/([\w./-]+\.m?js):/)?.[1]
+        fail('Chrome reported a script exception. Check initialization and DOM selectors.',
+          script&&Object.hasOwn(assets,script)?script:file)
+      })
+      page.on('console',event=>{
+        if(event.type()==='error')fail('Chrome reported a console error. Check local assets and browser permissions.')
+      })
+      await page.context().route('**/*',async route=>{
+        const request=route.request()
+        const name=request.url().slice(origin.length)
+        if(!request.url().startsWith(origin)||!Object.hasOwn(assets,name)||request.method()!=='GET'||
+          (request.isNavigationRequest()&&(name!==file||request.frame()!==page.mainFrame()))){
+          fail('Chrome blocked navigation or an unavailable asset. Use staged local files only.')
+          return route.abort()
+        }
+        return route.fulfill({body:assets[name],contentType:name.endsWith('.html')?'text/html; charset=utf-8':
+          name.endsWith('.css')?'text/css':'text/javascript',headers:{
+          'Content-Security-Policy':"sandbox allow-scripts allow-same-origin; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'",
+          'X-DNS-Prefetch-Control':'off'}})
+      })
+      page.setDefaultTimeout(5000)
+      try{
+        await page.goto(origin+file)
+        await page.waitForTimeout(300)
+        if(!(await page.locator('body').innerText()).trim())fail('Render visible text in the document body.')
+      }catch(error){
+        if(!failure)throw error
+      }
+      if(failure)throw failure
+      evidence.push('Chrome rendered '+file+' with visible text and no startup errors')
+      await page.context().close()
+    }
+    return evidence
+  }finally{
+    signal.removeEventListener('abort',stop)
+    await browser.close()
+  }
 }

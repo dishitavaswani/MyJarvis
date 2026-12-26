@@ -51,6 +51,12 @@ export function Activity({project}:{project:number}){
         <time>{new Date(run.updated).toLocaleString()}</time>
         <p role="status">{run.detail}</p>
         {run.evidence?.map(step=><p key={step}>✓ {step}</p>)}
+        {run.lesson&&<div><p>Saved for this project · {run.lesson}</p>
+          <button onClick={()=>control('forget')}>Forget lesson</button></div>}
+        {run.state==='Checked'&&run.suggestion&&run.suggestion!==run.lesson&&<div>
+          <p>Suggested lesson for future coding in this project · {run.suggestion}</p>
+          <button onClick={()=>control('learn')}>{run.lesson?'Replace saved lesson':'Save project lesson'}</button>
+        </div>}
         {['Review','Applied'].includes(run.state)&&<div className="actions">
           <button className="send" disabled={waiting} onClick={()=>review('open')}>Open prototype</button>
           {run.state==='Review'&&<button disabled={!run.opened||waiting} onClick={()=>review('apply')}>Approve and apply</button>}

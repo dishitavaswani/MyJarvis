@@ -3,7 +3,7 @@ import {join} from 'node:path'
 import type {DatabaseSync} from 'node:sqlite'
 import type {Plans} from './plans'
 import {assign,propose,supported,type Assignment,type Files} from '../workers/coding'
-import {verify,buildSite} from '../workers/verify'
+import {CheckFailure,verify,buildSite} from '../workers/verify'
 import {applyBuild,conflicts,names,Preview,template,walkthrough} from './tracker'
 import {tracker} from './preset'
 
@@ -11,6 +11,7 @@ type Task=Assignment & {attempts:{source:string,error:string}[],candidate?:strin
 export type Run={
   project:number,revision:number,updated:number,
   state:'Queued'|'Planning'|'Coding'|'Checking'|'Paused'|'Conflict'|'Blocked'|'Exhausted'|'Checked'|'Superseded'|'Review'|'Applied',
+  repairing?:boolean,verified?:Files,suggestion?:string,lesson?:string,
   tracker?:boolean,evidence?:string[],opened?:boolean,applied?:string,
   tasks:Task[],index:number,baseline:Files,working:Files,checkpoint:Files|null,
   conflicts:Files,detail:string
@@ -61,7 +62,9 @@ export class Coordinator{
   private runs=new Map<number,Run>()
   private active?:{run:Run,controller:AbortController}
   constructor(private db:DatabaseSync,private plans:Plans,private tools=workers){
+    this.tools={...workers,...tools}
     db.exec('CREATE TABLE IF NOT EXISTS runs(project INTEGER, revision INTEGER, snapshot TEXT, PRIMARY KEY(project,revision))')
+    db.exec('CREATE TABLE IF NOT EXISTS lessons(project INTEGER PRIMARY KEY, text TEXT NOT NULL)')
     const rows=db.prepare('SELECT snapshot FROM runs ORDER BY revision').all()
     for(const row of rows){
       const run:Run=JSON.parse(String(row.snapshot))
@@ -74,7 +77,23 @@ export class Coordinator{
     Object.assign(run,{state,detail,updated:Date.now()})
     this.db.prepare('INSERT OR REPLACE INTO runs VALUES(?,?,?)').run(run.project,run.revision,JSON.stringify(run))
   }
-  status(project:number){return this.runs.get(project)}
+  private suggestion(run:Run){
+    const repaired=run.tasks.filter(task=>task.attempts.length>1)
+    if(run.state!=='Checked'||!repaired.length)return
+    return repaired.map(task=>task.file==='package.json'?
+      'Use only the offline lodash 4.18.1 dependency with no lifecycle scripts.':
+      task.file.endsWith('.html')?'Link only staged scripts and stylesheets and render visible body text.':
+      task.file.endsWith('.css')?'Use balanced CSS rules without Markdown fences.':
+      'Check JavaScript syntax and ensure DOM targets exist before initialization.'
+    ).filter((line,i,all)=>all.indexOf(line)===i).join(' ')
+  }
+  private lesson(project:number){
+    return this.db.prepare('SELECT text FROM lessons WHERE project=?').get(project)?.text as string|undefined
+  }
+  status(project:number){
+    const run=this.runs.get(project)
+    return run&&{...run,suggestion:this.suggestion(run),lesson:this.lesson(project)}
+  }
   async shutdown(){
     this.active?.controller.abort()
     for(const run of this.runs.values()){
@@ -88,7 +107,7 @@ export class Coordinator{
       ({project,revision,state,updated,passed:index,total:tasks.length}))
   }
   supersede(project:number){
-    const run=this.status(project)
+    const run=this.runs.get(project)
     if(!run)return
     if(run.tracker)void this.preview.stop()
     if(this.active?.run===run)this.active.controller.abort()
@@ -106,7 +125,7 @@ export class Coordinator{
     this.pump()
   }
   async review(project:number,revision:number,open?:(url:string)=>Promise<void>){
-    const run=this.status(project)
+    const run=this.runs.get(project)
     if(!run?.tracker||run.revision!==revision||!['Review','Applied'].includes(run.state))throw Error('Review unavailable')
     const plan=this.plans.requireDevelopment(project,revision)
     if(open){
@@ -124,9 +143,19 @@ export class Coordinator{
     }
     return run
   }
-  control(project:number,revision:number,action:'pause'|'resume'|'recheck'){
-    const run=this.status(project)
+  control(project:number,revision:number,action:'pause'|'resume'|'recheck'|'learn'|'forget'){
+    const run=this.runs.get(project)
     if(!run||run.revision!==revision)throw Error('Stale run')
+    if(action==='forget'){
+      this.db.prepare('DELETE FROM lessons WHERE project=?').run(project)
+      return
+    }
+    const suggestion=this.suggestion(run)
+    if(action==='learn'&&suggestion){
+      this.plans.requireDevelopment(project,revision)
+      this.db.prepare('INSERT OR REPLACE INTO lessons VALUES(?,?)').run(project,suggestion)
+      return
+    }
     if(action==='pause'&&['Queued','Planning','Coding','Checking'].includes(run.state)){
       this.save(run,'Paused','Paused by owner')
       if(this.active?.run===run)this.active.controller.abort()
@@ -154,7 +183,13 @@ export class Coordinator{
       this.pump()
     })
   }
-  private async execute(run:Run,signal:AbortSignal){
+  private restore(run:Run){
+    const prior=run.repairing?run.verified:run.checkpoint
+    run.working={...(prior??run.baseline)}
+    run.checkpoint=prior??null
+    this.save(run,'Exhausted','Two repairs failed. Restored '+(prior?'last checked copy.':'original project snapshot.'))
+  }
+  private async execute(run:Run,signal:AbortSignal):Promise<void>{
     const authorize=()=>{
       signal.throwIfAborted()
       return this.plans.requireDevelopment(run.project,run.revision)
@@ -188,7 +223,8 @@ export class Coordinator{
       if(task.candidate===undefined){
         const worker=run.tracker&&task.file!=='styles.css'?'Tracker assembler':'OpenCode'
         this.save(run,'Coding',worker+' · '+task.file)
-        const instruction=last?'Fix this check failure: '+last.error:''
+        const instruction=[last?'Fix this check failure: '+last.error:'',
+          !run.tracker&&this.lesson(run.project)].filter(Boolean).join('\n')
         let source:string
         if(run.tracker){
           source=template(task.file)
@@ -211,11 +247,13 @@ export class Coordinator{
       task.attempts.push({source:task.candidate,error})
       delete task.candidate
       if(!error){
-        run.index++
-        run.checkpoint={...run.working}
+        if(run.repairing)run.index=run.tasks.length
+        else{
+          run.index++
+          run.checkpoint={...run.working}
+        }
       }else if(task.attempts.length===3){
-        run.working={...(run.checkpoint??run.baseline)}
-        this.save(run,'Exhausted',run.checkpoint?'Two repairs failed. Restored last checked copy.':'Two repairs failed. Unfinished. Restored baseline.')
+        this.restore(run)
         return
       }
     }
@@ -242,15 +280,32 @@ export class Coordinator{
     run.conflicts={}
     run.evidence=[]
     this.save(run,'Checking','Building static site in Windows AppContainer')
-    const evidence=await this.tools.buildSite(run.working)
-    authorize()
-    run.evidence=evidence
+    try{
+      const evidence=await this.tools.buildSite(run.working,signal)
+      authorize()
+      run.evidence=evidence
+    }catch(error){
+      authorize()
+      if(!(error instanceof CheckFailure))throw error
+      const index=run.tasks.findIndex(task=>task.file===error.file)
+      if(index<0)throw Error(error.message+' Review scope before changing '+error.file)
+      const task=run.tasks[index]
+      task.attempts.at(-1)!.error=error.message
+      run.index=index
+      run.repairing=true
+      if(task.attempts.length>=3)return this.restore(run)
+      this.save(run,'Coding','Repairing '+task.file)
+      return this.execute(run,signal)
+    }
+    run.repairing=false
+    run.verified={...run.working}
+    run.checkpoint={...run.working}
     for(const file of Object.keys(run.baseline)){
       const current=read(plan.folder,file)
       if(current!==run.baseline[file]&&current!==run.working[file])
         run.conflicts[file]=current
     }
     if(Object.keys(run.conflicts).length)this.save(run,'Conflict','Owner edits overlap. Review both versions and recheck after resolving.')
-    else this.save(run,'Checked','Isolated build passed. Browser review and application pending.')
+    else this.save(run,'Checked','Isolated checks passed. Review and application pending.')
   }
 }

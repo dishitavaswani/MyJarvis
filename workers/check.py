@@ -112,6 +112,8 @@ def build(root, sid, files):
     if not seen:
         return "No web sources to build"
     evidence.append(f"Built {len(outputs)} static assets ({sum(map(len, outputs.values()))} bytes) in AppContainer")
+    if request.get("browser"):
+        return {"steps": evidence, "assets": {key: value.decode("utf8") for key, value in outputs.items()}}
     return evidence
 
 
