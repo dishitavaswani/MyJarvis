@@ -1,9 +1,9 @@
-import {lstatSync,realpathSync,readFileSync} from 'node:fs'
+import {readdirSync,lstatSync,realpathSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import type {DatabaseSync} from 'node:sqlite'
 import type {Plans} from './plans'
-import {assign,propose,targets,type Assignment,type Files} from '../workers/coding'
-import {verify} from '../workers/verify'
+import {assign,propose,supported,type Assignment,type Files} from '../workers/coding'
+import {verify,buildSite} from '../workers/verify'
 import {applyBuild,conflicts,names,Preview,template,walkthrough} from './tracker'
 import {tracker} from './preset'
 
@@ -15,16 +15,45 @@ export type Run={
   tasks:Task[],index:number,baseline:Files,working:Files,checkpoint:Files|null,
   conflicts:Files,detail:string
 }
-const workers={assign,propose,verify}
+const workers={assign,propose,verify,buildSite}
 
 function read(folder:string,file:string){
-  if(!targets.includes(file)||realpathSync.native(folder)!==folder)throw Error('Outside workspace. Review the plan and folder.')
-  const path=join(folder,file)
+  if(!supported(file)||realpathSync.native(folder)!==folder)throw Error('Outside workspace. Review the plan and folder.')
+  let path=folder
+  for(const part of file.split('/')){
+    path=join(path,part)
+    const entry=lstatSync(path,{throwIfNoEntry:false})
+    if(!entry)return null
+    if(entry.isSymbolicLink()||realpathSync.native(path)!==path)throw Error('Blocked unsafe path: '+file)
+  }
   const stat=lstatSync(path,{throwIfNoEntry:false})
   if(!stat)return null
   if(!stat.isFile()||stat.nlink!==1||stat.size>100000||realpathSync.native(path)!==path)
     throw Error('Blocked unsafe or oversized file: '+file)
   return readFileSync(path,'utf8')
+}
+
+function inventory(folder:string){
+  const files:Files={}
+  let count=0,total=0
+  function visit(prefix:string){
+    const dir=join(folder,prefix.slice(0,-1))
+    if(realpathSync.native(dir)!==dir)throw Error('Blocked unsafe directory')
+    for(const item of readdirSync(dir,{withFileTypes:true})){
+      if(++count>500)throw Error('Choose a smaller project folder')
+      const file=prefix+item.name
+      if(item.isDirectory()&&supported(file+'/x.js')&&!item.name.startsWith('Jarvis-plan-'))visit(file+'/')
+      else if(supported(file)){
+        const source=read(folder,file)
+        total+=source?.length??0
+        if(++fileCount>32||total>500000)throw Error('Project exceeds static build limits')
+        files[file]=source
+      }
+    }
+  }
+  let fileCount=0
+  visit('')
+  return files
 }
 
 export class Coordinator{
@@ -138,17 +167,18 @@ export class Coordinator{
     }
     if(!run.tasks.length){
       this.save(run,'Planning','Lead · assigning work')
+      const existing:Files=run.tracker?{}:inventory(plan.folder)
       const tasks=run.tracker?names.map(file=>({file,goal:file==='styles.css'?
         'Return just one CSS :root rule with --accent set to a dark six digit hex color appropriate to the approved design. No other CSS.':
-        'Assemble trusted tracker component'})):await this.tools.assign(plan,signal)
+        'Assemble trusted tracker component'})):await this.tools.assign(plan,signal,existing)
       authorize()
-      if(!Array.isArray(tasks)||!tasks.length||tasks.length>targets.length||
-        tasks.some(t=>!targets.includes(t.file)||typeof t.goal!=='string'||!t.goal.trim()||t.goal.length>1500)||
-        new Set(tasks.map(t=>t.file)).size!==tasks.length)
+      if(!Array.isArray(tasks)||!tasks.length||tasks.length>8||
+        tasks.some(t=>!supported(t.file)||typeof t.goal!=='string'||!t.goal.trim()||t.goal.length>1500)||
+        new Set(tasks.map(t=>t.file.toLowerCase())).size!==tasks.length)
         throw Error('Unsupported assignment or outside access required. Review scope before continuing.')
       const baseline=Object.fromEntries(tasks.map(t=>[t.file,run.tracker?null:read(plan.folder,t.file)]))
-      run.baseline=baseline
-      run.working={...baseline}
+      run.baseline={...existing,...baseline}
+      run.working={...run.baseline}
       run.tasks=tasks.map(({file,goal})=>({file,goal,attempts:[]}))
     }
     while(run.index<run.tasks.length){
@@ -210,12 +240,17 @@ export class Coordinator{
       return
     }
     run.conflicts={}
-    for(const {file} of run.tasks){
+    run.evidence=[]
+    this.save(run,'Checking','Building static site in Windows AppContainer')
+    const evidence=await this.tools.buildSite(run.working)
+    authorize()
+    run.evidence=evidence
+    for(const file of Object.keys(run.baseline)){
       const current=read(plan.folder,file)
-      if(current!==run.baseline[file]&&run.working[file]!==run.baseline[file]&&current!==run.working[file])
+      if(current!==run.baseline[file]&&current!==run.working[file])
         run.conflicts[file]=current
     }
     if(Object.keys(run.conflicts).length)this.save(run,'Conflict','Owner edits overlap. Review both versions and recheck after resolving.')
-    else this.save(run,'Checked','Static checks passed. Browser review and application pending.')
+    else this.save(run,'Checked','Isolated build passed. Browser review and application pending.')
   }
 }

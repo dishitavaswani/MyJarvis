@@ -7,17 +7,21 @@ import type {Plan} from '../core/plans'
 import {router,chatCompletion} from '../core/models'
 
 const execute=promisify(execFile)
-export const targets=['index.html','styles.css','app.js','server.mjs']
+export function supported(file:string){
+  return typeof file==='string' && (file==='package.json' ||
+    /^(?:[a-zA-Z][\w-]{0,31}\/){0,3}[a-zA-Z][\w-]{0,47}\.(?:html|css|m?js)$/.test(file)
+    && !/(^|\/)(con|prn|aux|nul|com\d|lpt\d|vendor|node_modules|dist|build)[./]/i.test(file))
+}
 export type Assignment={file:string,goal:string}
 export type Files=Record<string,string|null>
 
-export async function assign(plan:Plan,signal:AbortSignal):Promise<Assignment[]>{
-  const item={type:'object',properties:{file:{type:'string',enum:targets},goal:{type:'string'}},required:['file','goal']}
+export async function assign(plan:Plan,signal:AbortSignal,existing:Files={}):Promise<Assignment[]>{
+  const item={type:'object',properties:{file:{type:'string',maxLength:150},goal:{type:'string'}},required:['file','goal']}
   return router.run('plan',async model=>{
-    const text=await chatCompletion(model,{options:{temperature:0,num_predict:512,num_ctx:4096},
-      format:{type:'array',items:item,maxItems:4},
-      messages:[{role:'system',content:'Plan the approved local web app. Assign each necessary file once. Use index.html for markup, styles.css for styles, app.js for browser logic and server.mjs for Node HTTP and SQLite only if required. Specify matching selectors, fields and routes. Keep goals under 70 words. Return an empty list for unsupported projects or required access outside these files.'},
-        {role:'user',content:JSON.stringify(plan.blueprint).slice(0,8500)}]},
+    const text=await chatCompletion(model,{options:{temperature:0,num_predict:900,num_ctx:4096},
+      format:{type:'array',items:item,maxItems:8},
+      messages:[{role:'system',content:'Assign only necessary changes to this static web project, one task per complete file. Reuse existing paths. Allowed: HTML, CSS, browser JS or MJS with simple relative filenames and subfolders. Optional package.json only for lodash 4.18.1 served as vendor/lodash.min.js. No scripts, shell or system actions. Specify matching paths and selectors. Keep goals under 50 words. Return [] for unsupported tasks.'},
+        {role:'user',content:JSON.stringify(Object.keys(existing))+' '+JSON.stringify(plan.blueprint).slice(0,6500)}]},
       AbortSignal.any([signal,AbortSignal.timeout(180000)]))
     return JSON.parse(text)
   },signal)
@@ -43,9 +47,10 @@ async function runCoder(model:string,plan:Plan,task:Assignment,files:Files,previ
     'Return ONLY the complete source of '+task.file+'. No Markdown, tools or explanation. Use local resources only. Keep it compact.',
     'Task: '+task.goal,
     'Plan: '+JSON.stringify(plan.blueprint).slice(0,3500),
-    'Related files: '+Object.entries(files).filter(([name])=>name!==task.file).map(([name,value])=>name+' '+value?.slice(0,750)).join('\n'),
+    'Related files: '+Object.entries(files).filter(([name])=>name!==task.file).map(([name,value])=>name+' '+value?.slice(0,750)).join('\n').slice(0,4500),
     'Existing source: '+(files[task.file]??'').slice(0,6000),
-    previous
+    previous,
+    'Output only '+task.file+'. Other files are handled separately. Do not include their contents.'
   ].join('\n')
   try{
     const result=execute(executable,['run','--standalone','-m','ollama/'+model,'--format','json',prompt],
@@ -55,8 +60,12 @@ async function runCoder(model:string,plan:Plan,task:Assignment,files:Files,previ
     const events=stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line))
     if(events.some(e=>e.type==='tool_use'||e.type==='error')||events.at(-1)?.part?.reason!=='stop')
       throw Error('Incomplete proposal')
-    const source=events.filter(e=>e.type==='text').map(e=>e.part.text).join('').trim()
-      .replace(/^\x60{3}[^\n]*\n/,'').replace(/\x60{3}\s*$/,'').trim()
+    const reply=events.filter(e=>e.type==='text').map(e=>e.part.text).join('').trim()
+    const language=task.file.endsWith('.js')||task.file.endsWith('.mjs')?['js','javascript','mjs']:[task.file.split('.').pop()]
+    const blocks=[...reply.matchAll(/^\x60{3}(\w*)\s*\n([\s\S]*?)^\x60{3}\s*$/gm)]
+    const matching=blocks.filter(block=>language.includes(block[1].toLowerCase()))
+    const source=matching.length===1?matching[0][2].trim():
+      blocks.length===1&&!blocks[0][1]?blocks[0][2].trim():reply
     if(!source)throw Error('Empty proposal')
     return source
   }catch{

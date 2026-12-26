@@ -69,3 +69,11 @@ The owner approved Jarvis 2.0 and authorized Phase 8. All six planning documents
 Short CPU probes selected Qwen 3.5 4B for chat and planning and Qwen 2.5 Coder 7B for code. The 4B passed all three probes. The 7B passed chat and code but failed strict planning output. The 30B was skipped under the RAM limit. These probes measure basic correctness and latency only. Benchmark scores from disposable testing are separate from the owner's profile. Use Models to run them in that profile.
 
 npm test passed 14 tests. Both packaged tests passed with MYJARVIS_TEST_EXE pointing to release/phase8/win-unpacked/MyJarvis.exe. Verified recovery, voice, OpenCode and Chrome. The next milestone is 8.2, isolated development beyond the fixed target set. The expense tracker gate remains open.
+
+## Phase 8.2 verified
+
+Live local planning and OpenCode generated index.html and theme.css for Aurora from scratch. AppContainer produced two assets totaling 278 bytes. A second run staged a document title change in src/banner.js and built a 25-byte asset. The original still contained Before. The first trials exposed mixed code fences and a nested directory comparison error. Both cases passed after correction.
+
+All 16 npm tests passed including outside access, junctions, blocked system scripts, unsafe paths, offline install and missing references. The Windows voice assertion waits for the process to finish. Both packaged tests passed against release/phase82/win-unpacked/MyJarvis.exe (0.3.1). Its packaged worker separately installed lodash 4.18.1 and built two assets offline. The stable installation remains unchanged.
+
+Custom static projects stop at Checked. Only the offline lodash version above is supported. No general package manager, runtime verification or automatic application for custom projects yet. Next is Phase 8.3, bounded build repairs, browser checks and owner-approved lessons.

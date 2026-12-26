@@ -2,7 +2,7 @@
 
 ## Active work
 
-Jarvis 2.0 approved. Phases 1–7 and 8.1 verified. Phase 8.2 is next. Retain first personal prototype review. See [Memory](Memory.md) for evidence.
+Jarvis 2.0 approved. Phases 1–7, 8.1 and 8.2 verified. Phase 8.3 is next. Retain first personal prototype review. See [Memory](Memory.md) for evidence.
 
 ## Ordered milestones
 

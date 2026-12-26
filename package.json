@@ -22,6 +22,8 @@
     "files": [
       "dist/main.cjs", "dist/preload.cjs", "dist/app.js", "dist/app.css", "dist/index.html",
       "tracker/index.html", "tracker/app.js", "tracker/styles.css", "tracker/server.mjs",
+      {"from":"node_modules/@esbuild/win32-x64","to":"offline/@esbuild/win32-x64","filter":["esbuild.exe"]},
+      {"from":"node_modules/lodash","to":"offline/lodash","filter":["lodash.min.js","package.json","LICENSE"]},
       "workers/check.py", "phase1/isolation.py", ".voice/tiny.bin",
       ".voice/bin/Release/whisper-cli.exe", ".voice/bin/Release/*.dll"
     ],

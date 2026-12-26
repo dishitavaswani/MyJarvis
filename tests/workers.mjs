@@ -28,7 +28,7 @@ function setup(){
   chat.plans.start(project,1)
   function coordinator(tools){
     return new Coordinator(new DatabaseSync(path),chat.plans,{
-      assign:async()=>jobs,propose:async()=>html,verify:async()=>'',...tools})
+      assign:async()=>jobs,propose:async()=>html,verify:async()=>'',buildSite:async()=>['Test build'],...tools})
   }
   return {folder,project,coordinator,chat,blueprint}
 }
@@ -107,4 +107,44 @@ test('Windows verification parses valid and broken scripts without executing the
   assert.equal(check('index.html',html),'')
   assert.match(check('styles.css','body {'),/balanced/)
   execFileSync('python.exe',['-I','-B','phase1/isolation.py'])
+})
+
+test('Offline site build installs pinned assets, checks references and refuses system actions',()=>{
+  function build(files){
+    return JSON.parse(execFileSync('python.exe',['-I','-B','workers/check.py'],{input:JSON.stringify({files})}).toString())
+  }
+  const files={'index.html':'<script src="vendor/lodash.min.js"></script><script src="src/site.js"></script>',
+    'src/site.js':'throw Error("never evaluate generated code")',
+    'package.json':JSON.stringify({dependencies:{lodash:'4.18.1'}})}
+  const result=build(files)
+  assert.match(result[0],/Installed lodash/)
+  assert.match(result[1],/Built 3 static assets/)
+  assert.match(build({...files,'package.json':'{"scripts":{"build":"shutdown /?"}}'}),/Blocked package/)
+  assert.match(build({...files,'package.json':'{"dependencies":{"unknown":"latest"}}'}),/Outside dependency/)
+  assert.match(build({'../escape.js':'oops'}),/unsafe/)
+  assert.match(build({'index.html':'<script src="missing.js"></script>'}),/Missing/)
+})
+
+test('Nested web changes use staged context and reject unsafe or ambiguous assignments',async()=>{
+  const {coordinator,project,folder}=setup()
+  mkdirSync(join(folder,'src'))
+  const file=join(folder,'src','panel.js')
+  writeFileSync(file,'const old=1')
+  writeFileSync(join(folder,'home.html'),html)
+  for(const paths of [['src/../x.js'],['C:/temp.js'],['CON.js'],['system.ps1'],['x.js','X.js'],['node_modules/x.js']]){
+    const worker=coordinator({assign:async()=>paths.map(file=>({file,goal:'test'}))})
+    if(!worker.status(project))worker.start(project,1)
+    else worker.control(project,1,'resume')
+    assert.match((await wait(worker,project,'Blocked')).detail,/outside/)
+  }
+  const worker=coordinator({assign:async()=>[{file:'src/panel.js',goal:'edit'}],
+    propose:async(_,task,files)=>{
+      assert.equal(files[task.file],'const old=1')
+      assert.equal(files['home.html'],html)
+      return 'const updated=2'
+    }})
+  worker.control(project,1,'resume')
+  const run=await wait(worker,project,'Checked')
+  assert.equal(run.working['src/panel.js'],'const updated=2')
+  assert.equal(readFileSync(file,'utf8'),'const old=1')
 })

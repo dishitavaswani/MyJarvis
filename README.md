@@ -11,10 +11,12 @@ The Windows build targets this PC. See [build and recovery instructions](docs/Ar
 
 Phase 8.1 adds local model routing. Run npm start from the working tree or open the separate Windows preview. Choose Models in the footer to compare eligible Ollama models. The installed Phase 7 version remains the stable release.
 
+Phase 8.2 supports staged static web projects. Choose a dedicated folder containing only project sources you want the local models to see. In a custom plan, specify relative HTML, CSS and JavaScript filenames and the desired changes. After approval and Start development, inspect the original and proposed files and build evidence in Activity. Checked means the temporary build passed. Only the tracker preset currently supports launching and applying a preview.
+
 To reproduce the separate build after npm run build, run the following in PowerShell.
 
 ```powershell
-node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase8 --config.extraMetadata.version=0.3.0
-$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase8/win-unpacked/MyJarvis.exe').Path
+node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase82 --config.extraMetadata.version=0.3.1
+$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase82/win-unpacked/MyJarvis.exe').Path
 npm.cmd run test:installed
 ```
