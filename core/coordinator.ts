@@ -5,6 +5,7 @@ import type {Plans} from './plans'
 import {assign,propose,supported,type Assignment,type Files} from '../workers/coding'
 import {CheckFailure,verify,buildSite} from '../workers/verify'
 import {applyBuild,conflicts,names,Preview,template,walkthrough} from './tracker'
+import {SitePreview,entry,publish} from './site'
 import {tracker} from './preset'
 
 type Task=Assignment & {attempts:{source:string,error:string}[],candidate?:string}
@@ -12,6 +13,7 @@ export type Run={
   project:number,revision:number,updated:number,
   state:'Queued'|'Planning'|'Coding'|'Checking'|'Paused'|'Conflict'|'Blocked'|'Exhausted'|'Checked'|'Superseded'|'Review'|'Applied',
   repairing?:boolean,verified?:Files,suggestion?:string,lesson?:string,
+  library?:string,reviewable?:boolean,sourceFolder?:string,original?:Files,
   tracker?:boolean,evidence?:string[],opened?:boolean,applied?:string,
   tasks:Task[],index:number,baseline:Files,working:Files,checkpoint:Files|null,
   conflicts:Files,detail:string
@@ -59,6 +61,7 @@ function inventory(folder:string){
 
 export class Coordinator{
   readonly preview=new Preview()
+  readonly site=new SitePreview()
   private runs=new Map<number,Run>()
   private active?:{run:Run,controller:AbortController}
   constructor(private db:DatabaseSync,private plans:Plans,private tools=workers){
@@ -100,7 +103,7 @@ export class Coordinator{
       if(['Queued','Planning','Coding','Checking'].includes(run.state))
         this.save(run,'Paused','Closed during development. Resume to continue.')
     }
-    await this.preview.stop()
+    await Promise.all([this.preview.stop(),this.site.stop()])
   }
   summaries(){
     return [...this.runs.values()].map(({project,revision,state,updated,index,tasks})=>
@@ -110,6 +113,7 @@ export class Coordinator{
     const run=this.runs.get(project)
     if(!run)return
     if(run.tracker)void this.preview.stop()
+    else void this.site.stop()
     if(this.active?.run===run)this.active.controller.abort()
     this.save(run,'Superseded','A newer plan requires separate authorization.')
   }
@@ -124,9 +128,50 @@ export class Coordinator{
     this.save(run,'Queued','Waiting for lead agent')
     this.pump()
   }
+  private changes(folder:string,run:Run){
+    const conflicts:Files={}
+    for(const [root,files] of [[folder,run.original??{}],[run.sourceFolder??folder,run.baseline]] as const){
+      for(const [name,source] of Object.entries(files)){
+        const current=read(root,name)
+        if(current!==source&&current!==run.working[name])conflicts[name]=current
+      }
+    }
+    return conflicts
+  }
+  private applySite(folder:string,run:Run){
+    run.conflicts=this.changes(folder,run)
+    if(Object.keys(run.conflicts).length){
+      run.opened=false
+      this.save(run,'Conflict','Owner edits detected. Review both versions before rechecking.')
+      return
+    }
+    run.original??=Object.fromEntries(Object.keys(run.baseline).map(file=>[file,read(folder,file)]))
+    run.applied=publish(folder,run)
+    this.save(run,'Applied','Applied to '+run.applied)
+  }
   async review(project:number,revision:number,open?:(url:string)=>Promise<void>){
     const run=this.runs.get(project)
-    if(!run?.tracker||run.revision!==revision||!['Review','Applied'].includes(run.state))throw Error('Review unavailable')
+    if(!run||run.revision!==revision)throw Error('Review unavailable')
+    if(!run.tracker){
+      const authorize=()=>{
+        if(!run.reviewable||!['Checked','Applied'].includes(run.state))throw Error('Review unavailable')
+        return this.plans.requireDevelopment(project,revision)
+      }
+      const plan=authorize()
+      if(open){
+        const database=this.db.location()
+        if(!database)throw Error('Persistent storage unavailable')
+        await this.site.open(database,run,authorize)
+        authorize()
+        run.opened=true
+        this.save(run,run.state,run.detail)
+      }else{
+        if(!run.opened||run.state!=='Checked')throw Error('Open the verified preview first')
+        this.applySite(plan.folder,run)
+      }
+      return this.status(project)!
+    }
+    if(!['Review','Applied'].includes(run.state))throw Error('Review unavailable')
     const plan=this.plans.requireDevelopment(project,revision)
     if(open){
       const url=await this.preview.open(plan,run)
@@ -202,7 +247,18 @@ export class Coordinator{
     }
     if(!run.tasks.length){
       this.save(run,'Planning','Lead · assigning work')
-      const existing:Files=run.tracker?{}:inventory(plan.folder)
+      let previous:Files|undefined
+      if(!run.tracker){
+        const prior=this.db.prepare('SELECT snapshot FROM runs WHERE project=? AND revision<? ORDER BY revision DESC').all(run.project,run.revision)
+          .map(row=>JSON.parse(String(row.snapshot)) as Run).find(item=>!item.tracker&&item.applied)
+        if(prior){
+          previous=prior.verified
+          run.sourceFolder=prior.applied
+          run.original=prior.original??prior.baseline
+        }
+      }
+      const source=run.sourceFolder??plan.folder
+      const existing:Files=run.tracker?{}:previous??inventory(source)
       const tasks=run.tracker?names.map(file=>({file,goal:file==='styles.css'?
         'Return just one CSS :root rule with --accent set to a dark six digit hex color appropriate to the approved design. No other CSS.':
         'Assemble trusted tracker component'})):await this.tools.assign(plan,signal,existing)
@@ -211,7 +267,7 @@ export class Coordinator{
         tasks.some(t=>!supported(t.file)||typeof t.goal!=='string'||!t.goal.trim()||t.goal.length>1500)||
         new Set(tasks.map(t=>t.file.toLowerCase())).size!==tasks.length)
         throw Error('Unsupported assignment or outside access required. Review scope before continuing.')
-      const baseline=Object.fromEntries(tasks.map(t=>[t.file,run.tracker?null:read(plan.folder,t.file)]))
+      const baseline=Object.fromEntries(tasks.map(t=>[t.file,run.tracker?null:previous?previous[t.file]??null:read(source,t.file)]))
       run.baseline={...existing,...baseline}
       run.working={...run.baseline}
       run.tasks=tasks.map(({file,goal})=>({file,goal,attempts:[]}))
@@ -281,7 +337,7 @@ export class Coordinator{
     run.evidence=[]
     this.save(run,'Checking','Building static site in Windows AppContainer')
     try{
-      const evidence=await this.tools.buildSite(run.working,signal)
+      const evidence=await this.tools.buildSite(run.working,signal,plan.blueprint.checks,library=>{authorize();run.library=library})
       authorize()
       run.evidence=evidence
     }catch(error){
@@ -300,12 +356,11 @@ export class Coordinator{
     run.repairing=false
     run.verified={...run.working}
     run.checkpoint={...run.working}
-    for(const file of Object.keys(run.baseline)){
-      const current=read(plan.folder,file)
-      if(current!==run.baseline[file]&&current!==run.working[file])
-        run.conflicts[file]=current
-    }
+    run.reviewable=!!entry(run)&&run.evidence.some(line=>line.startsWith('Chrome rendered '))
+    run.opened=false
+    if(run.sourceFolder&&run.reviewable)return this.applySite(plan.folder,run)
+    run.conflicts=this.changes(plan.folder,run)
     if(Object.keys(run.conflicts).length)this.save(run,'Conflict','Owner edits overlap. Review both versions and recheck after resolving.')
-    else this.save(run,'Checked','Isolated checks passed. Review and application pending.')
+    else this.save(run,'Checked',run.reviewable?'Checks passed. Try the prototype before applying.':'Source checks passed. No interactive preview.')
   }
 }

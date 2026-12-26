@@ -57,9 +57,9 @@ export function Activity({project}:{project:number}){
           <p>Suggested lesson for future coding in this project · {run.suggestion}</p>
           <button onClick={()=>control('learn')}>{run.lesson?'Replace saved lesson':'Save project lesson'}</button>
         </div>}
-        {['Review','Applied'].includes(run.state)&&<div className="actions">
+        {(['Review','Applied'].includes(run.state)||run.state==='Checked'&&run.reviewable)&&<div className="actions">
           <button className="send" disabled={waiting} onClick={()=>review('open')}>Open prototype</button>
-          {run.state==='Review'&&<button disabled={!run.opened||waiting} onClick={()=>review('apply')}>Approve and apply</button>}
+          {run.state!=='Applied'&&<button disabled={!run.opened||waiting} onClick={()=>review('apply')}>Approve and apply</button>}
         </div>}
         {['Queued','Planning','Coding','Checking'].includes(run.state)&&<button onClick={()=>control('pause')}>Pause</button>}
         {['Paused','Blocked'].includes(run.state)&&<button onClick={()=>control('resume')}>Resume</button>}

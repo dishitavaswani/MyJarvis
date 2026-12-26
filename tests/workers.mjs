@@ -226,3 +226,59 @@ test('Chrome failure in an unassigned script stops for scope review',async()=>{
   assert.equal(calls,1)
   assert.equal(readFileSync(script,'utf8'),source)
 })
+
+test('Custom preview requires review, protects edits and versions later changes',async()=>{
+  const {coordinator,project,folder,chat,blueprint}=setup()
+  const page=html.replace('Hello','<button id="press" onclick="this.textContent=123">Click</button>')
+  const tools={assign:async()=>jobs.slice(0,1),propose:async()=>page}
+  const worker=coordinator(tools,true)
+  worker.start(project,1)
+  try{
+    const checked=await wait(worker,project,'Checked')
+    assert.ok(checked.reviewable)
+    await assert.rejects(worker.review(project,1),/Open/)
+    await worker.review(project,1,async()=>assert.fail('No external server'))
+    const source=join(folder,'index.html')
+    writeFileSync(source,'Owner change')
+    assert.equal((await worker.review(project,1)).state,'Conflict')
+    assert.equal(readFileSync(source,'utf8'),'Owner change')
+    writeFileSync(source,page)
+    worker.control(project,1,'recheck')
+    await wait(worker,project,'Checked')
+    await assert.rejects(worker.review(project,1),/Open/)
+    await worker.review(project,1,async()=>{})
+    const first=await worker.review(project,1)
+    assert.equal(first.state,'Applied')
+    assert.equal(readFileSync(join(first.applied,'index.html'),'utf8'),page)
+    await worker.shutdown()
+    async function next(revision){
+      chat.plans.approve(project,revision-1,'Demo',folder,{...blueprint,checks:'@browser click #press\n@browser contains #press 123'})
+      chat.plans.start(project,revision)
+      const manager=coordinator({...tools,propose:async()=>page.replace('Demo','Demo '+revision)},true)
+      manager.start(project,revision)
+      return manager
+    }
+    const update=await next(2)
+    const applied=await wait(update,project,'Applied')
+    assert.notEqual(first.applied,applied.applied)
+    assert.match(applied.evidence.join(' '),/2 approved interaction/)
+    const edited=join(applied.applied,'index.html')
+    writeFileSync(edited,'Owner edit to applied copy')
+    const conflict=await wait(await next(3),project,'Conflict')
+    assert.equal(conflict.conflicts['index.html'],'Owner edit to applied copy')
+    assert.equal(readFileSync(edited,'utf8'),'Owner edit to applied copy')
+  }finally{await worker.shutdown()}
+})
+
+test('Failed interaction drives a bounded repair before custom review',async()=>{
+  const {coordinator,project,chat,folder,blueprint}=setup()
+  chat.plans.approve(project,1,'Demo',folder,{...blueprint,checks:'@browser contains #notice Saved'})
+  chat.plans.start(project,2)
+  const worker=coordinator({assign:async()=>jobs.slice(0,1),propose:async(_,task,files,feedback)=>
+    html.replace('Hello','<p id="notice">'+(feedback?'Saved':'Pending')+'</p>')},true)
+  worker.start(project,2)
+  const run=await wait(worker,project,'Checked')
+  assert.equal(run.tasks[0].attempts.length,2)
+  assert.match(run.tasks[0].attempts[0].error,/Browser step 1/)
+  assert.ok(run.reviewable)
+})

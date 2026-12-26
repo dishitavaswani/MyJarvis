@@ -68,3 +68,7 @@ Later provide an always-visible stop control during foreground automation, micro
 ### Phase 8.3 repair review
 
 Activity lists the original proposal and up to two repairs with source comparisons and failure messages. Browser evidence identifies each HTML entry. An exhausted run stops for review. A checked repair offers the exact project lesson before saving or replacing it. Forget removes it from future coding prompts. Leaving the suggestion untouched saves nothing.
+
+### Phase 8.4 prototype review
+
+Plan provides optional assignment and browser step examples. Activity shows successful interaction counts, failed attempts and the file comparisons. Open prototype launches a dedicated Chrome window for verified HTML. Approve and apply remains disabled until the first preview opens. A recheck resets that gate. Display the published path or conflicting files after the decision.
