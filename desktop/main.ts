@@ -1,7 +1,8 @@
 import {app,BrowserWindow,ipcMain,session,dialog,shell} from 'electron'
-import {realpathSync} from 'node:fs'
+import {lstatSync,realpathSync,readFileSync} from 'node:fs'
 import {fields,validateBlueprint} from '../core/plans'
-import {join} from 'node:path'
+import {connectCloud,QuotaError} from '../core/cloud'
+import {join,basename} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Chat} from '../core/store'
 import {silence,speak,transcribe} from './voice'
@@ -162,6 +163,31 @@ else app.whenReady().then(()=>{
   handle('create',name=>{available();return open(chat.create(name))})
   handle('projects',()=>chat.projects())
   handle('search',query=>chat.search(scope,query))
+  handle('storage',async request=>{
+    mainOnly()
+    busy=true
+    try{
+      if(request.action==='connect'){
+        chat.storage.connect(await connectCloud(request.credentials))
+      }else if(request.action==='file'){
+        const result=await dialog.showOpenDialog(win,{properties:['openFile'],title:'Select a document for Drive'})
+        if(result.canceled)return chat.storage.status()
+        const file=result.filePaths[0]
+        const stat=lstatSync(file)
+        if(!stat.isFile()||stat.nlink!==1||realpathSync.native(file)!==file||
+          !/\.(txt|md|csv|pdf|png|jpe?g|docx|xlsx)$/i.test(file))throw Error('Unsupported file')
+        if(stat.size>chat.storage.status().limits.single)throw new QuotaError()
+        const data=readFileSync(file)
+        const confirmation=await dialog.showMessageBox(win,{type:'question',message:'Queue a copy for Google Drive?',
+          detail:file+' · '+data.length+' bytes. Only this snapshot will upload when you choose Sync now.',
+          buttons:['Cancel','Queue copy'],defaultId:0,cancelId:0})
+        if(confirmation.response===1)chat.storage.queueFile(basename(file),data)
+      }else return await chat.storage.act(request)
+      return chat.storage.status()
+    }catch(error){
+      throw Error(error instanceof QuotaError?'Local storage cap exceeded.':'Storage action unavailable. Check the file, account or connection.')
+    }finally{busy=false}
+  })
   handle('facts',()=>{mainOnly();return chat.facts()})
   handle('remember',({text,source})=>{
     mainOnly()

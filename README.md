@@ -52,11 +52,24 @@ When you specify any dependencies, list all needed edges. Lines without an after
 
 Skills produce text only. The importer reads one public Markdown file up to 12,000 UTF-8 bytes. It never loads dependencies or linked files. Skills requiring tools, accounts or shell access cannot perform those actions. Imported versions and their approvals are local to this PC. Revocation stops use and keeps version history and earlier chat replies.
 
+### Offline storage and optional sync
+
+Jarvis works offline without cloud accounts. Review a suggested fact in Main chat and choose **Save fact** to keep it in SQLite. Open **Storage** in the footer to manage sharing.
+
+- **Queue for Supabase** selects a fact and future edits. **Stop sharing** keeps the local fact and queues removal of the cloud text. **Forget** removes the local fact and queues removal if shared. Other facts remain saved. Earlier messages remain readable but leave automatic recall and search across chats to avoid resurfacing old wording.
+- **Select file** queues a snapshot for Google Drive after you confirm the path and size. Later file edits stay local. **Remove snapshot** cancels an unsent copy or queues a move to Drive Trash.
+- **Sync now** shows destinations before sending anything. After working offline, reconnect and sync again. If the local and remote memories differ, review both versions. Keep local to queue a conditional replacement or accept the cloud version to change the local fact.
+
+The preview takes temporary user sessions through **Storage → Connect a temporary session**. Supabase requires the [database setup](docs/supabase.sql) in your own project, a project reference, publishable key and a signed-in user's short-lived access token. Drive uses a user access token with the drive.file scope. Enter credentials only in the app. Never provide passwords, refresh tokens or service keys. Connection checks contact the provider. Disconnect or quit to discard the sessions. Each provider is bound to its first sync destination on this profile. Integrated sign-in is planned for Phase 12.
+
+Jarvis caps selected fact text at 256 KiB and snapshots at 20 MiB total, 2 MiB each. These are app limits. Check your provider dashboards for actual usage and billing. Cloud setup and live transfers have not been verified against personal accounts.
+
 To reproduce the separate build after npm run build, run the following in PowerShell.
 
 ```powershell
-node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase10 --config.extraMetadata.version=0.5.0
-$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase10/win-unpacked/MyJarvis.exe').Path
+node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase11 --config.extraMetadata.version=0.6.0
+$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase11/win-unpacked/MyJarvis.exe').Path
 npm.cmd run test:installed
 node --test release-tests/skills.mjs
+node --test release-tests/storage.mjs
 ```

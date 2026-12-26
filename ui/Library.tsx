@@ -60,10 +60,11 @@ export function Library({scope,projects,disabled,navigate,create,reload,selectio
       show('Memory')
     }catch{setError('Unable to save this change. Check the entry and try again.')}
   }
+  const suggested=selection?.text.match(/^(?:please )?(?:remember(?: that)? |my (?:favourite|favorite|preferred) |i prefer |call me )/i)
   const retiring=panel==='Edit fact'||panel==='Forget fact'
   return <>
-    {selection?<button className="saveFact" onClick={()=>show('Save fact',{id:0,text:selection.text.slice(0,400),source:selection.id})}>
-      Save fact</button>:<nav aria-label="Chat navigation">
+    {selection?<>{suggested&&<small>Suggested memory · Review before saving</small>}<button className="saveFact" onClick={()=>show('Save fact',{id:0,text:selection.text.slice(0,400),source:selection.id})}>
+      Save fact</button></>:<nav aria-label="Chat navigation">
       <select aria-label="Active chat" value={scope} disabled={disabled} onChange={e=>navigate(Number(e.target.value))}>
         {projects.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}
       </select>
@@ -100,6 +101,8 @@ export function Library({scope,projects,disabled,navigate,create,reload,selectio
       </>}
       {panel==='Search'&&<p>{main?'Main chat and all projects':'This project only'} · Matching words, up to 40 results</p>}
       {panel==='New project'&&<p>Create a separate chat. Folder selection comes during plan review.</p>}
+      {panel==='Save fact'&&<p>Review this detail before saving it locally. Sharing requires a separate choice in Storage.</p>}
+      {retiring&&<p>For shared facts, edits and removals are queued for the next manual sync.</p>}
       {retiring&&<p>To prevent old wording and paraphrases from resurfacing, this removes all earlier messages across chats from search and automatic recall. You can still read them. Other saved facts remain active.</p>}
       {panel==='Forget fact'&&<div className="entry">{current?.text}</div>}
       {panel!=='Memory'&&panel!=='Last activity'&&<form onSubmit={e=>{e.preventDefault();void submit()}}>

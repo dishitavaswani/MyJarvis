@@ -4,6 +4,7 @@ import {AudioLines,ArrowUp,Mic,Volume2,VolumeX,ShieldCheck} from 'lucide-react'
 import type {Bridge,State,Project} from '../desktop/preload'
 import {Library} from './Library'
 import {Planner} from './Planner'
+import {Storage} from './Storage'
 import {Skills} from './Skills'
 import {Activity} from './Activity'
 import {record} from './record'
@@ -128,8 +129,9 @@ function App(){
       <Planner disabled={!idle} name={chat.scope===1?'':projects.find(p=>p.id===chat.scope)?.name??''} navigate={navigate}/>
       {chat.scope!==1&&<Activity key={chat.scope} project={chat.scope}/>}
       <button aria-label={chat.muted?'Unmute':'Mute'} onClick={async()=>{
-        await api.mute(!chat.muted)
-        setChat(previous=>({...previous,muted:!previous.muted}))
+        const muted=!chat.muted
+        await api.mute(muted)
+        setChat(previous=>({...previous,muted}))
       }}>{chat.muted?<VolumeX/>:<Volume2/>}{chat.muted?'Muted':'Voice on'}</button>
     </header>
     <div className="history" ref={log} role="log">
@@ -162,6 +164,7 @@ function App(){
         <button className="send" aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={send}><ArrowUp/></button>
       </div>
       <small><ShieldCheck size={16}/> Local processing <span>{online||'No available model'}</span>
+        {chat.scope===1&&<Storage disabled={!idle} reload={library.reload}/>}
         <Skills key={chat.scope} scope={chat.scope} idle={idle}/>
         <button onClick={()=>benchmarks.current?.showModal()}>Models</button>
       </small>

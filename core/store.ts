@@ -1,6 +1,7 @@
 import {DatabaseSync} from 'node:sqlite'
 import {Plans} from './plans'
 import {Skills,type Complete} from './skills'
+import {Storage} from './storage'
 import {Coordinator} from './coordinator'
 import type {Message,State,Fact,Project,Source} from '../desktop/preload'
 
@@ -12,11 +13,13 @@ function label(value:unknown,max:number){
 export class Chat {
   readonly coordinator:Coordinator
   readonly plans:Plans
+  readonly storage:Storage
   private db:DatabaseSync
   constructor(path:string){
     this.db=new DatabaseSync(path)
     this.plans=new Plans(this.db)
     this.coordinator=new Coordinator(this.db,this.plans)
+    this.storage=new Storage(this.db,(id,text)=>this.revise(id,text))
     this.transaction(()=>{
       this.db.exec(`
         CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, role TEXT, content TEXT, time INTEGER);
@@ -104,6 +107,7 @@ export class Chat {
       const result=text===null?this.db.prepare('DELETE FROM facts WHERE id=?').run(id):
         this.db.prepare('UPDATE facts SET text=? WHERE id=?').run(label(text,400),id)
       if(!result.changes) throw Error('Missing memory')
+      this.storage.changed(id,text===null)
       // An unrelated-looking reply can paraphrase the old fact. Retire the entire prior retrieval epoch.
       this.db.exec(`UPDATE recall SET throughId=(SELECT coalesce(max(id),0) FROM messages);
         DELETE FROM lookup; DELETE FROM citations;`)

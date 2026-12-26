@@ -76,3 +76,9 @@ textarea{min-width:0}
 .skills label.permission{text-transform:none}
 .skills button{border:1px solid #364958;margin:0}
 .skills hr{border:0;border-top:1px solid #364958;margin:16px 0}
+.storage{max-height:90vh;font-size:15px}
+.storage button{border:1px solid #364958;margin:6px 0}
+.storage form{display:block}
+.storage input,.storage meter{display:block;width:100%}
+.storage meter{accent-color:#69dded}
+.storage .blueprint>div{min-width:0}

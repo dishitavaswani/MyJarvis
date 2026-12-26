@@ -111,3 +111,11 @@ Implemented per-chat text skills, local drafting and refinement, single-file Git
 All 29 npm tests passed. Both existing packaged regressions and the new packaged skills walkthrough passed against release/phase10/win-unpacked/MyJarvis.exe (0.5.0). The separate Windows preview left the stable install unchanged. An initial UI test timed out locating the instructions editor. Added an explicit accessible label and verified the development and packaged flows. Live Ollama drafted, tested and invoked a disposable skill. The walkthrough verified an inactive update requesting more context and a revoked command. Unit checks covered invalid sources, malformed or oversized responses, stale versions, isolated history, failed tests, restart, rollback and cancellation of a late reply.
 
 GitHub transport used synthetic responses. No live third-party skill was downloaded or activated in the owner's profile. Live GitHub connectivity remains unverified. Phase 11 is hybrid data storage and consent.
+
+## Phase 11 verified with simulated providers
+
+Added a SQLite queue, explicit memory and file sharing, manual sync, per-account destination binding and conflict review. The Supabase adapter uses revision checks and removal tombstones. Google Drive receives only selected snapshots. Local safety caps are 256 KiB of fact text and 20 MiB of snapshots with 2 MiB per file. Retain the previous broad recall exclusion after an edit or forget. Other saved facts and cloud records remain independent.
+
+The final run passed 35 automated and four packaged tests on release/phase11/win-unpacked/MyJarvis.exe (0.6.0). Verified consent, offline restart, selective removal, lost acknowledgements, concurrent updates, quota errors, retry IDs, unconfirmed removals and Main chat access. The first full run had an intermittent mute restoration failure. An isolated rerun passed. Aligned the displayed mute value with the saved value and checked persisted state before restart. The original cause remains uncertain.
+
+Cloud tests used fake accounts and responses. No personal information was uploaded. The SQL setup in docs/supabase.sql has not been executed on PostgreSQL. Live transfers, provider policies and account-specific quotas remain unverified. The installed release was unchanged. Phase 12 covers scoped connections and integrated sign-in.
