@@ -1,3 +1,4 @@
+import type {Preferences,ProfileAction,VisitAction,VisitReply} from '../core/personal'
 import type {MicMode,voiceIntent} from '../core/voice'
 import type {ScheduleAction,ScheduleState} from '../core/schedule'
 import type {DesktopAction,DesktopState} from './control'
@@ -14,6 +15,12 @@ export type Fact = {id:number,text:string,source:number|null}
 export type Message = {id:number,role:'user'|'assistant', content:string, time:number,sources?:Source[], archived?:number}
 export type State = {scope:number,messages:Message[], draft:string, muted:boolean}
 const bridge = {
+  profiles:(request:ProfileAction):Promise<Preferences>=>ipcRenderer.invoke('profiles',request),
+  visit:(request:VisitAction):Promise<VisitReply>=>ipcRenderer.invoke('visit',request),
+  visitExpired:(receive:()=>void)=>{
+    ipcRenderer.on('visit-expired',receive)
+    return ()=>{ipcRenderer.off('visit-expired',receive)}
+  },
   routines:(request:ScheduleAction):Promise<ScheduleState>=>ipcRenderer.invoke('routines',request),
   routineUpdates:(receive:()=>void)=>{
     ipcRenderer.on('routines-changed',receive)

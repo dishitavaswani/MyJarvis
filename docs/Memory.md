@@ -177,3 +177,11 @@ The first walkthrough exposed a cancelled spoken request saved as a draft. Spoke
 Room noise, accents, physical sleep, speaker echo and real-world false activations have not been measured. Speech during local decoding may be missed. This implementation consumes CPU on nearby speech even before recognizing a wake phrase.
 
 All 61 automated checks and 11 packaged checks passed on release/phase17/win-unpacked/MyJarvis.exe (0.12.0). Next is Phase 18 personalization after owner direction.
+
+## Phase 18 adaptive replies and supervised visits
+
+Added Main chat → Personalize. Cinematic is the default, with Direct and Warm options. English message cues guide responses to stress, achievements and decisions. These are prompt instructions and cannot guarantee tone. Consent-based friend enrollment uses two samples of the phrase “Hey Jarvis, nice to meet you”. The encrypted Windows profile stores a name, a short spectral template and a greeting-only or local Q&A preference. No speaker model was downloaded. Guest matching occurs only during an explicit supervised visit in push-to-talk mode. Anyone at the keyboard can exit. Keep ordinary hands-free Main chat off near guests since it still has owner context.
+
+Verified in a disposable Windows profile using synthetic David and Zira voices at different speeds, actual local Whisper, Electron safeStorage and simulated model replies. Checked matched and unmatched greetings, consent, style persistence, guest IPC restrictions, expiry via timer callback, absence of owner context and guest history writes, cancellation of an in-flight answer and removal across restart. Acoustic thresholds are experimental. Real speakers, room noise, similar voices and replay resistance have not been evaluated. No real friend profiles were enrolled or personal settings changed.
+
+All 64 automated checks and 12 packaged checks passed on release/phase18/win-unpacked/MyJarvis.exe (0.13.0). The installed app and Startup shortcut remain unchanged. Next is Phase 19 desktop and floating design review after owner direction.

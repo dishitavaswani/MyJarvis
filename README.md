@@ -135,3 +135,13 @@ Quit the previous copy from its tray menu. Open release/phase17/win-unpacked/MyJ
 - Say **Hey Jarvis, stop listening** to disable the mic. The tray menu and microphone settings also offer **Disable microphone**. This persists after restart. Muting output alone leaves input enabled.
 - Hands-free mode continues in the tray and ends on restart, Windows lock, suspend or leaving Main chat. The tray tooltip indicates wake mode. A typed draft pauses wake capture.
 - Anyone nearby can trigger this mode. Nearby speech is processed locally. Successful requests are stored in Main chat, where they may use personal context. Audio is not saved. Web searches still require approval. For sensitive conversations, disable the microphone.
+
+## Phase 18 personalization preview
+
+Quit the previous build from its tray menu and open release/phase18/win-unpacked/MyJarvis.exe. In **Main chat → Personalize**, choose Cinematic, Direct or Warm. The style guides local chat replies. Jarvis uses serious prompts for signs of distress and more direct advice for technical decisions.
+
+For an optional supervised visit, select push-to-talk in microphone settings first. With your friend present, enter their name. Have them read and accept the consent notice, record “Hey Jarvis, nice to meet you” twice and select **Save friend**. Greeting only is the default. You can change access or remove a friend in the same panel.
+
+Choose **Start supervised visit**. Have the friend consent to a local check and say the phrase again. A match greets them by name. Optional local Q&A is available for five minutes, one spoken question at a time. The visit does not use your chat history, tools or accounts. Select **End visit** when done.
+
+Stay with your friend. Voice comparisons can be wrong or fooled by playback. Anyone at the keyboard can exit the panel. Ordinary hands-free Main chat still uses owner context, so keep it off around guests. This feature does not secure an unlocked PC.

@@ -40,3 +40,7 @@ A schedule authorizes only its named reminder or read-only count of project run 
 ### Hands-free voice
 
 Require a fresh opt-in for each wake session. Never treat nearby speech as identity, permission approval or authorization to run a skill. Keep existing confirmations for web transfers and consequential actions. Do not save ambient audio or nonmatching transcripts. A disabled microphone remains disabled across restart until explicitly re-enabled. Never enable hands-free mode in the owner's profile during tests.
+
+### Supervised visits
+
+Keep friend matching separate from automatic wake listening. Require consent before saving a profile and again before comparing a greeting. Protect templates on this PC. Do not use a greeting to establish owner identity or grant sensitive rights. Default to greetings only. Keep optional guest answers local, independent and temporary. Respect microphone disablement and discard late results after a visit ends. Use only synthetic profiles in automated checks.

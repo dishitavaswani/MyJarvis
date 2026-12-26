@@ -114,3 +114,7 @@ Main chat shows a Routines count for unread results and pending decisions. Sched
 ## Phase 17 hands-free conversation
 
 Microphone settings sit above the composer in full and floating views. Explain session scope, nearby speaker access and transcript storage before opt-in. Show wake listening, decoding, draft pause and follow-up states. A wake request from the tray summons the compact window. A wake phrase alone opens the question window. After generation and speech finish, allow 12 seconds for another question. End returns to wake-only listening. Disable microphone stops input and persists. The independent speaker button changes only output.
+
+## Phase 18 style and friends
+
+Personalize in Main chat offers Cinematic, Direct and Warm tones. Keep the same honest recommendations and permission controls across styles. Explain the purpose of the enrollment phrase and ask for explicit consent before capture. Show separate controls for each sample and saving. Default to greeting only. Make offline Q&A an explicit per-person choice and confirm removal. Cover the workspace during a supervised visit, keep End visit available and use a neutral greeting when uncertain.

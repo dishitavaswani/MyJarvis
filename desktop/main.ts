@@ -1,9 +1,10 @@
+import {Personal,personality,greeting,type VisitAction,type VisitReply,type ProfileAction} from '../core/personal'
 import {voiceIntent,type MicMode} from '../core/voice'
 import {Schedule} from '../core/schedule'
 import {presence} from './presence'
 import {desktopControl} from './control'
 import {researchPlan,readPages,report} from '../core/research'
-import {app,BrowserWindow,ipcMain,session,dialog,shell,Notification,powerMonitor} from 'electron'
+import {app,safeStorage,BrowserWindow,ipcMain,session,dialog,shell,Notification,powerMonitor} from 'electron'
 import {lstatSync,realpathSync,readFileSync} from 'node:fs'
 import {fields,validateBlueprint} from '../core/plans'
 import {connectCloud,QuotaError} from '../core/cloud'
@@ -27,11 +28,17 @@ else app.whenReady().then(()=>{
   router.init(join(app.getPath('userData'),'models.sqlite'))
   const skills=chat.skills((messages,signal)=>router.run('chat',model=>
     chatCompletion(model,{messages,options:{num_ctx:8192,num_predict:512}},signal),signal))
+  const personal=new Personal(join(app.getPath('userData'),'personal.sqlite'),safeStorage)
+  let visiting=false
+  let guestId:number|undefined
+  let timeout:ReturnType<typeof setTimeout>|undefined
   const connections=chat.connections()
   let closing=false
   app.once('before-quit',event=>{
     event.preventDefault()
     closing=true
+    clearTimeout(timeout)
+    personal.close()
     connections.cancel()
     silence()
     void chat.coordinator.shutdown().finally(()=>app.quit())
@@ -49,7 +56,8 @@ else app.whenReady().then(()=>{
   function microphone(mode:MicMode){
     if(!['off','push','wake'].includes(mode))throw Error('Unknown microphone setting')
     if(mode==='wake'&&(scope!==1||!win.isVisible()))throw Error('Open Main chat')
-    resetAudio()
+    if(visiting)expireVisit()
+    else resetAudio()
     mic=mode
     display(mic==='wake'?'listening':'standby')
     if(!contents.isDestroyed()&&contents.getURL()===origin)contents.send('mic-mode',mode)
@@ -57,11 +65,20 @@ else app.whenReady().then(()=>{
     return mic
   }
   function endListening(){
-    if(!closing&&mic!=='off')microphone('push')
+    if(!closing&&mic!=='off'){
+      microphone('push')
+      if(!visiting&&!contents.isDestroyed())contents.send('visit-expired')
+    }
   }
   powerMonitor.on('lock-screen',endListening)
   powerMonitor.on('suspend',endListening)
-  contents.on('did-start-loading',()=>{if(mic==='wake')endListening()})
+  contents.on('did-start-loading',()=>{
+    if(mic==='wake')endListening()
+    resetAudio()
+    visiting=false
+    guestId=undefined
+    clearTimeout(timeout)
+  })
   app.once('before-quit',resetAudio)
   contents.on('render-process-gone',(_event,details)=>{
     endListening()
@@ -79,6 +96,7 @@ else app.whenReady().then(()=>{
   function handle(name:string,action:(value:any)=>unknown){
     ipcMain.handle(name,(event,value)=>{
       if(event.senderFrame!==contents.mainFrame || event.senderFrame.url!==origin) throw Error('Invalid caller')
+      if(visiting&&!['visit','status','stop'].includes(name))throw Error('End guest visit first')
       return action(value)
     })
   }
@@ -98,6 +116,7 @@ else app.whenReady().then(()=>{
     connections.cancel()
     desktop.close()
     if(mic==='wake')endListening()
+    resetAudio()
     scope=id
     folder=''
     return state
@@ -317,6 +336,64 @@ else app.whenReady().then(()=>{
   handle('status',()=>router.status().catch(()=>''))
   handle('routing',()=>router.summary)
   handle('benchmark',compare=>compare===true?router.compareChat():router.benchmark())
+  handle('profiles',async(request:ProfileAction)=>{
+    mainOnly()
+    if(request.action==='enroll'&&mic!=='push')throw Error('Use push-to-talk for enrollment')
+    const {signal}=recognition
+    return personal.act(request,pcm=>transcribe(pcm,signal),signal)
+  })
+  function cancelVisit(){
+    clearTimeout(timeout)
+    guestId=undefined
+    resetAudio()
+    silence()
+  }
+  function expireVisit(){
+    cancelVisit()
+    if(!contents.isDestroyed())contents.send('visit-expired')
+  }
+  handle('visit',async(request:VisitAction):Promise<VisitReply>=>{
+    const reply=(text:string,questions=false)=>({text,questions})
+    if(request.action==='end'){
+      cancelVisit()
+      visiting=false
+      return reply('')
+    }
+    mainOnly()
+    if(mic!=='push'||!win.isVisible())throw Error('Microphone unavailable')
+    if(request.action==='start'&&!visiting){
+      cancelVisit()
+      visiting=true
+      return reply('Ready for a greeting.')
+    }
+    if(!visiting)throw Error('No guest visit')
+    if(request.action==='hello')cancelVisit()
+    const {signal}=recognition
+    let result:VisitReply
+    if(request.action==='hello'&&request.consent===true){
+      const voice=await greeting(request.pcm,pcm=>transcribe(pcm,signal))
+      signal.throwIfAborted()
+      const friend=personal.match(voice)
+      result=friend?reply('Hello, '+friend.name+'!',friend.questions):reply('Hello! I could not match that greeting.')
+      if(friend?.questions){
+        guestId=friend.id
+        timeout=setTimeout(expireVisit,5*60000)
+      }
+    }else if(request.action==='ask'&&guestId!==undefined){
+      if(!(request.pcm instanceof Int16Array)||request.pcm.length>160000)throw Error('Invalid question')
+      const question=await transcribe(request.pcm,signal)
+      signal.throwIfAborted()
+      if(!question.trim()||question.trim().startsWith('/')||researchPlan(question))return reply('Only offline general questions are available.',true)
+      const timed=AbortSignal.any([signal,AbortSignal.timeout(60000)])
+      const answer=await router.run('chat',model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:160},
+        messages:[{role:'system',content:'Answer one general knowledge question as Jarvis. You have no personal data, chat history, web access, tools or permissions. Never invent private details or pretend to perform actions. Be concise.'},
+          {role:'user',content:question}]},timed),timed)
+      signal.throwIfAborted()
+      result=reply(answer,true)
+    }else throw Error('Guest access denied')
+    if(!chat.isMuted())speak(result.text,()=>{})
+    return result
+  })
   handle('microphone',value=>value===undefined?mic:microphone(value))
   handle('hear',async({pcm,follow,occupied})=>{
     if(mic!=='wake'||scope!==1)throw Error('Wake mode unavailable')
@@ -390,7 +467,7 @@ else app.whenReady().then(()=>{
         const exact=calculate(question,previous)
         if(exact)router.summary='Local calculation · no model used'
         answer=exact??await router.run(job,model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
-            messages:[{role:'system',content:'You are Jarvis, a local desktop assistant. Speak naturally, with warmth and occasional dry wit. Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
+            messages:[{role:'system',content:'You are Jarvis, a local desktop assistant. '+personality(personal.style(),question)+' Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
             ...messages,{role:'user',content:question}]},signal,text=>{
               progress(text)
               if(!voiced&&/[.!?]\s/.test(text))say(text)
@@ -407,6 +484,8 @@ else app.whenReady().then(()=>{
     } finally {active=undefined;busy=false}
   })
   const display=presence(win,()=>void win.loadFile(page),()=>{
+    if(visiting)expireVisit()
+    else if(mic==='push'){resetAudio();contents.send('visit-expired')}
     silence()
     desktop.act({action:'stop'})
   },()=>microphone('off'))

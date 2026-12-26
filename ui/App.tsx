@@ -1,3 +1,4 @@
+import {Personalize} from './Personalize'
 import {Routines} from './Routines'
 import {Desktop} from './Desktop'
 import {useState,useEffect,useRef} from 'react'
@@ -310,6 +311,7 @@ function App(){
         <button className="send"  aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={()=>void send()}><ArrowUp/></button>
       </div>
       <small><ShieldCheck size={16}/> Local AI <span>{online||'No available model'}</span>
+        {chat.scope===1&&<Personalize disabled={!idle} mic={mic}/>}
         {chat.scope===1&&<Routines disabled={!idle}/>}
         {chat.scope===1&&<Desktop disabled={!idle}/>}
         {chat.scope===1&&<Connections awake={awake} disabled={!idle}/>}
