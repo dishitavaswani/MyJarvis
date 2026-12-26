@@ -119,3 +119,11 @@ Added a SQLite queue, explicit memory and file sharing, manual sync, per-account
 The final run passed 35 automated and four packaged tests on release/phase11/win-unpacked/MyJarvis.exe (0.6.0). Verified consent, offline restart, selective removal, lost acknowledgements, concurrent updates, quota errors, retry IDs, unconfirmed removals and Main chat access. The first full run had an intermittent mute restoration failure. An isolated rerun passed. Aligned the displayed mute value with the saved value and checked persisted state before restart. The original cause remains uncertain.
 
 Cloud tests used fake accounts and responses. No personal information was uploaded. The SQL setup in docs/supabase.sql has not been executed on PostgreSQL. Live transfers, provider policies and account-specific quotas remain unverified. The installed release was unchanged. Phase 12 covers scoped connections and integrated sign-in.
+
+## Phase 12 verified with simulated providers
+
+Added Connections in Main chat for GitHub device sign-in, Google desktop OAuth and LinkedIn native PKCE. Each account requires explicit operation and duration choices. Temporary grants last up to 15 minutes in memory. Saved grants use Windows Credential Manager for the access token and SQLite for metadata. Provider expiry still applies. Revoke an operation individually or disconnect locally. Drive snapshot sync needs a separate Storage confirmation. No automatic refresh or provider-side revocation.
+
+41 automated tests and five packaged tests passed. Verified the separate release/phase12/win-unpacked/MyJarvis.exe preview (0.7.0) without changing the installed app. Used synthetic accounts, real loopback callbacks, mocked provider responses and an isolated Windows generic test credential saved and removed by the desktop walkthrough. Verified dependency-free credential storage, partial consent rejection, account isolation, expiry, in-flight revocation and restricted LinkedIn capabilities. No personal account was linked or accessed during testing.
+
+Live OAuth registration and provider access are unverified. GitHub requests public access and read:user. Google offers the unread inbox count, primary calendar events, app-accessible Drive files and optional snapshot delegation. LinkedIn needs native approval and only displays the signed-in profile. Phase 13 covers source-based research.

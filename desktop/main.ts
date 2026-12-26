@@ -22,10 +22,12 @@ else app.whenReady().then(()=>{
   router.init(join(app.getPath('userData'),'models.sqlite'))
   const skills=chat.skills((messages,signal)=>router.run('chat',model=>
     chatCompletion(model,{messages,options:{num_ctx:8192,num_predict:512}},signal),signal))
+  const connections=chat.connections()
   let closing=false
   app.once('before-quit',event=>{
     event.preventDefault()
     closing=true
+    connections.cancel()
     silence()
     void chat.coordinator.shutdown().finally(()=>app.quit())
   })
@@ -40,6 +42,7 @@ else app.whenReady().then(()=>{
     win.focus()
   })
   contents.on('render-process-gone',(_event,details)=>{
+    connections.cancel()
     if(!closing&&details.reason!=='clean-exit'&&!win.isDestroyed())void win.loadFile(page)
   })
   contents.setWindowOpenHandler(()=>({action:'deny'}))
@@ -69,6 +72,7 @@ else app.whenReady().then(()=>{
     available()
     const state=chat.load(id)
     silence()
+    connections.cancel()
     scope=id
     folder=''
     return state
@@ -163,6 +167,44 @@ else app.whenReady().then(()=>{
   handle('create',name=>{available();return open(chat.create(name))})
   handle('projects',()=>chat.projects())
   handle('search',query=>chat.search(scope,query))
+  handle('connections',async request=>{
+    if(scope!==1)throw Error('Open Main chat')
+    const {action,id,right}=request
+    if(action==='cancel'){
+      connections.cancel()
+      return {items:connections.list()}
+    }
+    if(action==='list')return {items:connections.list()}
+    if(action==='revoke'&&(!right||typeof right!=='string'))throw Error('Invalid permission')
+    if(action==='disconnect'||action==='revoke'){
+      try{await connections.revoke(id,action==='revoke'?right:undefined)}
+      catch{throw Error('Check Windows Credential Manager and retry disconnection.')}
+      return {items:connections.list()}
+    }
+    available()
+    busy=true
+    try{
+      if(action==='signin'){
+        const pending=await connections.begin(request.login,async(url,code)=>{
+          await shell.openExternal(url)
+          if(code){
+            const choice=await dialog.showMessageBox(win,{type:'info',message:'GitHub device code · '+code,
+              detail:'Enter this code only on github.com/login/device. Confirm the application name, authorize there, then continue here.',
+              buttons:['Cancel','Continue'],defaultId:1,cancelId:0})
+            if(choice.response!==1)throw Error('Cancelled')
+          }
+        })
+        return {items:connections.list(),pending}
+      }
+      if(action==='approve')await connections.approve(id,request.saved)
+      else if(action==='read'){
+        const results=await connections.read(id,right)
+        return {items:connections.list(),results}
+      }else throw Error('Unknown operation')
+      return {items:connections.list()}
+    }catch{throw Error('Connection unavailable. Check registration, permissions, expiry and existing account grants.')}
+    finally{busy=false}
+  })
   handle('storage',async request=>{
     mainOnly()
     busy=true

@@ -60,16 +60,31 @@ Jarvis works offline without cloud accounts. Review a suggested fact in Main cha
 - **Select file** queues a snapshot for Google Drive after you confirm the path and size. Later file edits stay local. **Remove snapshot** cancels an unsent copy or queues a move to Drive Trash.
 - **Sync now** shows destinations before sending anything. After working offline, reconnect and sync again. If the local and remote memories differ, review both versions. Keep local to queue a conditional replacement or accept the cloud version to change the local fact.
 
-The preview takes temporary user sessions through **Storage → Connect a temporary session**. Supabase requires the [database setup](docs/supabase.sql) in your own project, a project reference, publishable key and a signed-in user's short-lived access token. Drive uses a user access token with the drive.file scope. Enter credentials only in the app. Never provide passwords, refresh tokens or service keys. Connection checks contact the provider. Disconnect or quit to discard the sessions. Each provider is bound to its first sync destination on this profile. Integrated sign-in is planned for Phase 12.
+The preview takes temporary user sessions through **Storage → Connect a temporary session**. Supabase requires the [database setup](docs/supabase.sql) in your own project, a project reference, publishable key and a signed-in user's short-lived access token. Drive uses a user access token with the drive.file scope. Enter credentials only in the app. Never provide passwords, refresh tokens or service keys. Connection checks contact the provider. Disconnect or quit to discard the sessions. Each provider is bound to its first sync destination on this profile. Google sign-in through Connections also supports linking Drive to Storage.
 
 Jarvis caps selected fact text at 256 KiB and snapshots at 20 MiB total, 2 MiB each. These are app limits. Check your provider dashboards for actual usage and billing. Cloud setup and live transfers have not been verified against personal accounts.
+
+### Account connections
+
+Open **Main chat → Connections**. Choose a provider, enter your registered OAuth client ID and select the operations you want. No provider credentials ship with the app. Check the app name in your browser before approving access. Back in Jarvis, verify the signed-in account and choose **Allow 15 minutes** or **Save access on this PC**.
+
+| Provider | Registration and supported operations |
+|---|---|
+| GitHub | Enable [device flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#device-flow) for your OAuth app. Enter the code at github.com/login/device and return to Jarvis. The app requests read:user and lists accessible repositories or assigned issues. No private repo scope or writes are requested. |
+| Google | Use a [desktop OAuth client](https://developers.google.com/identity/protocols/oauth2/native-app) and enable the corresponding APIs. Select the Gmail unread count, upcoming primary calendar events, app-accessible Drive file names or linking Drive for snapshot sync. Use the desktop client secret field if your registration requires it. |
+| LinkedIn | Requires [native PKCE approval](https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow-native) and [OpenID Connect](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2). Only the signed-in member's basic profile is supported. No scraping, edits, messages or applications. |
+
+Choose an operation in the account panel to fetch results. For Drive sync, choose **Use Drive for confirmed Storage sync** and then review the queue in Storage. Linking alone sends no snapshots. The older manual Storage sessions can be disconnected in Storage.
+
+**Revoke** removes an individual local permission. **Disconnect** removes that account's local grant and saved access token. Remove provider-side consent in the provider's settings if needed. To expand permissions or renew expired access, disconnect and sign in again. Saved access uses Windows Credential Manager and lasts only as long as the token. Jarvis does not store refresh tokens. Temporary access also ends when the desktop app exits.
 
 To reproduce the separate build after npm run build, run the following in PowerShell.
 
 ```powershell
-node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase11 --config.extraMetadata.version=0.6.0
-$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase11/win-unpacked/MyJarvis.exe').Path
+node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase12 --config.extraMetadata.version=0.7.0
+$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase12/win-unpacked/MyJarvis.exe').Path
 npm.cmd run test:installed
 node --test release-tests/skills.mjs
 node --test release-tests/storage.mjs
+node --test release-tests/connections.mjs
 ```

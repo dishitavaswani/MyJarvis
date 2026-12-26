@@ -84,3 +84,7 @@ The Skills panel belongs to the current chat. One column contains drafting, refi
 ### Phase 11 memory and file consent
 
 Main chat highlights likely preferences for review without creating a fact automatically. Storage separates saved facts from sharing consent. Display local, queued, synced, conflicting and removing states. Confirm each file snapshot by path and size. Show destination identities before sync. Unresolved edits offer a local or cloud choice. A forgotten memory cannot be restored from the conflict panel. Show unconfirmed Drive removals and label meters as local safety caps.
+
+### Phase 12 connection review
+
+Main chat offers a Connections panel with unchecked operation choices. Show provider requirements before opening sign-in. Display the account name, provider identifier and requested operations before temporary or saved approval. Each operation has a separate revoke control. Show the expiry and a disconnect control for each account. Keep results in the panel and clear them on close. Drive linking leads back to a separate sync confirmation in Storage.

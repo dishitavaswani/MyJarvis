@@ -1,3 +1,4 @@
+import type {Grant,ConnectionRequest} from '../core/permissions'
 import type {Storage,StorageAction} from '../core/storage'
 import type {Credentials} from '../core/cloud'
 import type {Skill,SkillRequest} from '../core/skills'
@@ -10,6 +11,7 @@ export type Fact = {id:number,text:string,source:number|null}
 export type Message = {id:number,role:'user'|'assistant', content:string, time:number,sources?:Source[], archived?:number}
 export type State = {scope:number,messages:Message[], draft:string, muted:boolean}
 const bridge = {
+  connections:(request:ConnectionRequest):Promise<{items:Grant[],pending?:Grant,results?:string[]}>=>ipcRenderer.invoke('connections',request),
   storage:(request:StorageAction|{action:'file'}|{action:'connect',credentials:Credentials}):Promise<ReturnType<Storage['status']>>=>ipcRenderer.invoke('storage',request),
   skills:(scope:number,request:SkillRequest):Promise<{items:Skill[],preview:string}>=>ipcRenderer.invoke('skills',{scope,request}),
   authorSkill:(scope:number,description:string,body:string):Promise<string>=>ipcRenderer.invoke('authorSkill',{scope,description,body}),

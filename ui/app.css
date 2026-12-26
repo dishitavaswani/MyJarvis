@@ -82,3 +82,6 @@ textarea{min-width:0}
 .storage input,.storage meter{display:block;width:100%}
 .storage meter{accent-color:#69dded}
 .storage .blueprint>div{min-width:0}
+.storage label.permission{text-transform:none}
+.storage input[type=checkbox]{display:inline;width:auto}
+footer>small{flex-wrap:wrap}

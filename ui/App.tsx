@@ -4,6 +4,7 @@ import {AudioLines,ArrowUp,Mic,Volume2,VolumeX,ShieldCheck} from 'lucide-react'
 import type {Bridge,State,Project} from '../desktop/preload'
 import {Library} from './Library'
 import {Planner} from './Planner'
+import {Connections} from './Connections'
 import {Storage} from './Storage'
 import {Skills} from './Skills'
 import {Activity} from './Activity'
@@ -164,6 +165,7 @@ function App(){
         <button className="send" aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={send}><ArrowUp/></button>
       </div>
       <small><ShieldCheck size={16}/> Local processing <span>{online||'No available model'}</span>
+        {chat.scope===1&&<Connections disabled={!idle}/>}
         {chat.scope===1&&<Storage disabled={!idle} reload={library.reload}/>}
         <Skills key={chat.scope} scope={chat.scope} idle={idle}/>
         <button onClick={()=>benchmarks.current?.showModal()}>Models</button>

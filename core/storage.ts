@@ -40,6 +40,7 @@ export class Storage{
         state:r.conflict!==null?'Conflict':r.removing?'Removing':r.pending?'Queued':'Synced'})),
       files:this.snapshots().map(({id,name,size,state})=>({id,name,size,state}))}
   }
+  disconnectDrive(){this.files=undefined}
   connect(cloud:MemoryCloud|FileCloud){
     const service='read' in cloud?'memory':'drive'
     const saved=this.db.prepare('SELECT identity FROM destinations WHERE service=?').get(service)

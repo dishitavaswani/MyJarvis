@@ -1,3 +1,4 @@
+import {Connections} from './connections'
 import {DatabaseSync} from 'node:sqlite'
 import {Plans} from './plans'
 import {Skills,type Complete} from './skills'
@@ -55,6 +56,7 @@ export class Chat {
       throw error
     }
   }
+  connections(){return new Connections(this.db,this.storage)}
   skills(complete:Complete){return new Skills(this.db,complete)}
   private check(scope:number){
     if(!Number.isSafeInteger(scope)||!this.db.prepare('SELECT id FROM chats WHERE id=?').get(scope))
