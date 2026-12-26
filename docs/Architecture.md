@@ -204,3 +204,11 @@ Main chat and project chat use a fixed reply style plus English cues from the cu
 Enrollment requires push-to-talk mode, consent and two matching samples of the fixed English greeting. Whisper checks the words. Compare the average volume-normalized log energy across 24 frequency bands for each sample. Reject weak recordings, duplicate names, inconsistent samples, distant matches and small margins between candidates. These thresholds are experimental and do not establish identity.
 
 The owner starts an explicit supervised session. Main-process IPC blocks normal owner operations during the visit. A matched friend can receive a greeting or up to five minutes of general local questions. Each question uses only a fixed guest instruction and that question. No tool call, skill, research, account access, history retrieval or chat commit is available. Expiration, hide, lock, mic shutdown and ending the session invalidate pending work. This workflow requires owner supervision on an unlocked PC.
+
+## Phase 20 release
+
+Keep the original Phase 7 and Phase 19 packages available for migration tests. From the repository root run `npm.cmd test`, then `node_modules/.bin/electron-builder.cmd --win nsis --x64 --publish never --config.directories.output=release/phase20`. Keep the unsigned setup executable local. Retain the Phase 7 prerequisites and the local Ollama models selected in Models.
+
+For a disposable installation use a distinct NSIS app ID, disable Start menu and desktop shortcuts, and package the same win-unpacked directory with --prepackaged. Set MYJARVIS_TEST_EXE to this isolated executable. Run `node release-tests/migration.mjs` and the installed workflow tests. Migration copies closed synthetic profiles, verifies conversation, draft and mute after two launches and reopens the originals in the old builds. Run with one Jarvis instance at a time for the global shortcut.
+
+Before a personal upgrade, quit from the tray. Back up the entire MyJarvis userData folder (normally %APPDATA%\MyJarvis) and project folders separately. Keep credentials on this PC. Verify the backup before opening the new version. To recover, quit, preserve the upgraded folder separately, and use a copy of the prior backup with the matching older app. Reconcile newer project edits separately. Never open a migrated profile in an older release.
