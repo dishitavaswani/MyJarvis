@@ -6,12 +6,14 @@ import {assign,propose,supported,type Assignment,type Files} from '../workers/co
 import {CheckFailure,verify,buildSite} from '../workers/verify'
 import {applyBuild,conflicts,names,Preview,template,walkthrough} from './tracker'
 import {SitePreview,entry,publish} from './site'
+import {delegate,dispatch,handoff,limits,type Budget,type Delegation} from './delegation'
 import {tracker} from './preset'
 
-type Task=Assignment & {attempts:{source:string,error:string}[],candidate?:string}
+type Task=Assignment & {delegation?:Delegation,attempts:{source:string,error:string}[],candidate?:string}
 export type Run={
   project:number,revision:number,updated:number,
   state:'Queued'|'Planning'|'Coding'|'Checking'|'Paused'|'Conflict'|'Blocked'|'Exhausted'|'Checked'|'Superseded'|'Review'|'Applied',
+  budget?:Budget,escalation?:{file:string,manager:string,specialist:string,reason:string},
   repairing?:boolean,verified?:Files,suggestion?:string,lesson?:string,
   library?:string,reviewable?:boolean,sourceFolder?:string,original?:Files,
   tracker?:boolean,evidence?:string[],opened?:boolean,applied?:string,
@@ -106,8 +108,8 @@ export class Coordinator{
     await Promise.all([this.preview.stop(),this.site.stop()])
   }
   summaries(){
-    return [...this.runs.values()].map(({project,revision,state,updated,index,tasks})=>
-      ({project,revision,state,updated,passed:index,total:tasks.length}))
+    return [...this.runs.values()].map(({project,revision,state,updated,index,tasks,escalation})=>
+      ({project,revision,state,updated,passed:index,total:tasks.length,attention:escalation?.file}))
   }
   supersede(project:number){
     const run=this.runs.get(project)
@@ -222,7 +224,12 @@ export class Coordinator{
     const controller=new AbortController()
     this.active={run,controller}
     this.execute(run,controller.signal).catch(error=>{
-      if(!controller.signal.aborted)this.save(run,'Blocked',error.message)
+      if(!controller.signal.aborted){
+        const role=run.tasks[run.index]?.delegation
+        if(role&&run.state==='Coding'&&role.calls>=limits.dispatches){
+          this.overBudget(run,'Specialist dispatch budget exhausted. '+error.message)
+        }else this.save(run,'Blocked',error.message)
+      }
     }).finally(()=>{
       this.active=undefined
       this.pump()
@@ -232,7 +239,18 @@ export class Coordinator{
     const prior=run.repairing?run.verified:run.checkpoint
     run.working={...(prior??run.baseline)}
     run.checkpoint=prior??null
+    const task=run.tasks[run.index]
+    const role=task?.delegation
+    if(role)run.escalation={file:task.file,manager:role.manager,specialist:role.specialist,
+      reason:task.attempts.at(-1)?.error||'Two repairs failed'}
     this.save(run,'Exhausted','Two repairs failed. Restored '+(prior?'last checked copy.':'original project snapshot.'))
+  }
+  private overBudget(run:Run,reason:string){
+    const task=run.tasks[run.index]
+    const role=task?.delegation
+    run.escalation={file:task?.file??'Plan',manager:role?.manager??'Planning',specialist:role?.specialist??'Planner',reason}
+    run.working={...(run.repairing?run.verified??run.baseline:run.checkpoint??run.baseline)}
+    this.save(run,'Exhausted',reason+' Review the plan before starting a new revision.')
   }
   private async execute(run:Run,signal:AbortSignal):Promise<void>{
     const authorize=()=>{
@@ -240,12 +258,17 @@ export class Coordinator{
       return this.plans.requireDevelopment(run.project,run.revision)
     }
     const plan=authorize()
+    if(!run.tracker)run.budget??={plans:0,bytes:0}
     if(run.tracker){
       for(const key of ['goal','scope','checks','exclusions','milestones'] as const){
         if(plan.blueprint[key]!==tracker[key])throw Error('The tracker preset supports its original '+key+' only. Revise the plan to use the preset or choose a custom architecture.')
       }
     }
     if(!run.tasks.length){
+      if(run.budget){
+        if(run.budget.plans>=limits.plans)return this.overBudget(run,'Planning budget exhausted.')
+        run.budget.plans++
+      }
       this.save(run,'Planning','Lead · assigning work')
       let previous:Files|undefined
       if(!run.tracker){
@@ -263,21 +286,28 @@ export class Coordinator{
         'Return just one CSS :root rule with --accent set to a dark six digit hex color appropriate to the approved design. No other CSS.':
         'Assemble trusted tracker component'})):await this.tools.assign(plan,signal,existing)
       authorize()
-      if(!Array.isArray(tasks)||!tasks.length||tasks.length>8||
+      if(!Array.isArray(tasks)||!tasks.length||tasks.length>limits.files||
         tasks.some(t=>!supported(t.file)||typeof t.goal!=='string'||!t.goal.trim()||t.goal.length>1500)||
         new Set(tasks.map(t=>t.file.toLowerCase())).size!==tasks.length)
         throw Error('Unsupported assignment or outside access required. Review scope before continuing.')
       const baseline=Object.fromEntries(tasks.map(t=>[t.file,run.tracker?null:previous?previous[t.file]??null:read(source,t.file)]))
       run.baseline={...existing,...baseline}
       run.working={...run.baseline}
-      run.tasks=tasks.map(({file,goal})=>({file,goal,attempts:[]}))
+      run.tasks=(run.tracker?tasks:delegate(tasks,plan.blueprint.scope)).map(task=>({...task,attempts:[]}))
     }
     while(run.index<run.tasks.length){
       const task=run.tasks[run.index]
       const last=task.attempts.at(-1)
       authorize()
       if(task.candidate===undefined){
-        const worker=run.tracker&&task.file!=='styles.css'?'Tracker assembler':'OpenCode'
+        const role=task.delegation
+        let context=run.working
+        if(role){
+          if(role.calls>=limits.dispatches)return this.overBudget(run,'Specialist dispatch budget exhausted.')
+          context=handoff(task,run.tasks,run.working)
+          role.calls++
+        }
+        const worker=role?role.manager+' → '+role.specialist:run.tracker&&task.file!=='styles.css'?'Tracker assembler':'OpenCode'
         this.save(run,'Coding',worker+' · '+task.file)
         const instruction=[last?'Fix this check failure: '+last.error:'',
           !run.tracker&&this.lesson(run.project)].filter(Boolean).join('\n')
@@ -290,9 +320,14 @@ export class Coordinator{
             if(!color)throw Error('OpenCode returned no valid accent. Resume to retry.')
             source+=':root{--accent:'+color+'}'
           }
-        }else source=await this.tools.propose(plan,task,run.working,instruction,signal)
+        }else if(role)source=await dispatch(this.tools.propose,plan,task,context,instruction,signal)
+        else source=await this.tools.propose(plan,task,context,instruction,signal)
         authorize()
         if(typeof source!=='string'||source.length>100000)throw Error('Invalid proposal')
+        if(run.budget){
+          run.budget.bytes+=Buffer.byteLength(source)
+          if(run.budget.bytes>limits.bytes)return this.overBudget(run,'Generated source budget exhausted.')
+        }
         task.candidate=source
         run.working[task.file]=source
       }

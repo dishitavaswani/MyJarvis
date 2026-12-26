@@ -30,10 +30,22 @@ After the checks pass, choose **Activity → Open prototype**. Chrome opens a de
 
 Run `node release-tests/expense.mjs` for the live expense acceptance exercise using Ollama, OpenCode and Chrome. It creates a disposable test project under the ignored .test-run directory and simulates owner approval there only. No generated tracker source is bundled.
 
+### Following a delegated build
+
+For custom web projects, the lead orders the work and assigns each file to an Interface, Application or Integration manager. Jarvis uses role-specific OpenCode calls on the local model queue. Specialists work one at a time to limit memory pressure. Activity shows file prerequisites, checked inputs, attempts and escalation reasons. You can let the planner choose or put explicit assignments in scope.
+
+```text
+@file index.html
+@file styles.css after index.html
+@file app.js after index.html, styles.css
+```
+
+When you specify any dependencies, list all needed edges. Lines without an after clause then start with no prerequisites. The lead rejects cycles and missing references before coding. Limits per custom revision are eight planning attempts, eight files, three dispatches per file and 500,000 UTF-8 bytes across generated proposals. A failed or interrupted dispatch consumes a slot. If a limit stops a run, review Activity before approving a revised plan. The live test `node release-tests/team.mjs` builds a counter in a disposable folder using local OpenCode and checks the result in Chrome.
+
 To reproduce the separate build after npm run build, run the following in PowerShell.
 
 ```powershell
-node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase84 --config.extraMetadata.version=0.3.3
-$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase84/win-unpacked/MyJarvis.exe').Path
+node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase9 --config.extraMetadata.version=0.4.0
+$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase9/win-unpacked/MyJarvis.exe').Path
 npm.cmd run test:installed
 ```

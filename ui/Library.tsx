@@ -81,6 +81,7 @@ export function Library({scope,projects,disabled,navigate,create,reload,selectio
         {projects.slice(1).map(p=><button className="entry" key={p.id} onClick={()=>{close();navigate(p.id,p.latest??undefined)}}>
           <b>{p.name}</b>{p.updated?new Date(p.updated).toLocaleString():'No recent messages'}
           {runs.filter(run=>run.project===p.id).map(run=><div key={run.revision}>
+            {run.attention&&<b>Review needed · {run.attention}</b>}
             v{run.revision} · {run.state} · {run.passed}/{run.total} checked · {new Date(run.updated).toLocaleString()}
           </div>)}
           {p.excerpt&&<div>{p.excerpt}</div>}</button>)}

@@ -12,17 +12,20 @@ export function supported(file:string){
     /^(?:[a-zA-Z][\w-]{0,31}\/){0,3}[a-zA-Z][\w-]{0,47}\.(?:html|css|m?js)$/.test(file)
     && !/(^|\/)(con|prn|aux|nul|com\d|lpt\d|vendor|node_modules|dist|build)[./]/i.test(file))
 }
-export type Assignment={file:string,goal:string}
+export type Assignment={file:string,goal:string,dependsOn?:string[],brief?:string}
 export type Files=Record<string,string|null>
 
 export async function assign(plan:Plan,signal:AbortSignal,existing:Files={}):Promise<Assignment[]>{
   const requested=plan.blueprint.scope.split(/\r?\n/).filter(line=>line.startsWith('@file '))
-  if(requested.length)return requested.map(line=>({file:line.slice(6).trim(),goal:plan.blueprint.goal.slice(0,1500)}))
-  const item={type:'object',properties:{file:{type:'string',maxLength:150},goal:{type:'string'}},required:['file','goal']}
+  if(requested.length)return requested.map(line=>{
+    const [file,dependencies]=line.slice(6).trim().split(/\s+after\s+/)
+    return {file,dependsOn:dependencies?.split(',').map(name=>name.trim()),goal:plan.blueprint.goal.slice(0,1500)}
+  })
+  const item={type:'object',properties:{file:{type:'string',maxLength:150},goal:{type:'string'},dependsOn:{type:'array',maxItems:7,items:{type:'string'}}},required:['file','goal']}
   return router.run('plan',async model=>{
     const text=await chatCompletion(model,{options:{temperature:0,num_predict:900,num_ctx:4096},
       format:{type:'array',items:item,maxItems:8},
-      messages:[{role:'system',content:'Assign only necessary changes to this static web project, one task per complete file. Reuse existing paths. Allowed: HTML, CSS, browser JS or MJS with simple relative filenames and subfolders. Optional package.json only for lodash 4.18.1 served as vendor/lodash.min.js. Browser JavaScript including inline script tags is allowed. No package scripts, shell or system actions. Specify matching paths and selectors. Keep goals under 50 words. Return [] for unsupported tasks.'},
+      messages:[{role:'system',content:'Assign only necessary changes to this static web project, one task per complete file. Reuse existing paths. Allowed: HTML, CSS, browser JS or MJS with simple relative filenames and subfolders. Optional package.json only for lodash 4.18.1 served as vendor/lodash.min.js. Browser JavaScript including inline script tags is allowed. No package scripts, shell or system actions. Specify matching paths and selectors. Use dependsOn for prerequisite filenames from this assignment list only. No cycles. Keep goals under 50 words. Return [] for unsupported tasks.'},
         {role:'user',content:JSON.stringify(Object.keys(existing))+' '+JSON.stringify(plan.blueprint).slice(0,6500)}]},
       AbortSignal.any([signal,AbortSignal.timeout(180000)]))
     return JSON.parse(text)
@@ -47,6 +50,7 @@ async function runCoder(model:string,plan:Plan,task:Assignment,files:Files,previ
     OPENCODE_DISABLE_PROJECT_CONFIG:'1',OPENCODE_CONFIG_CONTENT:JSON.stringify(config)})
   const prompt=[
     'Return ONLY the complete source of '+task.file+'. No Markdown, tools or explanation. Use local resources only. Keep it compact.',
+    task.brief??'',
     'Task: '+task.goal,
     'Plan: '+JSON.stringify(plan.blueprint).slice(0,3500),
     'Related files: '+Object.entries(files).filter(([name])=>name!==task.file).map(([name,value])=>name+' '+value?.slice(0,750)).join('\n').slice(0,4500),

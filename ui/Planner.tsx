@@ -80,7 +80,7 @@ export function Planner({name,disabled,navigate}:{name:string,disabled:boolean,n
                 <textarea aria-label={key==="summary"?"Handoff summary":key} maxLength={5000} value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}/>
               </label>)}</div>
             <details><summary>Optional custom web checks</summary>
-              <p>To assign specific files, put one per line in scope, such as <code>@file index.html</code>. Otherwise Jarvis plans the files.</p>
+              <p>To assign specific files, put one per line in scope, such as <code>@file index.html</code>. For dependencies, add another line such as <code>@file app.js after index.html</code>. Otherwise Jarvis plans the files.</p>
               <p>In checks, add up to 20 steps on separate lines. Use sample data and element IDs. Chrome runs these on the main page in a fresh session.</p>
               <pre>{'@browser fill #name Sample\n@browser click #save\n@browser reload\n@browser contains #list Sample'}</pre>
             </details>
