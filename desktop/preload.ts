@@ -1,3 +1,4 @@
+import type {DesktopAction,DesktopState} from './control'
 import type {Grant,ConnectionRequest} from '../core/permissions'
 import type {Storage,StorageAction} from '../core/storage'
 import type {Credentials} from '../core/cloud'
@@ -37,6 +38,12 @@ const bridge = {
   remember: (text:string,source:number|null):Promise<Fact[]> => ipcRenderer.invoke('remember',{text,source}),
   revise: (id:number,text:string|null):Promise<Fact[]> => ipcRenderer.invoke('revise',{id,text}),
   save: (draft:string) => ipcRenderer.invoke('draft',draft),
+  desktop: (request:DesktopAction):Promise<void>=>ipcRenderer.invoke('desktop',request),
+  desktopState: (receive:(state:DesktopState)=>void)=>{
+    const listener=(_:Electron.IpcRendererEvent,state:DesktopState)=>receive(state)
+    ipcRenderer.on('desktop-state',listener)
+    return ()=>{ipcRenderer.off('desktop-state',listener)}
+  },
   stop: ()=>ipcRenderer.invoke('stop'),
   progress: (callback:(text:string)=>void)=>{ipcRenderer.on('progress',(_,text)=>callback(text))},
   speaking: (callback:(value:boolean)=>void)=>{ipcRenderer.on('speaking',(_,value)=>callback(value))},

@@ -94,3 +94,9 @@ node --test release-tests/connections.mjs
 Open release/phase13/win-unpacked/MyJarvis.exe after closing other MyJarvis windows. Start Ollama. Type a follow-up while Jarvis answers. Press Stop to interrupt or hold F8 to dictate, then review and send. Mute silences speech while text continues.
 
 Choose Research or ask for the latest news. Review the exact search before sending it. For a comparison without a search engine, paste up to five public HTTPS links into the request. Reports include numbered sources with copyable addresses and list unreadable pages separately. Check important claims yourself.
+
+## Phase 14 desktop preview
+
+Close other MyJarvis windows and open release/phase14/win-unpacked/MyJarvis.exe. In Main chat choose **Desktop → Scan windows**. Choose visible, restored windows for the left or right half of your primary display. Observe previews the layout. Assist requests permission for each move. Autonomous requests permission for the whole selection.
+
+Use **Pause**, **Resume**, **Take over** or **Emergency stop**. Ctrl + Alt + Shift + J stops desktop moves even when Jarvis lacks focus. Closing the panel drops remaining moves. Completed moves stay in place. This preview does not type, click, submit forms or change your Windows settings.

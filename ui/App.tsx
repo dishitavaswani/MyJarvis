@@ -1,3 +1,4 @@
+import {Desktop} from './Desktop'
 import {useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {AudioLines,ArrowUp,Mic,Volume2,VolumeX,ShieldCheck} from 'lucide-react'
@@ -192,6 +193,7 @@ function App(){
         <button className="send"  aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={send}><ArrowUp/></button>
       </div>
       <small><ShieldCheck size={16}/> Local AI <span>{online||'No available model'}</span>
+        {chat.scope===1&&<Desktop disabled={!idle}/>}
         {chat.scope===1&&<Connections disabled={!idle}/>}
         {chat.scope===1&&<Storage disabled={!idle} reload={library.reload}/>}
         <button disabled={!idle} onClick={()=>{draft(('Research: '+chat.draft).slice(0,8000));input.current?.focus()}}>Research</button>

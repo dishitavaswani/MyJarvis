@@ -135,3 +135,11 @@ The owner wants a more natural conversation. Implemented streamed local chat, ea
 Added consent-gated public web research and locally generated reports. A synthetic photosynthesis search returned three readable pages and two failures. All 45 automated checks and six packaged checks passed on the separate 0.8.0 Windows preview in release/phase13. The live packaged comparison cited both Python.org pages, disclosed a missing.invalid failure and took 59 s under concurrent test load. Other packaged checks covered recovery, voice, tracker generation, browser verification, skills, storage and simulated account access. No production accounts used or installed release replaced.
 
 Coverage is limited to public HTTPS text readable without scripts, with short excerpts and copyable source addresses. Citation numbering is checked, factual entailment is unverified. No background listening or automatic voice submission. Next is Phase 14 desktop control after owner direction.
+
+## Phase 14 Windows layout control
+
+Main chat now has an opt-in window scan and session-only Observe, Assist and Autonomous permissions. Scope is arranging up to two restored resizable windows on the primary display. No arbitrary clicks, keyboard injection or unattended control. Manual takeover and emergency stop discard remaining moves. A completed OS move remains. Testing used uniquely titled disposable Electron windows, real position changes, native approval responses supplied by the test, actual shortcut registration and invocation of its callback. The physical shortcut chord was not pressed.
+
+Two initial live research checks produced the safe excerpt fallback instead of a cited comparison. Switched to structured Ollama generation with one required field per source and deterministic citation numbering. The live assertion remains unchanged. Source attribution still needs human review.
+
+Final verification passed 46 automated and seven packaged checks on release/phase14/win-unpacked/MyJarvis.exe (0.9.0). The unchanged live Python.org check passed in 18.6 seconds. The working installation and Ollama inventory remain unchanged. Next is Phase 15 Windows presence after owner direction.

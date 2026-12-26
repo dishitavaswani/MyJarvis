@@ -28,3 +28,7 @@ Exercise the main workflow and a failure path. Record evidence, skipped checks, 
 ### Text skills
 
 Keep activation separate from import, drafting and testing. Require per-version review for changes to instructions or context. Never forward skill messages through ordinary chat retrieval or grant a skill filesystem, account, terminal or autonomous action access. Treat test responses as examples only. Revocation must suppress any pending reply. Use synthetic inputs and disposable profiles for verification.
+
+### Desktop control
+
+Keep layout approval specific to the selected windows and current session. Never accept raw handles or commands from chat or skills. Require a working emergency shortcut and separate foreground consent before dispatch. Stop on target changes and preserve manual edits. A layout grant carries no typing, clicking, account, installation or system configuration authority.

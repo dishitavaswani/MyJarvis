@@ -1,3 +1,4 @@
+import {desktopControl} from './control'
 import {researchPlan,readPages,report} from '../core/research'
 import {app,BrowserWindow,ipcMain,session,dialog,shell} from 'electron'
 import {lstatSync,realpathSync,readFileSync} from 'node:fs'
@@ -74,10 +75,18 @@ else app.whenReady().then(()=>{
     const state=chat.load(id)
     silence()
     connections.cancel()
+    desktop.close()
     scope=id
     folder=''
     return state
   }
+  const desktop=desktopControl(win)
+  app.on('before-quit',desktop.close)
+  handle('desktop',request=>{
+    if(['close','stop','take','pause'].includes(request?.action))return desktop.act(request)
+    mainOnly()
+    return desktop.act(request)
+  })
   handle('load',()=>chat.load(scope))
   handle('plan',()=>({plan:chat.plans.current(scope),ideas:chat.plans.ideas(scope)}))
   handle('folder',async()=>{
@@ -293,8 +302,8 @@ else app.whenReady().then(()=>{
         progress('Reading public sources…')
         const pages=await readPages(plan,signal)
         progress('Checking the evidence…')
-        answer=await report(question,pages,messages=>router.run('plan',model=>
-          chatCompletion(model,{messages,options:{num_ctx:4096,num_predict:650}},signal),signal))
+        answer=await report(question,pages,(messages,format)=>router.run('plan',model=>
+          chatCompletion(model,{messages,format,options:{temperature:0,num_ctx:4096,num_predict:650}},signal),signal))
         signal.throwIfAborted()
         chat.complete(scope,question,answer,[])
       }else{

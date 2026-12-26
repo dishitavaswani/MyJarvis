@@ -92,3 +92,7 @@ Main chat offers a Connections panel with unchecked operation choices. Show prov
 ## Phase 13 interaction
 
 Show the question immediately and reveal ordinary replies as they arrive. Keep the composer editable for the next turn. Stop cuts off playback or generation. Holding F8 interrupts and begins a new dictation. Releasing F8 leaves a reviewable draft. A muted chat stays silent. Research asks permission first, shows reading and comparison progress, then presents the report and sources together.
+
+## Phase 14 desktop permissions
+
+Main chat opens a local permission panel in Observe mode. The owner requests the inventory, chooses one or two windows and reviews the ordered move list. The primary display is the only destination. Assist requests one move at a time. Autonomous confirms all selected moves together. Show progress, intervention controls and the stop shortcut during execution. After cancellation or a changed window, require a fresh scan.

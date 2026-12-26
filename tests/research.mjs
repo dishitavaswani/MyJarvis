@@ -22,13 +22,14 @@ test('Reports distinguish evidence, duplicates, unsupported citations and missin
   const a={title:'A',text:'ten items',url:'https://a.example'}
   const b={title:'B',text:'nine items',url:'https://b.example'}
   const missing={title:'C',text:'',url:'https://c.example'}
-  const result=await report('compare counts',[a,b,a,missing],async messages=>{
+  const result=await report('compare counts',[a,b,a,missing],async (messages,format)=>{
     assert.equal(JSON.parse(messages[1].content).evidence.length,2)
-    return 'A reports ten [1] while B reports nine [2].'
+    assert.deepEqual(format.required,['source1','source2','comparison'])
+    return JSON.stringify({comparison:'Counts differ.',source1:'A reports ten',source2:'B reports nine'})
   })
-  assert.match(result,/ten \[1\].*nine \[2\]/)
+  assert.match(result,/Counts differ\.\s+A reports ten \[1\]\s+B reports nine \[2\]/)
   assert.match(result,/Could not read\nhttps:\/\/c.example/)
-  assert.doesNotMatch(await report('counts',[a,b],async()=>'Fake [1] [3]'),/Fake/)
+  assert.doesNotMatch(await report('counts',[a,b],async()=>JSON.stringify({source1:'Fake [3]',source2:'nine',comparison:'Counts differ'})),/Fake/)
   assert.match(await report('counts',[a,a],async()=>'Ten [1]'),/only one/)
   assert.match(await report('counts',[missing],assert.fail),/couldn’t read/)
 })
