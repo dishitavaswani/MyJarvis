@@ -8,8 +8,7 @@ import {silence,speak,transcribe} from './voice'
 
 const page=join(__dirname,'index.html')
 const origin=pathToFileURL(page).href
-const api='http://127.0.0.1:11434/api/'
-const model='qwen3.5:4b'
+import {router,chatCompletion} from '../core/models'
 let busy=false
 
 function validate(text:unknown):asserts text is string {
@@ -19,6 +18,7 @@ function validate(text:unknown):asserts text is string {
 if(!app.requestSingleInstanceLock())app.quit()
 else app.whenReady().then(()=>{
   const chat=new Chat(join(app.getPath('userData'),'chat.sqlite'))
+  router.init(join(app.getPath('userData'),'models.sqlite'))
   let closing=false
   app.once('before-quit',event=>{
     event.preventDefault()
@@ -118,15 +118,13 @@ else app.whenReady().then(()=>{
     available()
     busy=true
     try{
-      const response=await fetch(api+'chat',{method:'POST',redirect:'error',signal:AbortSignal.timeout(240000),
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({model,stream:false,think:false,options:{num_ctx:4096,num_predict:1000},
+      return await router.run('plan',async model=>{
+        const text=await chatCompletion(model,{options:{num_ctx:4096,num_predict:1000},
           format:structured?{type:'object',properties:Object.fromEntries(fields.map(key=>[key,{type:'string'}])),required:fields}:undefined,
-          messages:[{role:'system',content:instruction},{role:'user',content:input}]})})
-      if(!response.ok)throw Error('Ollama unavailable')
-      const text=(await response.json()).message?.content
-      if(!text?.trim())throw Error('Empty response')
-      return text
+          messages:[{role:'system',content:instruction},{role:'user',content:input}]},AbortSignal.timeout(240000))
+        if(structured)validateBlueprint(JSON.parse(text))
+        return text
+      })
     }finally{busy=false}
   }
   handle('outline',async()=>{
@@ -163,12 +161,8 @@ else app.whenReady().then(()=>{
     chat.mute(value)
     if(value) silence()
   })
-  handle('status',async()=>{
-    try {
-      const response=await fetch(api+'tags',{signal:AbortSignal.timeout(3000),redirect:'error'})
-      return (await response.json()).models.some((item:{name:string})=>item.name===model)
-    } catch {return false}
-  })
+  handle('status',()=>router.status().catch(()=>''))
+  handle('benchmark',()=>router.benchmark())
   handle('dictate',async pcm=>{
     silence()
     return transcribe(pcm)
@@ -181,14 +175,10 @@ else app.whenReady().then(()=>{
       silence()
       chat.save(scope,question)
       const {messages,sources}=chat.forChat(scope,question)
-      const response=await fetch(api+'chat',{method:'POST',redirect:'error',signal:AbortSignal.timeout(180000),
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({model,think:false,stream:false,options:{num_ctx:4096,num_predict:512},
+      const complex=question.length>800||/\b(architect(?:ure)?|brainstorm|plan|tradeoffs|compare)\b/i.test(question)
+      const answer=await router.run(complex?'plan':'chat',model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
           messages:[{role:'system',content:'You are Jarvis, a local desktop assistant. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
-          ...messages,{role:'user',content:question}]})})
-      if(!response.ok) throw Error('Ollama unavailable')
-      const answer=(await response.json()).message?.content
-      if(typeof answer!=='string'||!answer.trim()) throw Error('No answer')
+          ...messages,{role:'user',content:question}]}))
       chat.complete(scope,question,answer,sources)
       const state=chat.load(scope)
       if(!state.muted&&!contents.isDestroyed()) speak(answer,()=>{

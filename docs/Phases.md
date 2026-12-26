@@ -2,7 +2,7 @@
 
 ## Active work
 
-Development authorized. Phase 1 feasibility checks passed. Phase 2 desktop checks passed. Phase 3 projects and memory checks passed. Phase 4 plan and approval checks passed. Phase 5 managed development checks passed. Phase 6 tracker checks passed. Phase 7 Windows release checks passed. The owner retains the first personal prototype review. See [Memory](Memory.md) for measured results and blockers.
+Jarvis 2.0 approved. Phases 1–7 and 8.1 verified. Phase 8.2 is next. Retain first personal prototype review. See [Memory](Memory.md) for evidence.
 
 ## Ordered milestones
 
@@ -18,6 +18,27 @@ Each milestone depends on the preceding exit check. Record actual results and bl
 | 6. Tracker prototype | R6 | Complete the [tracker walkthrough](PRD.md) using isolated data. Verify server relaunch, first review, approval, safe application and a later automatic update. |
 | 7. Windows release | R1–R6 | Test installation, voice controls, shutdown, crash recovery, database persistence and the full idea-to-prototype journey on the owner's PC. Document verified commands and known limits. |
 
+## Jarvis 2.0 milestones
+
+| Phase | Scope | Required evidence |
+|---|---|---|
+| 8.1 | R7 local routing | Discover models, compare live task probes, enforce RAM limits, test persistence, fallback and cancellation, run desktop regressions. |
+| 8.2 | R8 development engine | Generate a new multi-file project and modify an existing one with OpenCode. Install dependencies and build in an isolated environment. Demonstrate blocked outside and system operations. |
+| 8.3 | R8 debugging | Force dependency and code failures. Verify two-repair limits, recovery, browser checks and opt-in technical lessons. |
+| 8.4 | R8 acceptance | From an empty folder, build an expense tracker without a preset, verify it in a browser and demonstrate review, persistence and edit preservation. |
+| 9 | R9 coordination | Delegate a dependency tree, create a temporary specialist, enforce budgets and escalate a failed subtask. |
+| 10 | R9 skills | Import and author skills. Test permission review, sandboxing, version changes and revocation. |
+| 11 | R10 data | Verify offline sync, conflicts, quotas, selective forgetting and consent for saving memories. |
+| 12 | R11 connections | Verify scoped GitHub and Google operations, LinkedIn capability limits, temporary access and disconnection. |
+| 13 | R11 research | Compare cited sources, handle inaccessible pages and generate a requested report. |
+| 14 | R12 desktop | Exercise all modes, takeover approval, manual intervention and emergency stop. |
+| 15 | R13 Windows presence | Verify low-resource tray startup, shortcuts, floating controls and explicit quit. |
+| 16 | R12 scheduling | Verify quiet hours, notification preferences, missed runs and duplicate prevention. |
+| 17 | R13 voice | Verify opt-in wake word, interruption, timeout and microphone disablement. |
+| 18 | R13 personalization | Test adaptive responses, voice consent, guest limits and removal. |
+| 19 | R13 design | Review desktop and floating workflows with keyboard and scaling checks. |
+| 20 | R7–R13 release | Recheck installation, recovery, performance, migration and the complete user journey. |
+
 ## Deferred work
 
-Revisit voice activation, wider browser permissions, career workflows, remote models and additional PCs after the local workflow succeeds. Each expansion needs a reviewed scope and acceptance check.
+Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and self-improvement require later scope review.

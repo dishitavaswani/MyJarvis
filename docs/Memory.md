@@ -61,3 +61,11 @@ Built the unsigned x64 NSIS installer with npm run release. Installed for the cu
 npm test passed all eleven regression tests. npm run test:installed passed two additional tests on the installed executable from an unrelated working directory. The tests exercised local chat, mute, synthetic F8 dictation, abrupt main process exit, recovered draft and chat, a separate renderer crash, the tracker plan and approval flow, OpenCode, Windows checks, Chrome walkthrough, preview shutdown, relaunch and SQLite persistence.
 
 The tests used isolated profiles and synthetic jobs. They substituted a temporary folder for the picker and passed the captured external preview URL to Chrome. The owner's personal project review remains pending. The desktop release is ready for use on this PC. See [Windows setup and limits](Architecture.md#phase-7-windows-release).
+
+## Phase 8.1 verified
+
+The owner approved Jarvis 2.0 and authorized Phase 8. All six planning documents reflect the new roadmap. The active development tree includes model discovery, local task routing, sequential requests, memory checks, fallback, performance history and synthetic benchmarks. The installed Phase 7 app remains separate. Created desktop and current-user Startup shortcuts to that installation. Both targets were verified. A minimized launch was requested via the shortcut, without a sign-out test.
+
+Short CPU probes selected Qwen 3.5 4B for chat and planning and Qwen 2.5 Coder 7B for code. The 4B passed all three probes. The 7B passed chat and code but failed strict planning output. The 30B was skipped under the RAM limit. These probes measure basic correctness and latency only. Benchmark scores from disposable testing are separate from the owner's profile. Use Models to run them in that profile.
+
+npm test passed 14 tests. Both packaged tests passed with MYJARVIS_TEST_EXE pointing to release/phase8/win-unpacked/MyJarvis.exe. Verified recovery, voice, OpenCode and Chrome. The next milestone is 8.2, isolated development beyond the fixed target set. The expense tracker gate remains open.

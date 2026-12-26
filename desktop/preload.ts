@@ -32,7 +32,8 @@ const bridge = {
   ask: (draft:string):Promise<Message[]> => ipcRenderer.invoke('ask',draft),
   mute: (value:boolean) => ipcRenderer.invoke('mute',value),
   dictate: (pcm:Int16Array):Promise<string> => ipcRenderer.invoke('dictate',pcm),
-  status: ():Promise<boolean> => ipcRenderer.invoke('status')
+  benchmark: ():Promise<string[]> => ipcRenderer.invoke('benchmark'),
+  status: ():Promise<string> => ipcRenderer.invoke('status')
 }
 export type Bridge = typeof bridge
 contextBridge.exposeInMainWorld('jarvis',bridge)

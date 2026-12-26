@@ -56,3 +56,11 @@ After Start development, close Plan and open Activity. The right panel displays 
 Choose Plan and Job application tracker. Review the preset, choose a folder, approve the plan and inspect the documents before Start development. Close the plan and open Activity. Once the four Chrome checks pass, Open prototype launches the tracker. Try a personal entry, close the tab and reopen the tracker. Approve and apply is a separate action.
 
 The tracker displays due and overdue reminders first, then all applications. Done clears a date while preserving status. Choose a new date and Reschedule to move a reminder. The full list allows inline status and date updates. A conflicting save refreshes the list and prompts a retry.
+
+## Jarvis 2.0 interaction plan
+
+The Models control in the chat footer runs local benchmarks and reports per-model task results, latency and skipped checks. Retain the editable draft if routing fails. The current desktop and sign-in links launch the installed application. Tray behavior and floating controls are a later milestone.
+
+Prioritize visible decisions over a visual redesign. Show manager assignments, dependencies, execution environment, redacted commands and evidence in Activity. Present fine-grained permission choices with purpose, duration, account and revocation. Review suggested memories and lessons before saving. Keep friend controls limited to enrollment, name, permissions and removal.
+
+Later provide an always-visible stop control during foreground automation, microphone and listening indicators, accessible keyboard shortcuts, quiet hours and per-routine missed-run controls. Preserve keyboard navigation and readable status labels through the Phase 19 redesign.

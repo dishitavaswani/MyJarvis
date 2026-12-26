@@ -14,7 +14,16 @@ function App(){
   const [chat,setChat]=useState<State>({scope:1,draft:'',messages:[],muted:false})
   const [projects,setProjects]=useState<Project[]>([])
   const [target,setTarget]=useState<number>()
-  const [online,setOnline]=useState(false)
+  const [online,setOnline]=useState('')
+  const benchmarks=useRef<HTMLDialogElement>(null)
+  const [results,setResults]=useState<string[]>([])
+  const [testing,setTesting]=useState(false)
+  async function benchmark(){
+    setTesting(true)
+    try{setResults(await api.benchmark())}
+    catch{setResults(['Start Ollama and try again.'])}
+    finally{setTesting(false);refresh()}
+  }
   const [phase,setPhase]=useState('Loading')
   const [error,setError]=useState('')
   const log=useRef<HTMLDivElement>(null)
@@ -63,10 +72,10 @@ function App(){
       const messages=await api.ask(chat.draft)
       setProjects(await api.projects())
       setChat(previous=>({...previous,messages,draft:''}))
-      setOnline(true)
+      refresh()
     }catch{
       refresh()
-      setError('No reply. Check Ollama and qwen3.5:4b, then press Send to retry. Your draft is here.')
+      setError('No reply. Check Ollama, installed models and free memory, then press Send to retry.')
     }finally{setPhase('')}
   }
   function start(){
@@ -151,7 +160,15 @@ function App(){
         }} onKeyUp={e=>{if(e.key===' ')void finish()}}><Mic/></button>
         <button className="send" aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={send}><ArrowUp/></button>
       </div>
-      <small><ShieldCheck size={16}/> Local processing <span>{online?'Qwen 3.5 · 4B':'Checking local model / offline'}</span></small>
+      <small><ShieldCheck size={16}/> Local processing <span>{online||'No available model'}</span>
+        <button onClick={()=>benchmarks.current?.showModal()}>Models</button>
+      </small>
+      <dialog ref={benchmarks} aria-label="Local models">
+        <div className="dialogTitle"><h2>Local models</h2><button onClick={()=>benchmarks.current?.close()}>Close</button></div>
+        <p>Compare installed models using short chat, planning and coding exercises. Results guide future requests on this PC.</p>
+        <button disabled={testing} onClick={benchmark}>{testing?'Testing models…':'Run benchmarks'}</button>
+        {results.map(line=><p key={line}>{line}</p>)}
+      </dialog>
     </footer>
   </main>
 }

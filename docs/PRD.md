@@ -28,3 +28,15 @@ Review the check results and open the prototype with a separate personal databas
 All model and speech processing stays local. Approved downloads and verified Jarvis milestone pushes may use the network. Defer wake word, cloud inference, multiple PCs, general browsing, scraping, LinkedIn editing, résumé tailoring and job submissions. The tracker is a separate generated project.
 
 The [delivery plan](Phases.md) defines exit checks. The owner will judge acceptable response time using measured results from the first milestone.
+
+## Jarvis 2.0 approved requirements
+
+- R7. Select installed local models using task type, complexity, capabilities, measured results and available memory. Run small repeatable benchmarks and fall back on failure. Ask before downloading models.
+- R8. Build unfamiliar projects from a conversation, with a reviewed plan, scoped file operations, isolated dependency installation, builds, tests, bounded repairs and a working preview. Demonstrate a new expense tracker from an empty folder without any app preset. Retain the original tracker regression.
+- R9. A lead delegates to managers, permanent specialists and task-scoped temporary agents. Show dependencies, handoffs and verified outcomes. Import skills from GitHub or create them conversationally. Require reviewed permissions before activation or expansion.
+- R10. Keep active data in SQLite, approved long-term records in Supabase and selected files in Drive. Offer reviewable memory and technical lesson suggestions. Support edit, forget, offline reconciliation and usage monitoring. Keep credentials and models on this PC. Target free tiers and ask before paid services.
+- R11. Connect GitHub, Google services and supported LinkedIn operations with account-level grants. Browse when fresh information is needed, cite sources and compare evidence in requested reports.
+- R12. Observe, Assist and Autonomous modes share a permission center. Prefer background work, request foreground takeover and provide pause, emergency stop and manual takeover. Keep local scheduling, quiet hours, notifications and per-routine catch-up, skip or ask controls.
+- R13. Support Windows sign-in, tray, full app, floating shortcut and low-resource idle. Retain push-to-talk, optional local wake word off by default, natural follow-ups, interruption and microphone disablement. Adapt tone and challenge decisions honestly. Recognize consenting friends for greetings and individual access only. Keep one personal workspace.
+
+Defer mobile access, cloud scheduling, multiple PCs, optional cloud models and approval-based self-improvement. Keep the broad visual redesign behind functional work.

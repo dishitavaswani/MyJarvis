@@ -6,3 +6,15 @@ Launch **MyJarvis** from the Start menu. Start Ollama before sending messages. T
 To try the job tracker, open **Plan**, choose **Job application tracker**, select a folder and review the blueprint. Approve the plan, inspect the six documents, then choose **Start development**. Open **Activity** to follow checks and launch **Open prototype**. **Approve and apply** is a separate decision.
 
 The Windows build targets this PC. See [build and recovery instructions](docs/Architecture.md#phase-7-windows-release), [milestones](docs/Phases.md) and [test results](docs/Memory.md).
+
+## Jarvis 2.0 development
+
+Phase 8.1 adds local model routing. Run npm start from the working tree or open the separate Windows preview. Choose Models in the footer to compare eligible Ollama models. The installed Phase 7 version remains the stable release.
+
+To reproduce the separate build after npm run build, run the following in PowerShell.
+
+```powershell
+node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase8 --config.extraMetadata.version=0.3.0
+$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase8/win-unpacked/MyJarvis.exe').Path
+npm.cmd run test:installed
+```

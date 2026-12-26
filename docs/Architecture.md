@@ -92,3 +92,11 @@ Use Windows 11 x64, Node 26 under Program Files, PowerShell 7 for setup, Windows
 One instance owns each profile. App data lives in chat.sqlite under the Electron userData directory. Close MyJarvis before backing up the profile and selected project folders. Personal tracker records live separately in the project folder. Shutdown pauses active work, stops the preview and silences speech. After an unexpected exit, reopen the project and check Activity before resuming an interrupted task. A renderer crash reloads the chat window.
 
 The tracker preset is the supported end-to-end build. Other projects retain the restricted file set and static checks documented above. A signed distribution, automatic updates and multiple machines are outside this release.
+
+## Jarvis 2.0 architecture
+
+Phase 8.1 routes local requests through core/models.ts. Query loopback Ollama tags and loaded models before dispatch. Filter remote, unsupported, undersized-context and memory-constrained candidates. Reserve 3 GiB and estimate additional load as 118 percent of model file size less resident bytes. These estimates are CPU-oriented. Long prompts and planning keywords choose the planning class. Coding uses the same queue through OpenCode. Record per-digest, per-task request outcomes, smoothed latency and benchmark pass state in models.sqlite. Prompt text stays out of routing statistics. Direct chat calls request a two-minute Ollama keep-alive. OpenCode manages its own model lifetime.
+
+Phase 8.2 onward will add a task-scoped tool broker, restricted Windows execution, isolated project environments and disposable containers only when needed. The trusted coordinator checks grants, revision, folder and budgets before each dispatch. Workers return patches and evidence. Apply only after the existing verification and approval gates. Technical lessons require separate consent.
+
+Later managers share an authorization layer across imported skills, OAuth connectors, background automation and desktop control. Local SQLite holds a sync queue and active cache. Plan explicit upload boundaries, versioned records and deletion propagation before enabling Supabase or Drive. Keep tokens in Windows Credential Manager. Gate wake word and voice profiles independently from account authorization.

@@ -137,7 +137,7 @@ export class Coordinator{
       }
     }
     if(!run.tasks.length){
-      this.save(run,'Planning','Lead · Qwen 3.5 4B')
+      this.save(run,'Planning','Lead · assigning work')
       const tasks=run.tracker?names.map(file=>({file,goal:file==='styles.css'?
         'Return just one CSS :root rule with --accent set to a dark six digit hex color appropriate to the approved design. No other CSS.':
         'Assemble trusted tracker component'})):await this.tools.assign(plan,signal)
@@ -156,7 +156,7 @@ export class Coordinator{
       const last=task.attempts.at(-1)
       authorize()
       if(task.candidate===undefined){
-        const worker=run.tracker&&task.file!=='styles.css'?'Tracker assembler':'OpenCode · Qwen 2.5 Coder 7B'
+        const worker=run.tracker&&task.file!=='styles.css'?'Tracker assembler':'OpenCode'
         this.save(run,'Coding',worker+' · '+task.file)
         const instruction=last?'Fix this check failure: '+last.error:''
         let source:string

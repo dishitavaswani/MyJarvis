@@ -5,8 +5,9 @@ import {mkdirSync,mkdtempSync,existsSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {chromium,_electron as electron} from 'playwright-core'
 
+const executablePath=process.env.MYJARVIS_TEST_EXE||join(process.env.LOCALAPPDATA,'Programs','MyJarvis','MyJarvis.exe')
+
 test('Installed MyJarvis recovers a profile and runs the local tracker workflow', {timeout:600000},async()=>{
-  const executablePath=join(process.env.LOCALAPPDATA,'Programs','MyJarvis','MyJarvis.exe')
   mkdirSync('.test-run',{recursive:true})
   const root=mkdtempSync(resolve('.test-run','installed-'))
   const folder=join(root,'project')
@@ -110,7 +111,6 @@ test('Installed MyJarvis recovers a profile and runs the local tracker workflow'
 })
 
 test('A crashed renderer reloads the saved draft', {timeout:60000},async()=>{
-  const executablePath=join(process.env.LOCALAPPDATA,'Programs','MyJarvis','MyJarvis.exe')
   mkdirSync('.test-run',{recursive:true})
   const root=mkdtempSync(resolve('.test-run','renderer-'))
   const app=await electron.launch({executablePath,cwd:root,args:['--user-data-dir='+root]})
