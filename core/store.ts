@@ -1,5 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {Plans} from './plans'
+import {Skills,type Complete} from './skills'
 import {Coordinator} from './coordinator'
 import type {Message,State,Fact,Project,Source} from '../desktop/preload'
 
@@ -51,6 +52,7 @@ export class Chat {
       throw error
     }
   }
+  skills(complete:Complete){return new Skills(this.db,complete)}
   private check(scope:number){
     if(!Number.isSafeInteger(scope)||!this.db.prepare('SELECT id FROM chats WHERE id=?').get(scope))
       throw Error('Unknown chat')

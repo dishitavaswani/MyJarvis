@@ -1,3 +1,4 @@
+import type {Skill,SkillRequest} from '../core/skills'
 import { contextBridge, ipcRenderer } from 'electron'
 import type {Blueprint,Plan} from '../core/plans'
 import type {Run,Coordinator} from '../core/coordinator'
@@ -7,6 +8,8 @@ export type Fact = {id:number,text:string,source:number|null}
 export type Message = {id:number,role:'user'|'assistant', content:string, time:number,sources?:Source[], archived?:number}
 export type State = {scope:number,messages:Message[], draft:string, muted:boolean}
 const bridge = {
+  skills:(scope:number,request:SkillRequest):Promise<{items:Skill[],preview:string}>=>ipcRenderer.invoke('skills',{scope,request}),
+  authorSkill:(scope:number,description:string,body:string):Promise<string>=>ipcRenderer.invoke('authorSkill',{scope,description,body}),
   review:(project:number,revision:number,action:'open'|'apply'):Promise<Run>=>ipcRenderer.invoke('review',{project,revision,action}),
   summaries:():Promise<ReturnType<Coordinator['summaries']>>=>ipcRenderer.invoke('summaries'),
   activity:(project:number):Promise<Run|undefined>=>ipcRenderer.invoke('activity',project),

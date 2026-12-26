@@ -69,3 +69,10 @@ textarea{min-width:0}
 .versions pre{background:#19222d;padding:12px;white-space:pre-wrap;font:14px/1.5 Consolas,monospace}
 .activity button{border:1px solid #364958;margin:10px 0}
 .activity .dialogTitle button{margin-left:auto}
+.skills{max-height:90vh;text-align:left;font-size:15px}
+.skills section{display:block;min-width:0;text-align:left;margin:0;padding:0}
+.skills select{width:100%}
+.skills .entry{max-height:220px;overflow:auto}
+.skills label.permission{text-transform:none}
+.skills button{border:1px solid #364958;margin:0}
+.skills hr{border:0;border-top:1px solid #364958;margin:16px 0}

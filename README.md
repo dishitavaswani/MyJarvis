@@ -42,10 +42,21 @@ For custom web projects, the lead orders the work and assigns each file to an In
 
 When you specify any dependencies, list all needed edges. Lines without an after clause then start with no prerequisites. The lead rejects cycles and missing references before coding. Limits per custom revision are eight planning attempts, eight files, three dispatches per file and 500,000 UTF-8 bytes across generated proposals. A failed or interrupted dispatch consumes a slot. If a limit stops a run, review Activity before approving a revised plan. The live test `node release-tests/team.mjs` builds a counter in a disposable folder using local OpenCode and checks the result in Chrome.
 
+### Creating and using a skill
+
+1. Open **Skills** in the footer of Main chat or a project. Enter a command name such as `proofread`.
+2. Describe what you want and choose **Draft with Jarvis**. Ask for refinements or edit the result. Choose **Save inactive version**. Alternatively, paste a public GitHub file URL such as `https://github.com/OWNER/REPO/blob/main/path/SKILL.md` and choose **Import for review**.
+3. Inspect the instructions and requested access. Choose **Test in isolation** to try the version on synthetic text with local Ollama. A test reply shows how the model responded to one input. Review the content yourself before checking the approval box and choosing **Approve and activate**.
+4. Send a message such as `/proofread Please review this sentence.` in that same chat. The default gives the skill only the text after the command. The optional permission adds excerpts from up to four recent messages in this chat.
+5. Reopen **Skills** to revoke access. Reimporting or saving under an existing name creates an inactive version. Select an earlier version and review its permissions to switch back.
+
+Skills produce text only. The importer reads one public Markdown file up to 12,000 UTF-8 bytes. It never loads dependencies or linked files. Skills requiring tools, accounts or shell access cannot perform those actions. Imported versions and their approvals are local to this PC. Revocation stops use and keeps version history and earlier chat replies.
+
 To reproduce the separate build after npm run build, run the following in PowerShell.
 
 ```powershell
-node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase9 --config.extraMetadata.version=0.4.0
-$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase9/win-unpacked/MyJarvis.exe').Path
+node_modules/.bin/electron-builder.cmd --win dir --x64 --publish never --config.directories.output=release/phase10 --config.extraMetadata.version=0.5.0
+$env:MYJARVIS_TEST_EXE=(Resolve-Path 'release/phase10/win-unpacked/MyJarvis.exe').Path
 npm.cmd run test:installed
+node --test release-tests/skills.mjs
 ```

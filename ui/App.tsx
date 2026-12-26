@@ -4,6 +4,7 @@ import {AudioLines,ArrowUp,Mic,Volume2,VolumeX,ShieldCheck} from 'lucide-react'
 import type {Bridge,State,Project} from '../desktop/preload'
 import {Library} from './Library'
 import {Planner} from './Planner'
+import {Skills} from './Skills'
 import {Activity} from './Activity'
 import {record} from './record'
 import './app.css'
@@ -75,7 +76,7 @@ function App(){
       refresh()
     }catch{
       refresh()
-      setError('No reply. Check Ollama, installed models and free memory, then press Send to retry.')
+      setError(chat.draft.startsWith('/')?'Skill unavailable or cancelled. Check Skills, enter /name followed by a message and verify Ollama.':'No reply. Check Ollama, installed models and free memory, then press Send to retry.')
     }finally{setPhase('')}
   }
   function start(){
@@ -161,6 +162,7 @@ function App(){
         <button className="send" aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={send}><ArrowUp/></button>
       </div>
       <small><ShieldCheck size={16}/> Local processing <span>{online||'No available model'}</span>
+        <Skills key={chat.scope} scope={chat.scope} idle={idle}/>
         <button onClick={()=>benchmarks.current?.showModal()}>Models</button>
       </small>
       <dialog ref={benchmarks} aria-label="Local models">

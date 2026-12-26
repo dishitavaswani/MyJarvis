@@ -103,3 +103,11 @@ Custom web assignments now pass through dependency ordering, manager policies, r
 All 26 automated tests and both separate Windows preview tests passed (release/phase9/win-unpacked/MyJarvis.exe, version 0.4.0). Verified cycle rejection, branching and joining, checked selector hints, blocked downstream tasks, failure escalation, and persistent dispatch, output and planning limits. Packaged checks covered voice, the tracker and recovery. The installed desktop was left alone.
 
 The live development test in release-tests/team.mjs used explicit file dependencies and no supplied application source. The final OpenCode run built three assets totaling 910 bytes. Markup ran first, followed by a temporary persistence specialist for browser logic and the styling specialist. Each took one dispatch. Chrome passed four interaction steps including reload. The test stopped at Checked without applying the generated project. The next milestone is Phase 10, skill import, creation and permission review.
+
+## Phase 10 verified
+
+Implemented per-chat text skills, local drafting and refinement, single-file GitHub imports, review, synthetic testing, activation, version switching and revocation. Skills use the local Ollama chat endpoint without tools. Optional context is limited to excerpts of the last four unarchived messages within the chat. No executable plugins, private repositories or external account permissions are included.
+
+All 29 npm tests passed. Both existing packaged regressions and the new packaged skills walkthrough passed against release/phase10/win-unpacked/MyJarvis.exe (0.5.0). The separate Windows preview left the stable install unchanged. An initial UI test timed out locating the instructions editor. Added an explicit accessible label and verified the development and packaged flows. Live Ollama drafted, tested and invoked a disposable skill. The walkthrough verified an inactive update requesting more context and a revoked command. Unit checks covered invalid sources, malformed or oversized responses, stale versions, isolated history, failed tests, restart, rollback and cancellation of a late reply.
+
+GitHub transport used synthetic responses. No live third-party skill was downloaded or activated in the owner's profile. Live GitHub connectivity remains unverified. Phase 11 is hybrid data storage and consent.
