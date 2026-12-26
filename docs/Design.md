@@ -59,7 +59,7 @@ The tracker displays due and overdue reminders first, then all applications. Don
 
 ## Jarvis 2.0 interaction plan
 
-The Models control in the chat footer runs local benchmarks and reports per-model task results, latency and skipped checks. Retain the editable draft if routing fails. The current desktop and sign-in links launch the installed application. Tray behavior and floating controls are a later milestone.
+The Models control in the chat footer runs local benchmarks and reports per-model task results, latency and skipped checks. Retain the editable draft if routing fails. The current desktop and sign-in links launch the installed application. See Phase 15 for preview startup and floating controls.
 
 Prioritize visible decisions over a visual redesign. Show manager assignments, dependencies, execution environment, redacted commands and evidence in Activity. Present fine-grained permission choices with purpose, duration, account and revocation. Review suggested memories and lessons before saving. Keep friend controls limited to enrollment, name, permissions and removal.
 
@@ -96,3 +96,9 @@ Show the question immediately and reveal ordinary replies as they arrive. Keep t
 ## Phase 14 desktop permissions
 
 Main chat opens a local permission panel in Observe mode. The owner requests the inventory, chooses one or two windows and reviews the ordered move list. The primary display is the only destination. Assist requests one move at a time. Autonomous confirms all selected moves together. Show progress, intervention controls and the stop shortcut during execution. After cancellation or a changed window, require a fresh scan.
+
+## Phase 15 presence
+
+Use Ctrl + Alt + J or the tray menu to toggle a compact, always-on-top chat near the pointer display’s lower-right corner. Keep the active chat name, draft, messages, mute, push-to-talk, Send, Hide and Full app controls together. Full app restores the prior window layout. Closing hides the assistant. Explicit quit lives in the tray menu. Show shortcut unavailability in that menu and keep click access available.
+
+Models offers a dedicated chat comparison separately from the routing benchmark. Show correctness, median elapsed time and missing or unavailable models.

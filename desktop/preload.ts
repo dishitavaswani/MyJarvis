@@ -50,7 +50,9 @@ const bridge = {
   ask: (draft:string):Promise<Message[]|null> => ipcRenderer.invoke('ask',draft),
   mute: (value:boolean) => ipcRenderer.invoke('mute',value),
   dictate: (pcm:Int16Array):Promise<string> => ipcRenderer.invoke('dictate',pcm),
-  benchmark: ():Promise<string[]> => ipcRenderer.invoke('benchmark'),
+  display: (mode:'float'|'full'|'hide')=>ipcRenderer.invoke('display',mode),
+  floating: (receive:(value:boolean,visible:boolean)=>void)=>{ipcRenderer.on('floating',(_,value,visible)=>receive(value,visible))},
+  benchmark: (compare=false):Promise<string[]> => ipcRenderer.invoke('benchmark',compare),
   status: ():Promise<string> => ipcRenderer.invoke('status')
 }
 export type Bridge = typeof bridge

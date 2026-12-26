@@ -151,6 +151,30 @@ export class Router{
       throw Error('No suitable local response. Check Ollama, installed models and free RAM.')
     })
   }
+  compareChat(){
+    return this.serial(async()=>{
+      const lines:string[]=[]
+      for(const name of ['qwen3.5:2b','qwen3.5:4b']){
+        const model=(await this.order('chat')).find(m=>m.name===name)
+        if(!model){lines.push(name+' · missing or insufficient memory');continue}
+        const times:number[]=[]
+        let passed=0
+        for(let i=0;i<4;i++){
+          const start=Date.now()
+          try{
+            const text=await chatCompletion(name,{messages:[{role:'user',content:probes.chat[0]}],
+              options:{temperature:0,num_ctx:4096,num_predict:64}})
+            if(i){
+              times.push(Date.now()-start)
+              if(probes.chat[1].test(text))passed++
+            }
+          }catch{break}
+        }
+        lines.push(name+' · '+(times.length===3?passed+'/3 correct · median '+times.sort((a,b)=>a-b)[1]+' ms':'unavailable'))
+      }
+      return lines
+    })
+  }
   async benchmark(){
     const results:string[]=[]
     const models=await inventory('tags')

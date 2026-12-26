@@ -100,3 +100,13 @@ Choose Research or ask for the latest news. Review the exact search before sendi
 Close other MyJarvis windows and open release/phase14/win-unpacked/MyJarvis.exe. In Main chat choose **Desktop → Scan windows**. Choose visible, restored windows for the left or right half of your primary display. Observe previews the layout. Assist requests permission for each move. Autonomous requests permission for the whole selection.
 
 Use **Pause**, **Resume**, **Take over** or **Emergency stop**. Ctrl + Alt + Shift + J stops desktop moves even when Jarvis lacks focus. Closing the panel drops remaining moves. Completed moves stay in place. This preview does not type, click, submit forms or change your Windows settings.
+
+## Phase 15 Windows preview
+
+Close older builds first. Open release/phase15/win-unpacked/MyJarvis.exe. Press **Ctrl + Alt + J** to summon or hide the floating chat. Choose **Full app** to expand it. Closing the window hides it. Click the tray icon to reopen or right-click it and choose **Quit MyJarvis** to exit.
+
+To use this build at sign-in, choose **Start this build in tray at sign-in** from its tray menu and confirm the executable path. Keep the build in place. Turn this off before moving or removing the build to restore the previous MyJarvis startup link.
+
+### Compare local chat speed
+
+Optionally download Qwen 3.5 2B with `ollama pull qwen3.5:2b` in PowerShell. Check `ollama list` for both qwen3.5:2b and qwen3.5:4b. Plug in the laptop and finish other heavy tasks. Choose **Models → Compare 2B and 4B**. Each model gets a warm-up and three timed answers to the same arithmetic prompt. Compare median total milliseconds among models scoring 3/3. This is a short speed check. Try more realistic prompts before choosing a model for daily use. **Run benchmarks** tests all eligible local models across tasks and updates routing history.

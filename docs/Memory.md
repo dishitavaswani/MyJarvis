@@ -143,3 +143,13 @@ Main chat now has an opt-in window scan and session-only Observe, Assist and Aut
 Two initial live research checks produced the safe excerpt fallback instead of a cited comparison. Switched to structured Ollama generation with one required field per source and deterministic citation numbering. The live assertion remains unchanged. Source attribution still needs human review.
 
 Final verification passed 46 automated and seven packaged checks on release/phase14/win-unpacked/MyJarvis.exe (0.9.0). The unchanged live Python.org check passed in 18.6 seconds. The working installation and Ollama inventory remain unchanged. Next is Phase 15 Windows presence after owner direction.
+
+## Phase 15 Windows presence
+
+Added quiet --tray startup, Ctrl + Alt + J, compact always-on-top chat, restoration to full view, hide on close and explicit tray quit. Hidden windows suspend status and panel polling. Active work may continue. Existing installed build and startup shortcut were left in place. Startup switching is optional, prompts for the preview path and saves the existing known link until disabled.
+
+The packaged browser driver waited for the first navigation on a quiet launch. Verified the hidden Windows process separately and launched the same profile again. The same process opened the full chat. Verified actual shortcut registration, callback behavior in an isolated test, floating view, preserved mute and draft, zero model polls across 16 seconds hidden, and process exit. Verified startup link creation, byte-for-byte restoration and refusal of foreign arguments in a temporary folder. No real sign-out, physical shortcut press or power measurement.
+
+Added Models → Compare 2B and 4B. Tested warm-up, median reporting, correctness and exclusion of unrelated models with synthetic responses. The local inventory contains qwen3.5:4b, qwen2.5-coder:7b and qwen3:30b-a3b. The owner will install qwen3.5:2b if desired. No download or real 2B benchmark was performed.
+
+All 48 automated checks and eight packaged checks passed on the separate release/phase15/win-unpacked/MyJarvis.exe preview (0.10.0). Next is Phase 16 local scheduling after owner direction.

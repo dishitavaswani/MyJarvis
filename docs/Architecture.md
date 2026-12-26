@@ -164,3 +164,11 @@ Main chat owns a transient desktop session. A Python worker using Win32 reads wi
 The renderer selects inventory indices. Electron builds the queue and confirms the precise step or layout in a native dialog. Observe cannot dispatch. Assist returns to review after each step. Autonomous continues within the approved queue. Each move waits 1.5 seconds, checks the window handle, title, process, thread and geometry again and calls SetWindowPos without activating or changing stacking order. The worker checks resulting bounds. Minimum sizes, changed targets and inaccessible windows can stop a batch.
 
 The main process requires successful registration of Ctrl + Alt + Shift + J before starting. Pause cancels the timer and worker while preserving the queue. Resume rechecks the same target. Stop, manual takeover, panel dismissal, navigation and shutdown abandon pending work. An already dispatched OS move can finish. No rollback overwrites subsequent user changes. Desktop controls apply only to this layout operation.
+
+## Phase 15 presence
+
+The Electron main process owns the tray, shortcut and single window. A --tray launch defers loading the chat page until summoned. The floating view reuses the existing trusted renderer. Native hide and restore events control periodic model, connection and activity refreshes. Hiding silences speech and stops pending desktop moves. Requested work can continue. Idle mode does not unload models used by other Ollama clients. Quit releases the shortcut and tray and runs coordinator shutdown.
+
+After confirmation, a packaged build can create a per-user MyJarvis.lnk targeting its own executable with --tray. Preserve the recognized installed shortcut as MyJarvis.lnk.previous and restore it when disabling. Reject unexpected targets and arguments. Never alter Windows sign-in credentials.
+
+The comparison uses the router queue and memory eligibility checks. A synthetic chat prompt with deterministic sampling runs four times per eligible 2B and 4B model. Discard the first timing and report the median of the other three. This comparison does not write to routing history.

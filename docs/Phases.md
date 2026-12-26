@@ -32,7 +32,7 @@ Each milestone depends on the preceding exit check. Record actual results and bl
 | 12 | R11 connections | Verify scoped GitHub and Google operations, LinkedIn capability limits, temporary access and disconnection. |
 | 13 | R11 research (verified in preview) | Compare cited sources, handle inaccessible pages and generate a requested report. |
 | 14 | R12 desktop (window layout verified in preview) | Exercise all modes, takeover approval, manual intervention and emergency stop. |
-| 15 | R13 Windows presence | Verify low-resource tray startup, shortcuts, floating controls and explicit quit. |
+| 15 | R13 Windows presence (verified in preview) | Verify low-resource tray startup, shortcuts, floating controls and explicit quit. |
 | 16 | R12 scheduling | Verify quiet hours, notification preferences, missed runs and duplicate prevention. |
 | 17 | R13 voice | Verify opt-in wake word, interruption, timeout and microphone disablement. |
 | 18 | R13 personalization | Test adaptive responses, voice consent, guest limits and removal. |

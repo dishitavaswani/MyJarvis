@@ -85,3 +85,16 @@ textarea{min-width:0}
 .storage label.permission{text-transform:none}
 .storage input[type=checkbox]{display:inline;width:auto}
 footer>small{flex-wrap:wrap}
+
+.floating header{padding:6px 10px;gap:4px;flex-wrap:nowrap}
+.floating header>b{display:block;font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.workspace{display:contents}
+.floating .workspace,.floating footer>small{display:none}
+.floating header button{padding:6px;font-size:14px}
+.floating textarea{min-width:0;height:44px}
+.floating footer{padding:0 0 10px}
+.floating .composer{padding:5px;gap:3px}
+.floating .orb{height:70px;width:70px}
+.floating h1{font-size:22px;margin-top:10px}
+.floating article{padding:10px}
+.floating dialog{max-height:85vh;overflow:auto}

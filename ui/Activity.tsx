@@ -8,7 +8,7 @@ function versions(before:string|null,after:string|null){
   </div>
 }
 
-export function Activity({project}:{project:number}){
+export function Activity({awake,project}:{awake:boolean,project:number}){
   const dialog=useRef<HTMLDialogElement>(null)
   const [run,setRun]=useState<Run>()
   const [error,setError]=useState('')
@@ -23,7 +23,7 @@ export function Activity({project}:{project:number}){
     finally{setWaiting(false)}
   }
   useEffect(()=>{
-    if(!visible)return
+    if(!visible||!awake)return
     let active=true
     async function update(){
       try{
@@ -32,9 +32,9 @@ export function Activity({project}:{project:number}){
       }catch{if(active)setError('Could not refresh activity.')}
     }
     void update()
-    const timer=setInterval(update,900)
+    const timer=setInterval(()=>{if(!document.hidden)void update()},900)
     return ()=>{active=false;clearInterval(timer)}
-  },[visible,project])
+  },[awake,visible,project])
   async function control(action:string){
     if(!run)return
     try{

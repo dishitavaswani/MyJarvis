@@ -5,7 +5,7 @@ function title(service:Service,right:string){
   return (services[service] as Record<string,string>)[right]
 }
 
-export function Connections({disabled}:{disabled:boolean}){
+export function Connections({awake,disabled}:{awake:boolean,disabled:boolean}){
   const dialog=useRef<HTMLDialogElement>(null)
   const sequence=useRef(0)
   const [service,setService]=useState<Service>('GitHub')
@@ -17,10 +17,10 @@ export function Connections({disabled}:{disabled:boolean}){
   const [now,setNow]=useState(Date.now())
   const [visible,setVisible]=useState(false)
   useEffect(()=>{
-    if(!visible)return
-    const timer=setInterval(()=>setNow(Date.now()),1000)
+    if(!visible||!awake)return
+    const timer=setInterval(()=>{if(!document.hidden)setNow(Date.now())},1000)
     return ()=>clearInterval(timer)
-  },[visible])
+  },[awake,visible])
   async function run(request:ConnectionRequest){
     const call=++sequence.current
     setBusy(request.action)

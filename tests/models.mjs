@@ -58,3 +58,20 @@ test('New model probes use synthetic inputs and persist by digest across restart
   }
   assert.equal(probes,2)
 })
+
+test('Chat comparison warms up, times three checks and skips unrelated models',async t=>{
+  const router=new Router()
+  router.init(':memory:')
+  const calls=[]
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if(url.endsWith('chat')){
+      calls.push(JSON.parse(options.body).model)
+      return Response.json({message:{content:calls.length===3?'wrong':'120'}})
+    }
+    return Response.json({models:url.endsWith('tags')?[small,coder,{...small,name:'qwen3.5:2b',digest:'two'}]:[]})
+  })
+  const results=await router.compareChat()
+  assert.deepEqual(calls,[...Array(4).fill('qwen3.5:2b'),...Array(4).fill('qwen3.5:4b')])
+  assert.match(results[0],/2b · 2\/3 correct · median \d+ ms/)
+  assert.match(results[1],/4b · 3\/3 correct/)
+})

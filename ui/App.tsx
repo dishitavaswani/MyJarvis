@@ -22,9 +22,11 @@ function App(){
   const benchmarks=useRef<HTMLDialogElement>(null)
   const [results,setResults]=useState<string[]>([])
   const [testing,setTesting]=useState(false)
-  async function benchmark(){
+  const [awake,setAwake]=useState(true)
+  const [floating,setFloating]=useState(false)
+  async function benchmark(compare=false){
     setTesting(true)
-    try{setResults(await api.benchmark())}
+    try{setResults(await api.benchmark(compare))}
     catch{setResults(['Start Ollama and try again.'])}
     finally{setTesting(false);refresh()}
   }
@@ -39,7 +41,7 @@ function App(){
   const [speaking,setSpeaking]=useState(false)
   const thinking=phase==='Thinking'&&!pending.startsWith('/')
   const interrupted=useRef(false)
-  function refresh(){api.status().then(setOnline)}
+  function refresh(){if(!document.hidden)api.status().then(setOnline)}
   async function change(request:Promise<State>,source?:number){
     setPhase('Loading')
     setError('')
@@ -61,10 +63,18 @@ function App(){
     api.speaking(setSpeaking)
     api.speechError(()=>setError('Voice output failed. Check your Windows speech settings.'))
     void change(api.load())
+    api.floating((value,visible)=>{
+      setAwake(visible)
+      setFloating(value)
+      if(visible&&!document.querySelector('dialog[open]'))input.current?.focus()
+    })
+  },[])
+  useEffect(()=>{
+    if(!awake)return
     refresh()
     const timer=setInterval(refresh,15000)
     return ()=>clearInterval(timer)
-  },[])
+  },[awake])
   useEffect(()=>{
     if(target)document.getElementById('msg-'+target)?.scrollIntoView({block:'center'})
     else if(log.current)log.current.scrollTop=log.current.scrollHeight
@@ -150,15 +160,18 @@ function App(){
       window.removeEventListener('blur',blur)
     }
   },[phase,chat.draft])
-  return <main>
-    <header><AudioLines size={26}/><b>Jarvis</b><Library {...library}/>
+  return <main data-awake={awake} className={floating?'floating':''}>
+    <header><AudioLines size={26}/><b>{floating&&chat.scope!==1?projects.find(p=>p.id===chat.scope)?.name:'Jarvis'}</b>
+      <div className="workspace"><Library {...library}/>
       <Planner disabled={!idle} name={chat.scope===1?'':projects.find(p=>p.id===chat.scope)?.name??''} navigate={navigate}/>
-      {chat.scope!==1&&<Activity key={chat.scope} project={chat.scope}/>}
+      {chat.scope!==1&&<Activity awake={awake} key={chat.scope} project={chat.scope}/>}</div>
+      {floating&&<button onClick={()=>api.display('full')}>Full app</button>}
       <button aria-label={chat.muted?'Unmute':'Mute'} onClick={async()=>{
         const muted=!chat.muted
         await api.mute(muted)
         setChat(previous=>({...previous,muted}))
       }}>{chat.muted?<VolumeX/>:<Volume2/>}{chat.muted?'Muted':'Voice on'}</button>
+      {floating&&<button onClick={()=>api.display('hide')}>Hide</button>}
     </header>
     <div className="history" ref={log} role="log">
       {!chat.messages.length&&!pending&&<section>
@@ -194,16 +207,19 @@ function App(){
       </div>
       <small><ShieldCheck size={16}/> Local AI <span>{online||'No available model'}</span>
         {chat.scope===1&&<Desktop disabled={!idle}/>}
-        {chat.scope===1&&<Connections disabled={!idle}/>}
+        {chat.scope===1&&<Connections awake={awake} disabled={!idle}/>}
         {chat.scope===1&&<Storage disabled={!idle} reload={library.reload}/>}
         <button disabled={!idle} onClick={()=>{draft(('Research: '+chat.draft).slice(0,8000));input.current?.focus()}}>Research</button>
         <Skills key={chat.scope} scope={chat.scope} idle={idle}/>
+        <button onClick={()=>api.display('float')}>Float</button>
         <button onClick={()=>benchmarks.current?.showModal()}>Models</button>
       </small>
       <dialog ref={benchmarks} aria-label="Local models">
         <div className="dialogTitle"><h2>Local models</h2><button onClick={()=>benchmarks.current?.close()}>Close</button></div>
         <p>Compare installed models using short chat, planning and coding exercises. Results guide future requests on this PC.</p>
-        <button disabled={testing} onClick={benchmark}>{testing?'Testing models…':'Run benchmarks'}</button>
+        <button disabled={testing} onClick={()=>benchmark()}>{testing?'Testing models…':'Run benchmarks'}</button>
+        <p>Compare chat speed with one warm-up and three timed answers to the same simple question per model. This comparison leaves routing unchanged.</p>
+        <button disabled={testing} onClick={()=>benchmark(true)}>Compare 2B and 4B</button>
         {results.map(line=><p key={line}>{line}</p>)}
       </dialog>
     </footer>

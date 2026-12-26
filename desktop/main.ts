@@ -1,3 +1,4 @@
+import {presence} from './presence'
 import {desktopControl} from './control'
 import {researchPlan,readPages,report} from '../core/research'
 import {app,BrowserWindow,ipcMain,session,dialog,shell} from 'electron'
@@ -33,16 +34,10 @@ else app.whenReady().then(()=>{
     silence()
     void chat.coordinator.shutdown().finally(()=>app.quit())
   })
-  const win=new BrowserWindow({width:1080,height:760,minWidth:620,minHeight:520,
+  const win=new BrowserWindow({show:false,width:1080,height:760,minWidth:620,minHeight:520,
     backgroundColor:'#10151C',autoHideMenuBar:true,
     webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   const contents=win.webContents
-  app.on('second-instance',()=>{
-    if(win.isDestroyed())return
-    if(win.isMinimized())win.restore()
-    win.show()
-    win.focus()
-  })
   contents.on('render-process-gone',(_event,details)=>{
     connections.cancel()
     if(!closing&&details.reason!=='clean-exit'&&!win.isDestroyed())void win.loadFile(page)
@@ -258,7 +253,7 @@ else app.whenReady().then(()=>{
     if(value) silence()
   })
   handle('status',()=>router.status().catch(()=>''))
-  handle('benchmark',()=>router.benchmark())
+  handle('benchmark',compare=>compare===true?router.compareChat():router.benchmark())
   handle('dictate',async pcm=>{
     silence()
     return transcribe(pcm)
@@ -281,7 +276,7 @@ else app.whenReady().then(()=>{
       const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(180000)])
       let voiced=false
       function say(text:string){
-        if(voiced||signal.aborted||contents.isDestroyed()||chat.isMuted())return
+        if(voiced||signal.aborted||contents.isDestroyed()||!win.isVisible()||chat.isMuted())return
         voiced=true
         contents.send('speaking',true)
         speak(text,()=>{if(!contents.isDestroyed())contents.send('speech-error')},
@@ -326,7 +321,11 @@ else app.whenReady().then(()=>{
       throw error
     } finally {active=undefined;busy=false}
   })
-  win.loadFile(page)
+  const display=presence(win,()=>void win.loadFile(page),()=>{
+    silence()
+    desktop.act({action:'stop'})
+  })
+  handle('display',display)
 })
 app.on('window-all-closed',()=>app.quit())
 app.on('before-quit',silence)
