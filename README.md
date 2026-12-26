@@ -1,4 +1,27 @@
 # MyJarvis
+
+MyJarvis is a Windows desktop assistant for local conversations, voice control, research and supervised software development.
+
+## Invite-only Windows distribution
+
+**Status:** The guided installer is planned. Version 2.0.0 is a personal build with manual prerequisites. There is no public download or supported friends build yet.
+
+The source repository stays private. Approved testers will receive a separate installer and setup instructions through a download restricted to their individual accounts. Downloading the repository ZIP or accepting a source repository invitation is unnecessary. Please do not forward the installer. Removing access stops future downloads but cannot recall copies already saved.
+
+### Planned first run
+
+1. Check Windows compatibility, processor, graphics hardware, memory, available disk space and existing tools locally.
+2. Recommend models that fit the computer. Show download sizes, dependencies and optional features before asking for permission.
+3. Reuse compatible tools. Install approved missing prerequisites and models, then verify each one. Explain how to retry a failed step or continue without optional features.
+4. Choose voice, microphone permissions and whether to start quietly with Windows. Each person starts with their own profile and connects their own accounts.
+5. Test a local reply and open Jarvis. Show which features are ready and which still need setup.
+
+### Before distributing a build
+
+Keep the installer separate from the development repository. Share only a reviewed Windows package, a checksum and a short setup guide. Exclude personal profiles, account tokens, real projects, local paths, test data and development files. Check redistribution rights for bundled tools and models.
+
+The current unsigned build ships readable Python and JavaScript. Anyone with the package can inspect those files. Review the payload and decide which code can ship before sharing. Private download access alone cannot keep client-side code secret.
+
 ## Windows 2.0.0 release
 
 The local Phase 20 build is in `release/phase20`. To try it without installing, quit Jarvis from the tray and launch `win-unpacked/MyJarvis.exe` with a separate `--user-data-dir` for a disposable profile. A normal launch can migrate existing data. Back up the closed profile and project folders before upgrading. See [release and recovery](docs/Architecture.md#phase-20-release).

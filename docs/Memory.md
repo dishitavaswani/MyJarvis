@@ -201,3 +201,9 @@ All 64 automated checks and 15 installed checks passed, including two migration 
 Verified forced exit, renderer recovery, approved job tracker generation, Chrome interactions and SQLite persistence, skills, storage and account consent with synthetic data, guest limits, hands-free voice, scheduling, routing, tray, desktop controls, public research, keyboard, reduced motion and scaling. The separate live team check dispatched three specialists once each and passed four Chrome interactions.
 
 The custom expense tracker passed 14 Chrome interactions, review gating, invalid input, clean preview, persistence across restart and versioned application. Total 81 checks including the two live custom projects. Next action is an owner-approved personal upgrade with a closed-profile backup. No self-update was performed.
+
+## Post-release handoff
+
+The owner approved the personal upgrade. Verified the closed profile backup, installed 2.0.0, checked 231 application files, confirmed prior records across 15 tables and verified one Windows Startup shortcut launches the installed app with --tray.
+
+The owner chose guided setup for approved friends with private source. README distinguishes that target from the existing personal package. Before implementation agree on distribution and code exposure, then approve the new milestone and its clean-machine checks. No tester access or artifact publication yet.
