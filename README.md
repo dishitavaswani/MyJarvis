@@ -48,15 +48,13 @@ Press **Ctrl + Alt + J** to bring up the floating chat over your work. Choose **
 
 ```mermaid
 flowchart LR
-    idea["Share your idea"] --> plan["Plan with Jarvis"]
-    plan --> approve["Approve the plan"]
-    approve --> docs["Review six docs"]
-    docs --> start["Start development"]
+    idea["Plan with Jarvis"] --> approve["Approve the plan"]
+    approve --> start["Start development"]
     classDef owner fill:#183c32,stroke:#86d5b3,color:#f2fff9
-    class idea,approve,docs,start owner
+    class approve,start owner
 ```
 
-For a custom web app, choose a project folder and refine the blueprint together. **Approve plan** creates the documents. Only **Start development** authorizes coding.
+For a custom web app, choose a project folder and refine the blueprint together. **Approve plan** creates the documents. Review all six documents before you choose **Start development** to authorize coding.
 
 ### 2. Jarvis assigns one ready file at a time
 
