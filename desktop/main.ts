@@ -475,12 +475,16 @@ else app.whenReady().then(async()=>{
         chat.complete(scope,question,answer,[])
       }else{
         const job=chatJob(question)
-        const {messages,sources}=job==='quick'?{messages:[],sources:[]}:chat.forChat(scope,question)
+        const status=chat.projectProgress(scope,question)
+        const {messages,sources}=status||job==='quick'?{messages:[],sources:[]}:chat.forChat(scope,question)
         const previous=messages.findLast(m=>m.role==='user')?.content
-        const exact=calculate(question,previous)
-        if(exact)router.summary='Local calculation · no model used'
+        const exact=status??calculate(question,previous)
+        if(status)router.summary='Live project status - no model used'
+        else if(exact)router.summary='Local calculation · no model used'
         answer=exact??await router.run(job,model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
-            messages:[{role:'system',content:'You are Jarvis, a local desktop assistant. '+personality(personal.style(),question)+' Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
+            messages:[{role:'system',content:job==='quick'?
+              'You are Jarvis. Reply in one short sentence. Never claim actions. '+personality(personal.style(),question):
+              'You are Jarvis, a local desktop assistant. '+personality(personal.style(),question)+' Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
             ...messages,{role:'user',content:question}]},signal,text=>{
               progress(text)
               if(!voiced&&/[.!?]\s/.test(text))say(text)

@@ -166,6 +166,22 @@ export class Chat {
     }
     return {messages:messages.concat(history.reverse()),sources}
   }
+  projectProgress(scope:number,question:string){
+    const match=/^(?:(?:what is|what's|show(?: me)?) (?:the )?)?(?:project status|build status|project progress|status)(?: (?:of|for) (.+?))?[?.!]*$/i.exec(question.trim())
+    if(!match)return
+    const requested=match[1]?.toLowerCase()
+    if(scope===1&&!requested)return
+    const project=this.db.prepare(scope===1?
+      'SELECT id,name FROM chats WHERE id<>1 AND name=?':
+      'SELECT id,name FROM chats WHERE id=? AND id<>1').get(scope===1?match[1]:scope) as {id:number,name:string}|undefined
+    if(!project||requested&&project.name.toLowerCase()!==requested)return
+    const run=this.coordinator.status(project.id)
+    if(!run)return
+    const current=run.state==='Coding'||run.state==='Checking'?run.detail:
+      run.state==='Checked'&&run.reviewable?'Open the project Activity panel to review the prototype.':'Open the project Activity panel for details.'
+    const count=run.tasks.length&&!run.repairing?' '+run.index+' of '+run.tasks.length+' files checked.':''
+    return project.name+' (revision '+run.revision+') - '+run.state+'.'+count+' '+current
+  }
   forChat(scope:number,question:string){return this.context(scope,question,false)}
   forWorker(project:number){
     this.check(project)

@@ -51,6 +51,10 @@ Add session opt-in, separate synthetic task checks, resource-aware selection, di
 
 Install the verified Windows CPU release, reuse local models, compare eligible engines, verify streaming and structured fallback, and rerun automated and packaged routing checks. No new models without separate approval. [Results](LocalBenchmarks.md).
 
+## Phase 22.2 - Development workloads and response time
+
+Build the three-file counter and expense tracker with local OpenCode and verify each in Chrome. Check the packaged tracker workflow and routing. Confirm one generation per file proposal in the provider fixture and measure status round trips without inference. Preserve approval, repair and isolation gates. Use installed models only.
+
 ## Deferred work
 
 Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and self-improvement require later scope review.

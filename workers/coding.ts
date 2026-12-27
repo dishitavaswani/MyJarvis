@@ -53,6 +53,8 @@ async function runCoder(model:string,plan:Plan,task:Assignment,files:Files,previ
   const prompt=[
     'Return ONLY the complete source of '+task.file+'. No Markdown, tools or explanation. Use local resources only. Keep it compact.',
     task.brief??'',
+    task.file.endsWith('.html')?
+      'Write readable HTML. Keep controls in static markup. Place any inline script at the end of body after its elements. Use textContent for user data, never innerHTML. Convert numeric input values before validation.':'',
     'Task: '+task.goal,
     'Plan: '+JSON.stringify(plan.blueprint).slice(0,3500),
     'Related files: '+Object.entries(files).filter(([name])=>name!==task.file).map(([name,value])=>name+' '+value?.slice(0,750)).join('\n').slice(0,4500),
@@ -61,7 +63,7 @@ async function runCoder(model:string,plan:Plan,task:Assignment,files:Files,previ
     'Output only '+task.file+'. Other files are handled separately. Do not include their contents.'
   ].join('\n')
   try{
-    const result=execute(executable,['run','--standalone','-m',provider+'/'+id,'--format','json',prompt],
+    const result=execute(executable,['run','--standalone','--title','Jarvis file proposal','-m',provider+'/'+id,'--format','json',prompt],
       {cwd:dir,env,windowsHide:true,timeout:300000,signal,maxBuffer:2000000})
     result.child.stdin?.end()
     const {stdout}=await result

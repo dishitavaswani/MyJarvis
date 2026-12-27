@@ -238,3 +238,9 @@ release-tests/runtime-audit.mjs opens the final NSIS file with the locked local 
 The serialized router checks the fixed [Colibri API](https://github.com/JustVugg/colibri/blob/main/c/openai_server.py) on port 8000. Session approval covers a single reported ID, creation marker and context length. Recheck before dispatch. Require 4 GiB free RAM and 4096 context for planning and research or 8192 for coding. Require a passing task probe with smoothed time at most 60 seconds. Measurements share the local SQLite table with separate provider keys. A successful task over 90 seconds retires the session selection.
 
 Long code questions (over 800 characters), repairs, dependent files and long coding goals qualify for the code route. Use OpenAI-compatible responses, schema requests and streaming for direct calls and the same isolated OpenCode configuration with the selected provider for file proposals. A failed Colibri call disables it and leaves one Ollama attempt. Cancellation stops retries. No parallel model dispatch or automatic model loading by Jarvis for Colibri.
+
+## Phase 22.2 - Development response time
+
+Resolve explicit build-status questions before history retrieval and the model queue. Main requires a named project. Project chats can only query themselves. Missing runs and ordinary questions retain the existing context and model path. The response uses coordinator state and the current file during development. A repair index does not represent completed work, so omit counts during repairs.
+
+Use a fixed title for standalone OpenCode sessions so the local model spends its request on the proposal. Keep tools denied and validate the returned source. Browser exceptions yield fixed repair hints without returning arbitrary page content to a worker.

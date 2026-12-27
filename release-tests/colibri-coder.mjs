@@ -25,6 +25,7 @@ test('Real OpenCode completes a dependency task against a loopback Colibri fixtu
       res.setHeader('Content-Type','application/json')
       return res.end(JSON.stringify({choices:[{message:{content},finish_reason:'stop'}]}))
     }
+    assert.equal(body.tools?.length??0,0)
     sent.push(body.model)
     res.setHeader('Content-Type','text/event-stream')
     const send=(delta,finish_reason)=>res.write('data: '+JSON.stringify({id:'fixture',object:'chat.completion.chunk',created:1,model,choices:[{index:0,delta,finish_reason}]})+'\n\n')
@@ -41,6 +42,6 @@ test('Real OpenCode completes a dependency task against a loopback Colibri fixtu
     assert.ok(result.enabled,result.message)
     const source=await propose({blueprint:{}},{file:'sample.js',goal:'Export sample',dependsOn:['index.html']},{},'',AbortSignal.timeout(35000))
     assert.equal(source,'export const sample = 42;')
-    assert.ok(sent.includes(model))
+    assert.deepEqual(sent,[model],'Only the proposal should need a generation request')
   }finally{server.close();server.closeAllConnections()}
 })

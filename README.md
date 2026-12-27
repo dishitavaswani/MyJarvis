@@ -2,6 +2,10 @@
 
 MyJarvis is a Windows desktop assistant for local conversations, voice control, research and supervised software development.
 
+## Phase 22.2 project progress
+
+In Main chat, ask **Status of Counter?** using the exact project name. Inside a project, ask **Project status**. When a build record exists, Jarvis reads its current state directly, even while the model is busy. Open Activity in the project for the full checks and review controls.
+
 ## Phase 22 hybrid routing (development preview)
 
 See the [Phase 22.1 laptop benchmarks and local startup instructions](docs/LocalBenchmarks.md).

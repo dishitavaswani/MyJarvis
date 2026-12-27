@@ -39,3 +39,20 @@ node release-tests/local-benchmark.mjs ollama qwen3.5:2b
 ```
 
 The benchmark uses synthetic prompts and does not enable the provider in the app. To opt in separately in the 2.2.0 preview, use Main chat > Models > Check Colibri > Test and enable Colibri.
+
+## Phase 22.2 - Development workloads
+
+The Windows project harness used approved synthetic briefs, new temporary profiles and folders, the real local OpenCode executable and existing Ollama models. The briefs specified files and checks. These runs exercise implementation, verification and repair after approval. They do not measure autonomous planning from an unstructured idea.
+
+| Run | Elapsed | Outcome |
+|---|---:|---|
+| Three-file counter, original | 141.7 s | Three first-pass files and four Chrome interactions |
+| Three-file counter, updated | 66.8 s | Three first-pass files and the same four Chrome interactions |
+| Expense tracker, intermediate | 834.4 s | Two repairs exhausted and original snapshot restored |
+| Expense tracker, updated | 179.5 s | One automatic repair, 14 Chrome steps and successful review |
+
+Times cover whole harness processes, including browser checks. The counter took about 53% less time in this pair. A single pair cannot control for model residency, CPU contention, or generated output variation. The initial expense run already included the title optimization and failed, so its elapsed time is not a speed baseline. The successful run corrected a cents-to-dollars error, rejected invalid amounts, and preserved entries through reload and preview restart.
+
+The local provider fixture observed two generation requests with automatic titles and one after setting the title explicitly. The packaged status test uses a seeded build record, times the chat IPC round trip including persistence, and rejects any generation request. It excludes rendering and speech.
+
+Reproduce with `node release-tests/team.mjs` and `node release-tests/expense.mjs` one at a time. For the packaged status check, set MYJARVIS_TEST_EXE to the isolated preview and run `node --test release-tests/project-response.mjs`. Generated projects stay outside version control.

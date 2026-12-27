@@ -30,6 +30,17 @@ test('Migrate old drafts, bind worker retrieval and retire earlier paraphrases',
   db.remember('Lima',1)
   const first=db.create('North')
   const second=db.create('South')
+  assert.equal(db.projectProgress(first,'status'),undefined)
+  const original=db.coordinator.status
+  db.coordinator.status=id=>id===first?{state:'Coding',revision:2,index:1,tasks:[{},{}],detail:'Styling - styles.css'}:undefined
+  try{
+    assert.match(db.projectProgress(1,'What is the status of North?'),/North .*Coding.*1 of 2.*styles.css/)
+    assert.match(db.projectProgress(first,'project status'),/North/)
+    for(const [scope,question] of [[1,'status'],[1,'status of Nor'],[second,'status of North'],
+      [first,'status of South'],[first,'status and change the plan'],[first,'explain HTTP status']]){
+      assert.equal(db.projectProgress(scope,question),undefined)
+    }
+  }finally{db.coordinator.status=original}
   db.complete(first,'tracking copper','summary: resident of the Peruvian capital',[])
   db.complete(second,'tracking gold','status: working in Peru',[])
   const worker=db.forWorker(first)

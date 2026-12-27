@@ -113,7 +113,11 @@ export async function browserCheck(assets:Site['assets'],signal:AbortSignal,chec
       const fail=(reason:string,target=file)=>{failure??=new CheckFailure(target,reason)}
       page.on('pageerror',error=>{
         const script=error.stack?.match(/https:\/\/project\.invalid\/([\w./-]+\.m?js):/)?.[1]
-        const hint=error.message.includes('.reduce is not a function')?'Use reduce only on arrays. Convert NodeList with Array.from.':'Check initialization and DOM selectors.'
+        // Only static hints can cross from the generated page into repair prompts.
+        const hint=error.name==='SyntaxError'?'Fix JavaScript syntax. Parenthesize arithmetic before calling methods.':
+          error.message.includes('.reduce is not a function')?'Use reduce only on arrays. Convert NodeList with Array.from.':
+          /properties of null/i.test(error.message)?'Check IDs and run DOM code after the elements exist.':
+          'Check initialization and DOM selectors.'
         fail('Chrome reported a script exception. '+hint,
           script&&Object.hasOwn(assets,script)?script:file)
       })

@@ -247,3 +247,9 @@ Passed 68 automated checks, 22 packaged checks including six isolated migrations
 Installed Colibri 2.4.0 Windows x86_64 under the user-local MyJarvisTools directory. Verified archive SHA-256 7ca472458bb8770c10f3cc6aebda528a9af97e92fc5dcce2c547a831612a5bd0. Linked existing Ollama 2B and 4B weights. No model downloads, startup changes or app updates. Test servers stopped. [Results and limitations](LocalBenchmarks.md).
 
 Recorded 45 timed responses across five engine/model pairs. Ollama 4B had the fastest correct planning median. Colibri rejects qwen2 imports and its qwen36 backend rejects schema constraints. Verified live 2B streaming and schema recovery via Ollama 4B. Skipped 30B on memory grounds. Passed benchmark syntax, 68 automated tests, the OpenCode fixture and two packaged checks. Keep current defaults pending broader coding workloads.
+
+## Phase 22.2 - Real project checks and speed
+
+Fixed OpenCode session titles removed a second generation per proposal in the fixture. Shortened standalone greeting instructions, added direct scoped status answers, clearer HTML instructions and bounded repair hints. No new models or installed-app changes. Separate preview built in release/phase222 as 2.2.2.
+
+Final verification passed 68 automated tests and six release checks covering real OpenCode against a fixture, Colibri controls, the job tracker and SQLite persistence, crash recovery, scoped project status and live Ollama routing. Six status round trips took 9, 9, 7, 8, 7 and 7 ms with zero generation requests. The counter and expense project harnesses both passed. The first expense run exhausted repairs. A new run after worker improvements fixed a currency error on its first repair. See [workload evidence](LocalBenchmarks.md). Timings are individual runs, not guarantees. Future work should compare repeated cold and warm runs and clarify currency display units for specialists.

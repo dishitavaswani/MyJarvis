@@ -161,14 +161,14 @@ test('Dependency and runtime errors repair only assigned files, then lessons req
       if(task.file===manifest.file)
         return JSON.stringify({dependencies:{lodash:instruction?'4.18.1':'0.0.1'}})
       if(task.file==='index.html')return html.replace('</body>','<script src="vendor/lodash.min.js"></script><script src="app.js"></script></body>')
-      return instruction?'document.body.textContent=_.capitalize("ready")':'throw Error("private message")'
+      return instruction?'document.body.textContent=_.capitalize("ready")':'throw new SyntaxError("private message")'
     }}
   const worker=coordinator(tools,true)
   worker.start(project,1)
   const run=await wait(worker,project,'Checked')
   assert.deepEqual(calls.map(c=>c[0]),['package.json','index.html','app.js','package.json','app.js'])
   assert.match(calls[3][1],/dependency/)
-  assert.match(calls[4][1],/Chrome/)
+  assert.match(calls[4][1],/Chrome.*syntax/)
   assert.doesNotMatch(calls[4][1],/private message/)
   assert.match(run.evidence.join(' '),/Chrome rendered/)
   assert.equal(run.lesson,undefined)
