@@ -14,7 +14,7 @@ for(const offline of [true,false])test(offline?'Offline setup and consent bounda
     const page=await app.firstWindow()
     page.setDefaultTimeout(20000)
     await page.waitForSelector('article')
-    assert.equal(await page.locator('article').count(),8)
+    assert.equal(await page.locator('article').count(),9)
     assert.ok(!existsSync(join(profile,'chat.sqlite')))
     assert.equal(await page.locator('input:checked').count(),0)
     await app.evaluate(({dialog},offline)=>{

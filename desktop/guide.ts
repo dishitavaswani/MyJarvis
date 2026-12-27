@@ -8,7 +8,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   }
   const status=field('status')
   const list=document.querySelector('main')!
-  let canTest=false
+  let canTest=false,micReady=false
   async function act(id:string){
     document.querySelectorAll('button,input').forEach(el=>(el as HTMLButtonElement).disabled=true)
     status.textContent=id==='scan'?'Checking this PC…':id==='test'?'Waiting for a local reply…':'Working… Keep this window open.'
@@ -17,6 +17,9 @@ window.addEventListener('DOMContentLoaded',()=>{
       if(!result)return
       if(result.error){status.textContent=result.error;return}
       canTest=result.canTest
+      micReady=result.micReady
+      if(!micReady)field('mic').checked=false
+      field('micNote').textContent=micReady?'':' (requires Visual C++ x64)'
       field('hardware').textContent=result.hardware
       list.replaceChildren()
       for(const row of result.rows){
@@ -39,6 +42,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     finally{
       document.querySelectorAll('button,input').forEach(el=>(el as HTMLButtonElement).disabled=false)
       field('test').disabled=!canTest
+      field('mic').disabled=!micReady
     }
   }
   for(const id of ['finish','test','scan'])field(id).onclick=()=>void act(id)

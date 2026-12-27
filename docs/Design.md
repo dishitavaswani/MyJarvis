@@ -124,3 +124,5 @@ Personalize in Main chat offers Cinematic, Direct and Warm tones. Keep the same 
 ## Phase 21 setup
 
 Use a single dark, keyboard-accessible checklist. Put the local hardware summary first, tool and model requirements next, then optional voice and startup settings. Display the purpose and current status of each tool. Confirm every installation using a native prompt with Cancel selected. Keep a visible status line during detection and allow refresh after an error. The tray can reopen the checklist without showing first-run preferences.
+
+When transcription dependencies are missing, disable only the microphone option and explain its Visual C++ requirement there. Keep spoken replies and text independent. An attempt to enable an unavailable microphone from chat returns to chat with a tray setup instruction. Without WinGet the setup row offers a confirmed vendor link.

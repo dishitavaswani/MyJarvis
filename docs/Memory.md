@@ -215,3 +215,15 @@ Built unsigned MyJarvis 2.1.0. The local release/phase21/invite-2.1.0 folder con
 Passed 64 automated tests, 13 packaged regressions, three profile migrations (0.2.0, 0.14.0 and 2.0.0), three packaged wizard checks and one simulated package-manager test. Verified local Ollama reply, cancellation, preferences, offline entry, reopen and simulated install retry. Screened 158 payload files and checked the four-file handoff. The tray regression used the alternate isolated shortcut.
 
 The setup executable has not been run on a clean Windows PC. Actual dependency downloads and account sharing were excluded. Before distribution, verify the installer and prerequisite downloads on a clean machine, review redistribution rights and inspectable client code, then get approval for recipients and release files. See README and docs/Friends.md.
+
+## Phase 21 distribution review in progress
+
+Owner approved enabling Windows Sandbox without restarting. DISM returned 3010, feature enabled but launcher unavailable until reboot. Prepared and syntax-checked release/phase21/Offline-test.wsb. No clean guest run yet. See docs/Redistribution.md for evidence and remaining gates. Regenerated local sidecar notices without replacing the installer. Keep distribution paused pending clean Windows tests and license follow-up.
+
+After restart, completed the offline Sandbox run recorded in docs/Redistribution.md. Silent installation, offline wizard defaults, refresh, draft recovery and uninstall passed. Guest lacked WinGet and Whisper failed with missing MSVCP140.dll. The owner declined online tests. Guest discarded, host version 2.0.0 and tray startup confirmed. No upload. Next address runtime detection and missing-tool guidance and close redistribution gaps before release.
+
+## Phase 21.1 offline verification
+
+Version 2.1.1 passed 64 automated tests, 19 packaged tests (including four migrations and three setup scenarios) and the simulated prerequisite handler test. Verified packaged Whisper transcription on the host using synthetic audio. The tracker test resumed after resummoning its disposable window during the Sandbox run. External research and real prerequisite downloads were excluded to honor the offline instruction.
+
+The disconnected guest passed installation, runtime and missing-WinGet guidance, opt-in defaults, refusal of unavailable microphone input, draft recovery and uninstall. See docs/Redistribution.md for the artifact hash, installed notices and remaining distribution questions. Removed the test guest. No change to installed 2.0.0, no Drive publication or invites. Keep external distribution on hold until corresponding source and license review and separately approved online validation are complete.

@@ -3,7 +3,7 @@ import {mkdirSync,copyFileSync,readFileSync,writeFileSync,readdirSync,statSync} 
 import {join,resolve} from 'node:path'
 import assert from 'node:assert/strict'
 
-const root=resolve('release/phase21')
+const root=resolve('release/phase211')
 const payload=join(root,'win-unpacked/resources/app')
 const version=JSON.parse(readFileSync('package.json','utf8')).version
 assert.equal(JSON.parse(readFileSync(join(payload,'package.json'),'utf8')).version,version)
@@ -25,7 +25,9 @@ copyFileSync(join(root,installer),join(out,installer))
 const hash=createHash('sha256').update(readFileSync(join(out,installer))).digest('hex')
 writeFileSync(join(out,'SHA256.txt'),hash+'  '+installer+'\n')
 copyFileSync('docs/Friends.md',join(out,'Start here.txt'))
-const notices=['react/LICENSE','react-dom/LICENSE','scheduler/LICENSE','lucide-react/LICENSE','lodash/LICENSE','esbuild/LICENSE.md','playwright-core/LICENSE']
-writeFileSync(join(out,'Notices.txt'),notices.map(name=>name+'\n'+readFileSync(join('node_modules',name),'utf8')).join('\n\n'))
+assert.ok(files.every(file=>!/(llama|parakeet|SDL2)\.dll$/i.test(file)))
+const noticeFile=join(payload,'dist/Notices.txt')
+assert.deepEqual(readFileSync(noticeFile),readFileSync('dist/Notices.txt'))
+copyFileSync(noticeFile,join(out,'Notices.txt'))
 assert.deepEqual(readdirSync(out).sort(),[installer,'Notices.txt','SHA256.txt','Start here.txt'].sort())
 console.log(files.length,'payload files screened.',hash)

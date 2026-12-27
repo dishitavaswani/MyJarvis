@@ -70,7 +70,10 @@ function App(){
       setError('')
       await api.microphone(mode)
       settings.current?.close()
-    }catch{setError('Could not change microphone access.')}
+    }catch(e){
+      settings.current?.close()
+      setError(String(e).includes('Visual C++')?'Microphone unavailable. Open Check setup and models in the tray to install Visual C++ x64.':'Could not change microphone access.')
+    }
   }
   function refresh(){if(!document.hidden)api.status().then(setOnline)}
   async function change(request:Promise<State>,source?:number){

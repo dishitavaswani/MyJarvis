@@ -1,3 +1,4 @@
+import {voiceRuntime} from './runtime'
 import {guide} from './setup'
 import {existsSync} from 'node:fs'
 import {Personal,personality,greeting,type VisitAction,type VisitReply,type ProfileAction} from '../core/personal'
@@ -57,7 +58,7 @@ else app.whenReady().then(async()=>{
     backgroundColor:'#0c0c0b',autoHideMenuBar:true,
     webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   const contents=win.webContents
-  let mic:MicMode=chat.microphoneDisabled()?'off':'push'
+  let mic:MicMode=chat.microphoneDisabled()||!voiceRuntime()?'off':'push'
   let recognition=new AbortController()
   function resetAudio(){
     recognition.abort()
@@ -65,6 +66,7 @@ else app.whenReady().then(async()=>{
   }
   function microphone(mode:MicMode){
     if(!['off','push','wake'].includes(mode))throw Error('Unknown microphone setting')
+    if(mode!=='off'&&!voiceRuntime())throw Error('Visual C++ x64 required')
     if(mode==='wake'&&(scope!==1||!win.isVisible()))throw Error('Open Main chat')
     if(visiting)expireVisit()
     else resetAudio()
@@ -76,7 +78,7 @@ else app.whenReady().then(async()=>{
   }
   function endListening(){
     if(!closing&&mic!=='off'){
-      microphone('push')
+      microphone(voiceRuntime()?'push':'off')
       if(!visiting&&!contents.isDestroyed())contents.send('visit-expired')
     }
   }

@@ -1,4 +1,5 @@
-import {app,BrowserWindow,dialog,ipcMain} from 'electron'
+import {voiceRuntime} from './runtime'
+import {app,BrowserWindow,dialog,ipcMain,shell} from 'electron'
 import {existsSync,statfsSync} from 'node:fs'
 import {cpus,totalmem,freemem,release} from 'node:os'
 import {join} from 'node:path'
@@ -22,12 +23,21 @@ const models=[
   {name:'qwen3.5:4b',size:4,ram:8},
   {name:'qwen2.5-coder:7b',size:5,ram:12}
 ]
+const runtime='Microsoft.VCRedist.2015+.x64'
+const websites=new Map([
+  [runtime,'https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist'],
+  ['Ollama.Ollama','https://ollama.com/download/windows'],
+  ['Python.Python.3.13','https://www.python.org/downloads/windows/'],
+  ['OpenJS.NodeJS','https://nodejs.org/en/download'],
+  ['Google.Chrome','https://www.google.com/chrome/']
+])
 const tools=[
   ['Ollama','Ollama.Ollama','Local chat'],
   ['Python','Python.Python.3.13','Research, accounts and desktop'],
   ['Node.js','OpenJS.NodeJS','Development'],
   ['Chrome','Google.Chrome','Browser checks'],
-  ['OpenCode','@opencode/cli@2.6.4','Coding agents']
+  ['OpenCode','@opencode/cli@2.6.4','Coding agents'],
+  ['Visual C++ x64',runtime,'Microphone and transcription']
 ]
 async function version(file:string){
   try{
@@ -56,11 +66,15 @@ async function scan(){
   const python=process.env.PATH?.split(';').map(dir=>join(dir,'python.exe'))
     .find(file=>!file.toLowerCase().includes('windowsapps')&&existsSync(file))
   const ready=[!!names,!!python&&await version(python)===3,await version(node)>=26&&existsSync(npm),
-    [local,programs,process.env['ProgramFiles(x86)']].some(p=>p&&existsSync(join(p,'Google/Chrome/Application/chrome.exe'))),existsSync(cli)]
+    [local,programs,process.env['ProgramFiles(x86)']].some(p=>p&&existsSync(join(p,'Google/Chrome/Application/chrome.exe'))),existsSync(cli),voiceRuntime()]
   const recommended=models.slice(0,2).reverse().find(m=>ram>=m.ram-.5&&(names?.includes(m.name)||free>=m.size+1))
+  const hasWinget=existsSync(winget)&&await version(winget)>0
   const rows=tools.map(([name,id,use],i)=>{
     const installed=i===0&&existsSync(join(local,'Programs/Ollama/ollama.exe'))
-    const allowed=i===4?ready[2]:existsSync(winget)
+    const allowed=i===4?ready[2]:hasWinget
+    if(!ready[i]&&!installed&&!allowed&&websites.has(id)){
+      return {name,id,action:'Official site',detail:use+' / No WinGet. Install manually, then refresh.'}
+    }
     return {name,detail:use+' / '+(ready[i]?'Detected':installed?'Start Ollama and refresh':allowed?id:'Needs '+(i===4?'Node.js 26+':'WinGet')),
       action:ready[i]||installed||!allowed?'':'Install',id}
   })
@@ -69,7 +83,7 @@ async function scan(){
     const status=present?'Installed':!names?'Start Ollama first':free<m.size+1?'Low storage':ram<m.ram-.5?'Low memory':'About '+m.size+' GB'
     rows.push({name:m.name,detail:status+(recommended===m?' / Recommended':''),id:m.name,action:status.startsWith('About')?'Download':''})
   }
-  return {rows,canTest:models.slice(0,2).some(m=>names?.includes(m.name)),hardware:
+  return {rows,micReady:ready[5],canTest:models.slice(0,2).some(m=>names?.includes(m.name)),hardware:
     'Windows '+release()+' / '+process.arch+' / '+cpus()[0].model+' / '+Math.round(ram)+' GB RAM / '+Math.floor(free)+' GB free on profile drive / Graphics: '+graphics}
 }
 
@@ -93,6 +107,7 @@ export async function guide(review=false){
       try{
         if(id==='finish'){
           if(!['voice','mic','login'].every(k=>typeof options?.[k]==='boolean'))throw Error('Choose preferences')
+          if(!review&&options.mic&&!voiceRuntime())return {error:'Visual C++ x64 is missing. Refresh and continue with text.'}
           if(!review&&options.login){
             const login=startup(join(app.getPath('appData'),'Microsoft/Windows/Start Menu/Programs/Startup/MyJarvis.lnk'),process.execPath)
             if(!app.isPackaged||app.commandLine.hasSwitch('user-data-dir'))throw Error('Use the installed app')
@@ -115,12 +130,17 @@ export async function guide(review=false){
         const row=state.rows.find(r=>r.id===id&&r.action)
         if(!row)throw Error('Refresh available actions')
         const model=models.find(m=>m.name===id)
-        const detail=model?'Ollama will download about '+model.size+' GB. The model drive needs enough free space.':
+        const site=row.action==='Official site'?websites.get(id):undefined
+        const detail=site?'Open '+site+' in your browser? Choose the Windows x64 installer. Return here and refresh after installation.':model?'Ollama will download about '+model.size+' GB. The model drive needs enough free space.':
           'Download and run '+id+' and dependencies via '+(id.startsWith('@')?'npm, including install scripts':'Windows Package Manager')+
           '. Size varies by release. The installer may request administrator access and modify PATH. Review the publisher and terms before continuing.'
         const choice=await dialog.showMessageBox(win,{message:row.action+' '+row.name+'?',detail,buttons:['Cancel','Continue'],defaultId:0,cancelId:0})
         if(choice.response!==1||win.isDestroyed())return state
-        if(!(await scan()).rows.some(item=>item.id===id&&item.action)||win.isDestroyed())throw Error('State changed')
+        if(!(await scan()).rows.some(item=>item.id===id&&item.action===row.action)||win.isDestroyed())throw Error('State changed')
+        if(site){
+          await shell.openExternal(site)
+          return {...state,notice:'After installing, restart the tool and refresh setup.'}
+        }
         if(model){
           const r=await fetch(api+'pull',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
             body:JSON.stringify({model:id,stream:false}),signal:AbortSignal.timeout(1800000)})

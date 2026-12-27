@@ -1,4 +1,4 @@
-# MyJarvis 2.1 for Windows
+# MyJarvis 2.1.1 for Windows
 
 This private preview is for invited testers on Windows 11 x64. Keep the files private. You do not need GitHub access or a developer account.
 
@@ -13,7 +13,8 @@ This private preview is for invited testers on Windows 11 x64. Keep the files pr
 ## If a step fails
 
 - Start Ollama and refresh. If you just installed a tool, quit Jarvis from its tray icon and restart it to reload PATH. Use the tray menu **Check setup and models** to retry.
-- If WinGet is missing, update App Installer through the Microsoft Store. Some installers require administrator consent or manual license review. Ask the owner for help with a blocked package.
+- If you see **No WinGet**, select **Official site** to review the provider page in your browser. Install the Windows x64 version manually, or update App Installer through the Microsoft Store. Some installers require administrator consent or manual license review. Ask the owner for help with a blocked package.
+- If F8 is unavailable, install the Microsoft Visual C++ x64 runtime from setup or the [Microsoft instructions](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist). Refresh setup and opt into the microphone. Spoken replies work separately. You can use text without a microphone.
 - Optional features use Python 3, Chrome, Node.js 26 or newer, the pinned OpenCode CLI and a coding model. Tool detection does not guarantee a full project build. Use the default Windows install paths.
 - If chat runs slowly, close other applications or try the smaller 2B model. Check the space on your actual Ollama drive before downloading.
 

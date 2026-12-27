@@ -40,6 +40,7 @@ Each milestone depends on the preceding exit check. Record actual results and bl
 | 19 | R13 design (verified in preview) | Review desktop and floating workflows with keyboard and scaling checks. |
 | 20 | R7–R13 release (verified in isolation) | Recheck installation, recovery, performance, migration and the complete user journey. |
 | 21 | Guided Windows preview (verified locally) | Check fresh and existing profiles, consent, missing tools, local replies, offline retry, migrations and the restricted Drive handoff. |
+| 21.1 | Offline installer fixes (verified in Sandbox) | Test missing Visual C++ and WinGet, text fallback, packaged notices, voice with local runtime, clean Windows install and uninstall. |
 
 ## Deferred work
 

@@ -3,7 +3,7 @@
   "productName": "MyJarvis",
   "description": "Local desktop assistant and project workspace",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.1.1",
   "main": "dist/main.cjs",
   "scripts": {
     "release": "npm run build && electron-builder --win nsis --x64 --publish never",
@@ -25,7 +25,7 @@
       {"from":"node_modules/@esbuild/win32-x64","to":"offline/@esbuild/win32-x64","filter":["esbuild.exe"]},
       {"from":"node_modules/lodash","to":"offline/lodash","filter":["lodash.min.js","package.json","LICENSE"]},
       "workers/vault.py", "workers/research.py", "workers/windows.py", "workers/check.py", "phase1/isolation.py", ".voice/tiny.bin",
-      ".voice/bin/Release/whisper-cli.exe", ".voice/bin/Release/*.dll"
+      ".voice/bin/Release/whisper-cli.exe", ".voice/bin/Release/ggml*.dll", ".voice/bin/Release/whisper.dll", "dist/Notices.txt"
     ],
     "win": {"target": "nsis", "signAndEditExecutable": false},
     "nsis": {"oneClick": false, "perMachine": false, "allowElevation": false,

@@ -1,3 +1,4 @@
+import {voiceRuntime} from './runtime'
 import {spawn, type ChildProcess} from 'node:child_process'
 import {join} from 'node:path'
 
@@ -41,6 +42,7 @@ export function speak(answer:string, failed:()=>void,done?:()=>void){
 
 export async function transcribe(pcm:Int16Array,signal?:AbortSignal){
   if(!(pcm instanceof Int16Array)||pcm.length<4000||pcm.length>960000) throw Error('Invalid audio')
+  if(!voiceRuntime())throw Error('Visual C++ x64 required for transcription')
   const header=Buffer.alloc(44)
   header.write('RIFF')
   header.writeUInt32LE(36+pcm.byteLength,4)
