@@ -4,14 +4,16 @@ MyJarvis is a Windows desktop assistant for local conversations, voice control, 
 
 ## Invite-only Windows distribution
 
-**Phase 21.1 · 2.1.1 private preview.** The packaged Windows app opens a setup wizard for a new profile. Existing profiles keep their preferences. Use **Check setup and models** in the tray menu to revisit tools and models. See the [tester guide](docs/Friends.md).
+**Phase 21.2 · 2.1.2 private preview.** The packaged Windows app opens a setup wizard for a new profile. Existing profiles keep their preferences. Use **Check setup and models** in the tray menu to revisit tools and models. See the [tester guide](docs/Friends.md).
 
-**Keep this build private.** The offline Sandbox test passed. Real prerequisite downloads and licensing follow-up are still pending. See the [redistribution review](docs/Redistribution.md).
+**The friends installer now requires a separate Electron ZIP.** Each recipient obtains `electron-v45.8.2-win32-x64.zip` from the [official Electron release](https://github.com/electron/electron/releases/tag/v45.8.2) and leaves it zipped beside the installer. The installer validates it locally. Never send an Electron ZIP, ffmpeg.dll, an installed folder, win-unpacked, the full release directory or an older installer.
+
+Keep this build private pending approval. Live prerequisite downloads remain untested. See the [redistribution review](docs/Redistribution.md).
 
 ### Owner distribution checklist
 
-1. Build and verify the release using [Phase 21 instructions](docs/Architecture.md#phase-21-guided-setup). Keep development files, test profiles and installer output out of Git.
-2. Review the four files in `release/phase211/invite-2.1.1`. Review third-party redistribution terms and remaining source exposure before releasing a build. The unsigned app includes readable Python, tracker scripts and minified JavaScript. The repository stays private, but recipients can inspect installed files.
+1. Use `npm.cmd run release` for the [app-only package](docs/Architecture.md#phase-212-app-only-distribution). Direct electron-builder builds can include the runtime and must stay local. Keep development files, test profiles and installer output out of Git.
+2. Review the four files in `release/phase212/invite-2.1.2`. Review third-party redistribution terms and remaining source exposure before releasing a build. The unsigned app includes readable Python, tracker scripts and minified JavaScript. The repository stays private, but recipients can inspect installed files.
 3. After approval, create a new unshared folder in My Drive. Avoid inherited access from shared folders. Keep **General access** set to **Restricted**. Upload only the four reviewed files. Invite each approved Google account as a **Viewer** with download access. See [Google Drive sharing](https://support.google.com/drive/answer/2494822).
 4. Verify the access list and communicate the installer checksum independently. Remove individual access to stop future downloads. Copies already downloaded cannot be recalled. No GitHub access is needed.
 

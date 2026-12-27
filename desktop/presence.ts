@@ -78,6 +78,8 @@ export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void,onMicOf
     if(!loaded){loaded=true;load()}
     win.show()
     win.focus()
+    // On some Windows desktops the default floating level silently loses its topmost flag.
+    if(compact&&!win.isAlwaysOnTop())win.setAlwaysOnTop(true,'normal')
     notify()
   }
   function hide(){

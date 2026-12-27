@@ -1,6 +1,26 @@
 # MyJarvis private preview review
 
-**Hold distribution.** This is a technical inventory and preliminary license review. No access has been granted. Treat giving friends a copy as distribution. Keep the source repository private. The installer still exposes Python and JavaScript files. A restricted link cannot recall a downloaded copy.
+## 2.1.2 app-only distribution
+
+**Only the audited 2.1.2 invite folder is a candidate for private sharing.** Its installer does not contain Electron, Chromium or an FFmpeg binary. Each recipient obtains the official Electron Windows x64 ZIP independently from [Electron v45.8.2](https://github.com/electron/electron/releases/tag/v45.8.2). Setup checks that ZIP and assembles the runtime on the recipient's own PC. It preserves LICENSE.electron.txt and LICENSES.chromium.html. The installed DLL is separate and replaceable. Setup performs no ongoing runtime integrity enforcement. The ZIP itself is never included in the four-file handoff.
+
+### What the owner can stage
+
+Use only the four files in release/phase212/invite-2.1.2 after verifying the checksums and reviewing the recipients. They are MyJarvis-Setup.exe, SHA256.txt, Notices.txt and Start here.txt. Keep the folder restricted and communicate the installer checksum independently. The browser and model downloads in the guide are for the recipient to perform. Do not resend or mirror the runtime ZIP. Never distribute win-unpacked, a copied installation, the Sandbox fixture or any older installer. Do not restrict recipients' rights to modify or debug third-party libraries. Keep the repository private. Installed application code remains inspectable. No signing, publishing or recipient access is implied by a passing audit.
+
+### Basis and limits
+
+The [FFmpeg compliance checklist](https://ffmpeg.org/legal.html) calls for corresponding source for a distributed binary. [LGPL 2.1 sections 4 through 6](https://opensource.org/license/lgpl-2-1) address object-code distribution and linking. The chosen packaging removes the runtime from the owner's transfer. MyJarvis application code runs through Electron and does not link directly against FFmpeg. Do not rely on a link to a generic FFmpeg source tree to clear an older installer. Any future distribution of the runtime needs a new review of the exact code, build settings, patches, notices and applicable licenses. This technical review does not certify all legal rights, codec patent issues or unrelated dependencies.
+
+### Offline evidence
+
+- Installer SHA-256 41761F8E0653257B95AA8152DFE54ACE247F9A16A7554CFDD9BB560A91338648. The audit checked the outer installer helpers, extracted its embedded 7z and compared the full 156-file application tree by path and SHA-256. The same audit rejected the old 2.1.1 package.
+- The cached upstream ZIP matched 995589212D0DACEB6E37E828DCC565765C343ABA9BF2B7ACBC4F912C8B1BE3B3. The isolated guest received this independent fixture and the installer via a read-only test folder. Networking was disabled. Silent setup rejected absent and altered archives (41 and 42), accepted the verified archive, and installed 2.1.2. The resulting local FFmpeg DLL matched 267CB4E0F138E1461555F44030EE9A175FDE05638ED9E106CA912BC3E4DE4AD1.
+- The wizard and offline chat opened. A bad upgrade archive was rejected without removing the running app or its chat database. Silent uninstall removed the app while retaining the test profile. The guest was discarded. No live prerequisite downloads or public uploads were tested.
+
+## Historical releases
+
+Hold every earlier build. The following findings apply to their all-in-one packages.
 
 ## 2.1.1 offline verification
 

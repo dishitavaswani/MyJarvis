@@ -1,9 +1,10 @@
+import {auditInstaller} from './runtime-audit.mjs'
 import {createHash} from 'node:crypto'
 import {mkdirSync,copyFileSync,readFileSync,writeFileSync,readdirSync,statSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import assert from 'node:assert/strict'
 
-const root=resolve('release/phase211')
+const root=resolve('release/phase212')
 const payload=join(root,'win-unpacked/resources/app')
 const version=JSON.parse(readFileSync('package.json','utf8')).version
 assert.equal(JSON.parse(readFileSync(join(payload,'package.json'),'utf8')).version,version)
@@ -19,8 +20,13 @@ for(const file of files){
 }
 for(const name of ['setup.html','guide.cjs','main.cjs','app.js'])assert.ok(files.includes(join('dist',name)))
 const out=join(root,'invite-'+version)
-mkdirSync(out,{recursive:true})
 const installer='MyJarvis-Setup.exe'
+auditInstaller(join(root,installer),payload)
+mkdirSync(out,{recursive:true})
+const allowed=[installer,'Notices.txt','SHA256.txt','Start here.txt']
+for(const entry of readdirSync(out,{withFileTypes:true})){
+  assert.ok(entry.isFile()&&allowed.includes(entry.name),'Unexpected file in invite folder. Keep runtime archives separate.')
+}
 copyFileSync(join(root,installer),join(out,installer))
 const hash=createHash('sha256').update(readFileSync(join(out,installer))).digest('hex')
 writeFileSync(join(out,'SHA256.txt'),hash+'  '+installer+'\n')

@@ -3,10 +3,10 @@
   "productName": "MyJarvis",
   "description": "Local desktop assistant and project workspace",
   "private": true,
-  "version": "2.1.1",
+  "version": "2.1.2",
   "main": "dist/main.cjs",
   "scripts": {
-    "release": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "release": "npm run build && node installer/build.mjs",
     "test:installed": "node --test release-tests/installed.mjs",
     "build": "tsc --noEmit && node build.mjs",
     "start": "npm run build && electron .",
@@ -28,7 +28,7 @@
       ".voice/bin/Release/whisper-cli.exe", ".voice/bin/Release/ggml*.dll", ".voice/bin/Release/whisper.dll", "dist/Notices.txt"
     ],
     "win": {"target": "nsis", "signAndEditExecutable": false},
-    "nsis": {"oneClick": false, "perMachine": false, "allowElevation": false,
+    "nsis": {"packElevateHelper": false, "oneClick": false, "perMachine": false, "allowElevation": false,
       "runAfterFinish": true, "createDesktopShortcut": false, "artifactName": "MyJarvis-Setup.exe"}
   },
   "devDependencies": {

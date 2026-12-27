@@ -38,7 +38,7 @@ async function run(executablePath,profile,version,seed=false){
   }finally{await app.close()}
 }
 
-for(const [folder,version] of [['release','0.2.0'],['release/phase19','0.14.0'],['release/phase20','2.0.0'],['release/phase21','2.1.0']]){
+for(const [folder,version] of [['release','0.2.0'],['release/phase19','0.14.0'],['release/phase20','2.0.0'],['release/phase21','2.1.0'],['release/phase211','2.1.1']]){
   test('Backup, migrate and reopen '+version,async()=>{
     assert.ok(target,'Set MYJARVIS_TEST_EXE to the isolated release')
     mkdirSync('.test-run',{recursive:true})
@@ -48,7 +48,7 @@ for(const [folder,version] of [['release','0.2.0'],['release/phase19','0.14.0'],
     const answer=await run(legacy,source,version,true)
     cpSync(source,copy,{recursive:true})
     assert.ok(size(copy)>0)
-    for(let i=0;i<2;i++)assert.equal(await run(target,copy,'2.1.1'),answer)
+    for(let i=0;i<2;i++)assert.equal(await run(target,copy,'2.1.2'),answer)
     console.log('SQLite bytes',size(source),size(copy))
     assert.equal(await run(legacy,source,version),answer)
   })

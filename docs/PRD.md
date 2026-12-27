@@ -44,3 +44,7 @@ Defer mobile access, cloud scheduling, multiple PCs, optional cloud models and a
 ## Phase 21 invite-only setup
 
 An invited tester can install a separate personal copy without access to the source repository. New profiles can inspect requirements, choose local models, approve individual downloads, test a response and opt into spoken replies, push-to-talk and sign-in startup. Opening the app offline remains possible. Existing users keep their choices. Private Google Drive is for owner-approved file delivery only. This does not add shared accounts, multi-PC synchronization or remote revocation of installed software.
+
+## Phase 21.2 runtime separation
+
+Private distribution excludes Electron and FFmpeg binaries. Recipients supply the verified upstream runtime ZIP locally. A missing or invalid archive must stop setup before replacing a previously installed copy. Keep the installer, checksum, notices and instructions together. No automatic downloads or expansion of account permissions.

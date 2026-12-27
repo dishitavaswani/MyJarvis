@@ -227,3 +227,11 @@ After restart, completed the offline Sandbox run recorded in docs/Redistribution
 Version 2.1.1 passed 64 automated tests, 19 packaged tests (including four migrations and three setup scenarios) and the simulated prerequisite handler test. Verified packaged Whisper transcription on the host using synthetic audio. The tracker test resumed after resummoning its disposable window during the Sandbox run. External research and real prerequisite downloads were excluded to honor the offline instruction.
 
 The disconnected guest passed installation, runtime and missing-WinGet guidance, opt-in defaults, refusal of unavailable microphone input, draft recovery and uninstall. See docs/Redistribution.md for the artifact hash, installed notices and remaining distribution questions. Removed the test guest. No change to installed 2.0.0, no Drive publication or invites. Keep external distribution on hold until corresponding source and license review and separately approved online validation are complete.
+
+## Phase 21.2 runtime separation
+
+MyJarvis 2.1.2 stages only resources/app for the friends installer. The installer never downloads Electron. Recipients supply the pinned upstream archive locally. Never upload the test ZIP, complete tree, older installers or installed app. Only release/phase212/invite-2.1.2 is a candidate for a separately approved transfer. See docs/Redistribution.md for hashes and limits.
+
+Verified the actual installer archive against all 156 app files. The previous combined package failed the audit as intended. The final disconnected Sandbox confirmed missing and corrupt ZIP refusals, valid assembly, FFmpeg hash, wizard and offline chat, refusal of a corrupt upgrade before changing the existing installation, and removal. The guest was discarded. Host version 2.0.0 was unchanged. No public web regression, prerequisite downloads or Drive transfers.
+
+The original Windows tray assertion exposed a failed topmost transition. Added a fallback only when compact mode lacks that flag. The unchanged assertion and packaged tray behavior passed on retest. Final results were 64 automated tests, 20 packaged checks including five migrations, one simulated prerequisite test and one archive regression. This resolves FFmpeg inclusion for the specified handoff only. Further distribution review and owner approval remain separate.
