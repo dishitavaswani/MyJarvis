@@ -4,23 +4,18 @@ MyJarvis is a Windows desktop assistant for local conversations, voice control, 
 
 ## Invite-only Windows distribution
 
-**Status:** The guided installer is planned. Version 2.0.0 is a personal build with manual prerequisites. There is no public download or supported friends build yet.
+**Phase 21 · 2.1.0 private preview.** The packaged Windows app opens a setup wizard for a new profile. Existing profiles keep their preferences. Use **Check setup and models** in the tray menu to revisit tools and models. See the [tester guide](docs/Friends.md).
 
-The source repository stays private. Approved testers will receive a separate installer and setup instructions through a download restricted to their individual accounts. Downloading the repository ZIP or accepting a source repository invitation is unnecessary. Please do not forward the installer. Removing access stops future downloads but cannot recall copies already saved.
+### Owner distribution checklist
 
-### Planned first run
+1. Build and verify the release using [Phase 21 instructions](docs/Architecture.md#phase-21-guided-setup). Keep development files, test profiles and installer output out of Git.
+2. Review the four files in `release/phase21/invite-2.1.0`. Review third-party redistribution terms and remaining source exposure before releasing a build. The unsigned app includes readable Python, tracker scripts and minified JavaScript. The repository stays private, but recipients can inspect installed files.
+3. After approval, create a new unshared folder in My Drive. Avoid inherited access from shared folders. Keep **General access** set to **Restricted**. Upload only the four reviewed files. Invite each approved Google account as a **Viewer** with download access. See [Google Drive sharing](https://support.google.com/drive/answer/2494822).
+4. Verify the access list and communicate the installer checksum independently. Remove individual access to stop future downloads. Copies already downloaded cannot be recalled. No GitHub access is needed.
 
-1. Check Windows compatibility, processor, graphics hardware, memory, available disk space and existing tools locally.
-2. Recommend models that fit the computer. Show download sizes, dependencies and optional features before asking for permission.
-3. Reuse compatible tools. Install approved missing prerequisites and models, then verify each one. Explain how to retry a failed step or continue without optional features.
-4. Choose voice, microphone permissions and whether to start quietly with Windows. Each person starts with their own profile and connects their own accounts.
-5. Test a local reply and open Jarvis. Show which features are ready and which still need setup.
+### What the wizard checks
 
-### Before distributing a build
-
-Keep the installer separate from the development repository. Share only a reviewed Windows package, a checksum and a short setup guide. Exclude personal profiles, account tokens, real projects, local paths, test data and development files. Check redistribution rights for bundled tools and models.
-
-The current unsigned build ships readable Python and JavaScript. Anyone with the package can inspect those files. Review the payload and decide which code can ship before sharing. Private download access alone cannot keep client-side code secret.
+The wizard shows the CPU, graphics, RAM and profile-drive space. RAM and space guide the model suggestion. Each installation or model download requires confirmation. Tool download sizes depend on the current provider release. Chat can be tested locally. Voice, push-to-talk and sign-in startup are optional. The wizard does not sign in to Drive, collect tester profiles or publish files.
 
 ## Windows 2.0.0 release
 

@@ -207,3 +207,11 @@ The custom expense tracker passed 14 Chrome interactions, review gating, invalid
 The owner approved the personal upgrade. Verified the closed profile backup, installed 2.0.0, checked 231 application files, confirmed prior records across 15 tables and verified one Windows Startup shortcut launches the installed app with --tray.
 
 The owner chose guided setup for approved friends with private source. README distinguishes that target from the existing personal package. Before implementation agree on distribution and code exposure, then approve the new milestone and its clean-machine checks. No tester access or artifact publication yet.
+
+## Phase 21 private preview
+
+Built unsigned MyJarvis 2.1.0. The local release/phase21/invite-2.1.0 folder contains the installer, checksum, tester guide and notices. Installer SHA-256 8FD80B32C92DFD6EBE18137997B4A309E5B0A23BC39C9FF9C27B114CF6D205C2. The owner chose Restricted Google Drive sharing for approved individual accounts. No publication or invites and no changes to the owner's installation.
+
+Passed 64 automated tests, 13 packaged regressions, three profile migrations (0.2.0, 0.14.0 and 2.0.0), three packaged wizard checks and one simulated package-manager test. Verified local Ollama reply, cancellation, preferences, offline entry, reopen and simulated install retry. Screened 158 payload files and checked the four-file handoff. The tray regression used the alternate isolated shortcut.
+
+The setup executable has not been run on a clean Windows PC. Actual dependency downloads and account sharing were excluded. Before distribution, verify the installer and prerequisite downloads on a clean machine, review redistribution rights and inspectable client code, then get approval for recipients and release files. See README and docs/Friends.md.

@@ -1,3 +1,5 @@
+import {guide} from './setup'
+import {existsSync} from 'node:fs'
 import {Personal,personality,greeting,type VisitAction,type VisitReply,type ProfileAction} from '../core/personal'
 import {voiceIntent,type MicMode} from '../core/voice'
 import {Schedule} from '../core/schedule'
@@ -23,8 +25,16 @@ function validate(text:unknown):asserts text is string {
 }
 
 if(!app.requestSingleInstanceLock())app.quit()
-else app.whenReady().then(()=>{
+else app.whenReady().then(async()=>{
+  const fresh=!existsSync(join(app.getPath('userData'),'chat.sqlite'))
+  const guided=app.isPackaged&&!app.commandLine.hasSwitch('user-data-dir')||process.argv.includes('--setup')
+  const choices=fresh&&guided?await guide().catch(()=>null):undefined
+  if(choices===null){app.quit();return}
   const chat=new Chat(join(app.getPath('userData'),'chat.sqlite'))
+  if(choices){
+    chat.disableMicrophone(!choices.mic)
+    chat.mute(!choices.voice)
+  }
   router.init(join(app.getPath('userData'),'models.sqlite'))
   const skills=chat.skills((messages,signal)=>router.run('chat',model=>
     chatCompletion(model,{messages,options:{num_ctx:8192,num_predict:512}},signal),signal))
@@ -488,7 +498,7 @@ else app.whenReady().then(()=>{
     else if(mic==='push'){resetAudio();contents.send('visit-expired')}
     silence()
     desktop.act({action:'stop'})
-  },()=>microphone('off'))
+  },()=>microphone('off'),()=>{void guide(true).catch(()=>{})})
   handle('display',mode=>{if(['full','float','hide'].includes(mode)||(mode==='wake'&&mic==='wake'))display(mode)})
   checkRoutines()
 })

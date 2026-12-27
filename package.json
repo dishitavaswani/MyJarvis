@@ -3,7 +3,7 @@
   "productName": "MyJarvis",
   "description": "Local desktop assistant and project workspace",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "main": "dist/main.cjs",
   "scripts": {
     "release": "npm run build && electron-builder --win nsis --x64 --publish never",
@@ -20,7 +20,7 @@
     "asar": false,
     "npmRebuild": false,
     "files": [
-      "dist/main.cjs", "dist/preload.cjs", "dist/app.js", "dist/app.css", "dist/index.html",
+      "dist/main.cjs", "dist/preload.cjs", "dist/guide.cjs", "dist/setup.html", "dist/app.js", "dist/app.css", "dist/index.html",
       "tracker/index.html", "tracker/app.js", "tracker/styles.css", "tracker/server.mjs",
       {"from":"node_modules/@esbuild/win32-x64","to":"offline/@esbuild/win32-x64","filter":["esbuild.exe"]},
       {"from":"node_modules/lodash","to":"offline/lodash","filter":["lodash.min.js","package.json","LICENSE"]},
@@ -29,7 +29,7 @@
     ],
     "win": {"target": "nsis", "signAndEditExecutable": false},
     "nsis": {"oneClick": false, "perMachine": false, "allowElevation": false,
-      "runAfterFinish": false, "createDesktopShortcut": false, "artifactName": "MyJarvis-Setup.exe"}
+      "runAfterFinish": true, "createDesktopShortcut": false, "artifactName": "MyJarvis-Setup.exe"}
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

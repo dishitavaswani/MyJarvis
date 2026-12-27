@@ -42,9 +42,9 @@ function icon(){
   return nativeImage.createFromBitmap(pixels,{width:32,height:32})
 }
 
-export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void,onMicOff?:()=>void){
+export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void,onMicOff?:()=>void,onSetup?:()=>void){
   const tray=new Tray(icon())
-  const shortcut='Control+Alt+J'
+  const shortcut=app.commandLine.hasSwitch('user-data-dir')&&process.argv.includes('--alternate-shortcut')?'Control+Alt+Shift+J':'Control+Alt+J'
   const login=startup(join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','Startup','MyJarvis.lnk'),process.execPath)
   let floating=false,loaded=false,quitting=false,maximized=false
   let bounds=win.getBounds()
@@ -109,6 +109,7 @@ export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void,onMicOf
         }catch{dialog.showErrorBox('Startup unavailable','Check the MyJarvis shortcut and backup in your Startup folder.')}
         menu()
       }},
+      {label:'Check setup and models',click:onSetup},
       {label:'Quit MyJarvis',click:()=>app.quit()}
     ]))
   }

@@ -120,3 +120,7 @@ Microphone settings sit above the composer in full and floating views. Explain s
 ## Phase 18 style and friends
 
 Personalize in Main chat offers Cinematic, Direct and Warm tones. Keep the same honest recommendations and permission controls across styles. Explain the purpose of the enrollment phrase and ask for explicit consent before capture. Show separate controls for each sample and saving. Default to greeting only. Make offline Q&A an explicit per-person choice and confirm removal. Cover the workspace during a supervised visit, keep End visit available and use a neutral greeting when uncertain.
+
+## Phase 21 setup
+
+Use a single dark, keyboard-accessible checklist. Put the local hardware summary first, tool and model requirements next, then optional voice and startup settings. Display the purpose and current status of each tool. Confirm every installation using a native prompt with Cancel selected. Keep a visible status line during detection and allow refresh after an error. The tray can reopen the checklist without showing first-run preferences.

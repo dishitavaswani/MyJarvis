@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Set up MyJarvis</title>
+<style>
+[hidden]{display:none}body{background:#0c0c0b;color:#f4f1eb;margin:24px auto;width:min(90%,720px);font:15px/1.45 "Segoe UI",sans-serif}
+h1{font-size:28px;margin:0}p,small{color:#bfbcb5;margin:6px 0 12px}
+article,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid #302f2c}
+article b{width:165px}article span{color:#c8c5bc;font-size:14px;flex:1;overflow-wrap:anywhere}
+button{font:inherit;background:#242421;color:inherit;border:1px solid #504e48;border-radius:8px;padding:5px 12px}
+button:disabled{opacity:.55}button:enabled:hover{cursor:pointer;border-color:white}
+#finish{margin-left:auto;background:#ece5d8;color:#111}label{display:inline-block;margin:12px 12px 12px 0}
+#status{min-height:24px;color:#ece5d8;position:sticky;bottom:0;background:#0c0c0b;padding:8px 0}
+</style></head>
+<body><h1>Set up Jarvis</h1>
+<p id="hardware"></p>
+<p>Start with Ollama and one chat model. Other tools are optional. Downloads require confirmation. You can finish offline and return from the tray.</p>
+<main></main>
+<label><input id="voice" type="checkbox"> Spoken replies</label>
+<label><input id="mic" type="checkbox"> Hold F8 to talk</label>
+<label><input id="login" type="checkbox"> Start in tray at sign-in</label>
+<footer><button id="scan">Refresh</button><button id="test" disabled>Test local reply</button><button id="finish">Open Jarvis</button></footer>
+<div id="status" role="status"></div></body></html>

@@ -40,3 +40,7 @@ The [delivery plan](Phases.md) defines exit checks. The owner will judge accepta
 - R13. Support Windows sign-in, tray, full app, floating shortcut and low-resource idle. Retain push-to-talk, optional local wake word off by default, natural follow-ups, interruption and microphone disablement. Adapt tone and challenge decisions honestly. Recognize consenting friends for greetings and individual access only. Keep one personal workspace.
 
 Defer mobile access, cloud scheduling, multiple PCs, optional cloud models and approval-based self-improvement. Keep the broad visual redesign behind functional work.
+
+## Phase 21 invite-only setup
+
+An invited tester can install a separate personal copy without access to the source repository. New profiles can inspect requirements, choose local models, approve individual downloads, test a response and opt into spoken replies, push-to-talk and sign-in startup. Opening the app offline remains possible. Existing users keep their choices. Private Google Drive is for owner-approved file delivery only. This does not add shared accounts, multi-PC synchronization or remote revocation of installed software.

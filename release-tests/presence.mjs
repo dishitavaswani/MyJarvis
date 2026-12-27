@@ -10,7 +10,7 @@ test('Quiet launch, summon, compact chat, idle polling, close and explicit quit'
   mkdirSync('.test-run',{recursive:true})
   const profile=mkdtempSync(resolve('.test-run','tray-'))
   const executablePath=process.env.MYJARVIS_TEST_EXE
-  const launching=electron.launch({executablePath,args:['--user-data-dir='+profile,'--tray',...(executablePath?[]:['.'])]})
+  const launching=electron.launch({executablePath,args:['--user-data-dir='+profile,'--tray','--alternate-shortcut',...(executablePath?[]:['.'])]})
   let hiddenPid
   if(executablePath){
     // Packaged Playwright waits for navigation. Inspect Windows before the first page is requested.
@@ -34,7 +34,7 @@ test('Quiet launch, summon, compact chat, idle polling, close and explicit quit'
     console.log('Quiet launch ready')
     const state=()=>app.evaluate(({BrowserWindow,globalShortcut})=>{
       const [w]=BrowserWindow.getAllWindows()
-      return [w.isVisible(),w.isAlwaysOnTop(),globalShortcut.isRegistered('Control+Alt+J')]
+      return [w.isVisible(),w.isAlwaysOnTop(),globalShortcut.isRegistered('Control+Alt+Shift+J')]
     })
     if(executablePath){
       assert.equal(pid,hiddenPid)
