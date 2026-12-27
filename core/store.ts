@@ -24,6 +24,7 @@ export class Chat {
     this.transaction(()=>{
       this.db.exec(`
         CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, role TEXT, content TEXT, time INTEGER);
+        CREATE TABLE IF NOT EXISTS manual_wake(id INTEGER PRIMARY KEY, enabled INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS microphone(id INTEGER PRIMARY KEY, disabled INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY, draft TEXT, muted INTEGER);
         INSERT OR IGNORE INTO settings VALUES(1,'',0);
@@ -91,6 +92,12 @@ export class Chat {
   save(scope:number,text:string){
     this.check(scope)
     this.db.prepare('UPDATE chats SET draft=? WHERE id=?').run(text,scope)
+  }
+  manualWake(){
+    return this.db.prepare('SELECT enabled FROM manual_wake WHERE id=1').get()?.enabled===1
+  }
+  setManualWake(enabled:boolean){
+    this.db.prepare('INSERT OR REPLACE INTO manual_wake VALUES(1,?)').run(Number(enabled))
   }
   microphoneDisabled(){
     return Boolean(this.db.prepare('SELECT disabled FROM microphone WHERE id=1').get()?.disabled)

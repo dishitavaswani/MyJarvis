@@ -2,6 +2,12 @@
 
 MyJarvis is a Windows desktop assistant for local conversations, voice control, research and supervised software development.
 
+## Phase 22.7 manual launch and wake phrase
+
+Choose **Main chat → Microphone settings → Listen when I open Jarvis** to remember this mode on this PC. Leave **Start this build in tray at sign-in** unchecked. Open Jarvis with an empty Main draft and say **Hey Jarvis, what time is it?** in one utterance. Include **Hey Jarvis** on every hands-free request, even immediately after a reply.
+
+Nearby speech is processed locally to detect the phrase. Anyone nearby can use it. Closing the window hides Jarvis in the tray and listening can continue. Select **Quit MyJarvis** to exit. Choose **Use push-to-talk only** or **Disable microphone** to clear the preference. The separate session option allows 12-second follow-ups and replaces the remembered setting.
+
 ## Phase 22.6 faster neural follow-ups
 
 In the 2.2.6 preview, open **Main chat > Personalize > Offline voice**. Choose **Kokoro - George (UK)** or **Kokoro - Fable (UK)**, then unmute and select **Preview voice**. Try George first for a measured British delivery. Select System default to return to Windows speech. The voice change applies to the current profile only.

@@ -1,4 +1,4 @@
-export type MicMode='off'|'push'|'wake'
+export type MicMode='off'|'push'|'wake'|'strict'
 export const followMs=12000
 
 export function voiceIntent(text:string,follow:boolean,busy:boolean){

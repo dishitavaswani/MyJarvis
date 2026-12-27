@@ -262,3 +262,7 @@ Add two optional Kokoro voices to the same local selector. Start one isolated Py
 ## Phase 22.6 - Reuse the neural worker
 
 Keep a single Kokoro process per desktop session while conversations are active. Serialize newline-delimited requests with one outstanding playback. Clear each completion callback before accepting another request. Ignore stale process events by child identity. Start a 30-second release timer after each completed turn, independent of the microphone timer. Maintain the 45-second generation and playback limit and the existing one-shot Windows path. See [worker lifecycle](NeuralSpeech.md).
+
+## Phase 22.7 manual wake
+
+SQLite stores a local manual_wake opt-in. The first microphone query consumes launch eligibility. A visible Main window, available microphone, empty draft and normal launch are required. Main rejects unprefixed strict speech even if the renderer requests a follow-up. Lock and suspend end listening.

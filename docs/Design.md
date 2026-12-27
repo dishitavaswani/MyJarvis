@@ -142,3 +142,7 @@ In Main chat, Personalize pairs Reply style with Windows voice and Preview voice
 ## Phase 22.5 - Optional neural speech
 
 Personalize groups Windows and available Kokoro voices in Offline voice. Show a latency and fallback note for neural choices. The same mute, stop, preview and follow-up controls apply. No voice change occurs on upgrade.
+
+## Phase 22.7 manual wake
+
+Separate the remembered manual-launch choice from session-only follow-ups. Return directly to the wake prompt after strict replies. Keep push-to-talk available to clear the preference even after a lock.

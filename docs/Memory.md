@@ -277,3 +277,7 @@ Owner approved two local downloads with a 500 MB cap. Verified the Kokoro pack (
 The separate 2.2.6 preview reuses the selected Kokoro engine for 30 seconds between turns. No downloads or changes to the installed application, default voice or microphone timing. The 72-test suite, two additional worker lifecycle tests and 14 release checks passed. Verified low-memory release, stale callbacks, cancellation, mute, Windows recovery and idle expiry.
 
 One packaged worker completed four silent synthesis turns in 3231, 1133, 1099 and 1099 ms. Idle release observed at 30074 ms. [Benchmark details](LocalBenchmarks.md). The fixed response isolates synthesis from actual model response time. Physical speaker playback and real-room performance remain unmeasured.
+
+## Phase 22.7 manual wake
+
+Owner selected manual launch with the wake phrase on every hands-free request. Preserved session-only follow-ups as a separate option. All 74 automated and 14 packaged checks passed, including synthetic strict wake, ignored unprefixed follow-up, relaunch and opt-out. Verified 230 installed build files against the preview, backed up the previous installation and profile, and confirmed all four databases retained their records. Moved both startup shortcut copies to backup. Windows reported no remaining MyJarvis startup entries. Left the app closed. No reboot or live microphone retest of strict mode. Next live check is a manual launch and two separately prefixed questions.

@@ -60,3 +60,7 @@ Let the owner choose and audition available local English Windows voices. Apply 
 ## Phase 22.5 - Optional neural speech
 
 Optional local British English neural replies with George and Fable. Keep Windows voices as default and fallback. Never require a new account or network for synthesis. Keep neural assets outside the app and installer. No custom voice cloning.
+
+## Phase 22.7 manual wake
+
+Allow explicit opt-in to listen on manual open only. Require Hey Jarvis for every hands-free request in this mode. Retain push-to-talk as the default for new profiles.

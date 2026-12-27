@@ -146,7 +146,7 @@ function App(){
         if(!interrupted.current)setChat(previous=>({...previous,draft:previous.draft||chat.draft}))
         return
       }
-      if(spoken&&!interrupted.current)setFollowing(true)
+      if(spoken&&!interrupted.current)setFollowing(mic==='wake')
       setChat(previous=>({...previous,messages}))
       setProjects(await api.projects())
       refresh()
@@ -228,7 +228,7 @@ function App(){
     return ()=>clearTimeout(timer)
   },[following,speaking,idle,mic,chat.draft,awake,decoding])
   useEffect(()=>{
-    if(mic!=='wake'||pushActive||hasDraft||chat.scope!==1)return
+    if((mic!=='wake'&&mic!=='strict')||pushActive||hasDraft||chat.scope!==1)return
     let closed=false
     const version=generation.current
     const valid=()=>!closed&&version===generation.current
@@ -249,14 +249,14 @@ function App(){
         if(intent.action==='stop'||intent.action==='disable'){setFollowing(false);return}
         if(intent.action==='pause'){
           followDeadline.current=0
-          setFollowing(true)
+          setFollowing(mic==='wake')
           return
         }
         if(occupiedNow())return
         if(before.following&&!current.current.following)return
         await api.display('wake')
         if(!allowed()||current.current.phase)return
-        if(intent.action==='ready')setFollowing(true)
+        if(intent.action==='ready')setFollowing(mic==='wake')
         else void current.current.send(intent.question)
       }catch{
         if(valid())setError('Voice recognition failed. Check the local Whisper setup.')
@@ -313,18 +313,20 @@ function App(){
         })}
       </svg>}
       <div className="voiceBar" data-capture={phase==='Listening'||listening}>
-        <div role="status">{error||phase||(speaking?'Speaking':mic==='wake'&&hasDraft?'Voice paused for draft':listening?(decoding?'Recognizing speech…':following?'Listening for follow-up':'Listening for “Hey Jarvis”'):'')}</div>
+        <div role="status">{error||phase||(speaking?'Speaking':(mic==='wake'||mic==='strict')&&hasDraft?'Voice paused for draft':listening?(decoding?'Recognizing speech…':following?'Listening for follow-up':'Listening for “Hey Jarvis”'):'')}</div>
         {following&&<button onClick={()=>setFollowing(false)}>End</button>}
         <button aria-label="Microphone settings" onClick={()=>{setFollowing(false);settings.current?.showModal()}}>
-          {mic==='off'?'Mic off':mic==='wake'?'Hands-free':'F8 · Mic'}
+          {mic==='off'?'Mic off':(mic==='wake'||mic==='strict')?'Hands-free':'F8 · Mic'}
         </button>
       </div>
       <dialog ref={settings} aria-label="Microphone controls">
         <div className="dialogTitle"><h2>Microphone</h2><button onClick={()=>settings.current?.close()}>Close</button></div>
         <p>Hold F8 to dictate and review before sending. Mute controls speech output separately.</p>
-        <button disabled={mic==='push'} onClick={()=>void chooseMic('push')}>Use push-to-talk only</button>
+        <button onClick={()=>void chooseMic('push')}>Use push-to-talk only</button>
         <p>Hands-free uses local Whisper on nearby speech, including in the tray. Anyone nearby can speak. Say “Hey Jarvis” followed by a question. Recognized requests go straight to Main chat and are saved there. No audio is saved.</p>
-        <p>After a reply, speak within 12 seconds without repeating the wake phrase. Say “Hey Jarvis, wait” to interrupt and continue, “Hey Jarvis, stop” to end the turn or “Hey Jarvis, stop listening” to disable the mic.</p>
+        <p>Manual launch remembers your choice. Start every request with “Hey Jarvis”. Choose push-to-talk only to forget this setting.</p>
+        <button disabled={mic==='strict'||chat.scope!==1||!idle} onClick={()=>void chooseMic('strict')}>Listen when I open Jarvis</button>
+        <p>Session only replaces that preference. After a reply, speak within 12 seconds without repeating the wake phrase. Say “Hey Jarvis, wait” to interrupt and continue, “Hey Jarvis, stop” to end the turn or “Hey Jarvis, stop listening” to disable the mic.</p>
         <button disabled={mic==='wake'||chat.scope!==1||!idle} onClick={()=>void chooseMic('wake')}>Enable Hey Jarvis for this session</button>
         <button disabled={mic==='off'} onClick={()=>void chooseMic('off')}>Disable microphone</button>
       </dialog>

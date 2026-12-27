@@ -74,3 +74,7 @@ Reuse Kokoro for short exchanges without extending microphone permissions. Measu
 ## Deferred work
 
 Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and self-improvement require later scope review.
+
+## Phase 22.7 manual wake
+
+Check manual relaunch, rejection of a follow-up without the phrase, preference removal and existing session behavior using disposable profiles. Verify the local startup shortcut is absent after applying the owner preference.

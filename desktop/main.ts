@@ -60,24 +60,28 @@ else app.whenReady().then(async()=>{
     webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   const contents=win.webContents
   let mic:MicMode=chat.microphoneDisabled()||!voiceRuntime()?'off':'push'
+  let armOnOpen=chat.manualWake()&&!process.argv.includes('--tray')
+  function handsFree(){return mic==='wake'||mic==='strict'}
   let recognition=new AbortController()
   function resetAudio(){
     recognition.abort()
     recognition=new AbortController()
   }
   function microphone(mode:MicMode){
-    if(!['off','push','wake'].includes(mode))throw Error('Unknown microphone setting')
+    if(!['off','push','wake','strict'].includes(mode))throw Error('Unknown microphone setting')
     if(mode!=='off'&&!voiceRuntime())throw Error('Visual C++ x64 required')
-    if(mode==='wake'&&(scope!==1||!win.isVisible()))throw Error('Open Main chat')
+    if((mode==='wake'||mode==='strict')&&(scope!==1||!win.isVisible()))throw Error('Open Main chat')
     if(visiting)expireVisit()
     else resetAudio()
+    if(mode==='off')chat.setManualWake(false)
     mic=mode
-    display(mic==='wake'?'listening':'standby')
+    display(handsFree()?'listening':'standby')
     if(!contents.isDestroyed()&&contents.getURL()===origin)contents.send('mic-mode',mode)
     chat.disableMicrophone(mode==='off')
     return mic
   }
   function endListening(){
+    armOnOpen=false
     if(!closing&&mic!=='off'){
       microphone(voiceRuntime()?'push':'off')
       if(!visiting&&!contents.isDestroyed())contents.send('visit-expired')
@@ -86,7 +90,7 @@ else app.whenReady().then(async()=>{
   powerMonitor.on('lock-screen',()=>{stop();endListening()})
   powerMonitor.on('suspend',()=>{stop();endListening()})
   contents.on('did-start-loading',()=>{
-    if(mic==='wake')endListening()
+    if(handsFree())endListening()
     resetAudio()
     visiting=false
     guestId=undefined
@@ -128,7 +132,7 @@ else app.whenReady().then(async()=>{
     silence()
     connections.cancel()
     desktop.close()
-    if(mic==='wake')endListening()
+    if(handsFree())endListening()
     resetAudio()
     scope=id
     folder=''
@@ -428,13 +432,23 @@ else app.whenReady().then(async()=>{
     if(!chat.isMuted())speak(result.text,()=>{},undefined,{style:personal.style(),voice:personal.speaker(),mood:'conversation'})
     return result
   })
-  handle('microphone',value=>value===undefined?mic:microphone(value))
+  handle('microphone',value=>{
+    const arm=armOnOpen
+    armOnOpen=false
+    if(value===undefined){
+      if(arm&&mic==='push'&&scope===1&&win.isVisible()&&!chat.load(1).draft)return microphone('strict')
+      return mic
+    }
+    const mode=microphone(value)
+    if(mode!=='off')chat.setManualWake(mode==='strict')
+    return mode
+  })
   handle('hear',async({pcm,follow,occupied})=>{
-    if(mic!=='wake'||scope!==1)throw Error('Wake mode unavailable')
+    if(!handsFree()||scope!==1)throw Error('Wake mode unavailable')
     const {signal}=recognition
     const text=await transcribe(pcm,signal)
     signal.throwIfAborted()
-    const intent=voiceIntent(text,follow===true,busy||occupied===true)
+    const intent=voiceIntent(text,mic==='wake'&&follow===true,busy||occupied===true)
     if(intent?.action==='disable')microphone('off')
     if(intent?.action==='stop'||intent?.action==='disable'||intent?.action==='pause')stop()
     return intent
@@ -456,7 +470,7 @@ else app.whenReady().then(async()=>{
     const spoken=typeof request!=='string'
     const question=spoken?request?.spoken:request
     validate(question)
-    if(spoken&&(mic!=='wake'||scope!==1||question.trim().startsWith('/')||chat.load(scope).draft))
+    if(spoken&&(!handsFree()||scope!==1||question.trim().startsWith('/')||chat.load(scope).draft))
       throw Error('Voice turn unavailable')
     if(!question.trim()||busy) throw Error('Unavailable')
     busy=true
@@ -530,7 +544,7 @@ else app.whenReady().then(async()=>{
     silence()
     desktop.act({action:'stop'})
   },()=>microphone('off'),()=>{void guide(true).catch(()=>{})})
-  handle('display',mode=>{if(['full','float','hide'].includes(mode)||(mode==='wake'&&mic==='wake'))display(mode)})
+  handle('display',mode=>{if(['full','float','hide'].includes(mode)||(mode==='wake'&&handsFree()))display(mode)})
   checkRoutines()
 })
 app.on('window-all-closed',()=>app.quit())
