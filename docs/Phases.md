@@ -67,6 +67,10 @@ Use existing local Windows voices and adapt sentence delivery to reply style and
 
 Use the approved Kokoro v1.0 pack and sherpa-onnx Windows CPU runtime only. Verify archive integrity, local synthesis, voice selection, preview, interruption, Windows fallback and regression checks. Exclude model redistribution and changes to the installed application.
 
+## Phase 22.6 - Warm neural speech
+
+Reuse Kokoro for short exchanges without extending microphone permissions. Measure cold and subsequent synthesis with identical briefs. Verify idle release, low-memory behavior, cancellation, mute, stale worker isolation and Windows fallback. No model downloads or installed-app upgrade.
+
 ## Deferred work
 
 Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and self-improvement require later scope review.

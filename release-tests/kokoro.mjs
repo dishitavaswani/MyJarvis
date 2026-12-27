@@ -37,7 +37,7 @@ test('George and Fable synthesize different 24 kHz speech offline',{timeout:9000
   assert.notDeepEqual(waves[0],waves[1])
 })
 
-test('Packaged neural preview, stop and Windows recovery',{timeout:65000},async()=>{
+test('Packaged Kokoro reuse, idle release, cancellation and Windows recovery',{timeout:150000},async()=>{
   const app=await electron.launch({executablePath:process.env.MYJARVIS_TEST_EXE,args:['--user-data-dir='+join(root,'profile')]})
   try{
     const page=await app.firstWindow()
@@ -46,20 +46,28 @@ test('Packaged neural preview, stop and Windows recovery',{timeout:65000},async(
       const cp=process.getBuiltinModule('node:child_process')
       const start=cp.spawn
       globalThis.runs=[]
+      const original=globalThis.fetch
+      globalThis.fetch=(url,options)=>String(url).endsWith('/chat')?
+        Promise.resolve(Response.json({message:{content:'The build is ready, would you like to try it now?'}})):original(url,options)
       cp.spawn=(exe,args,options)=>{
         const neural=args.some(a=>a.endsWith('kokoro.py'))
         const windows=args.at(-1).includes('$v.SpeakSsml(')
         if(!neural&&!windows)return start(exe,args,options)
-        const record={neural,bytes:0,done:false}
+        const record={neural,completed:[],done:false}
         globalThis.runs.push(record)
         if(neural){
-          args=globalThis.fail?['-I','-c','raise SystemExit(2)']:[...args,'--sample']
+          args=globalThis.fail?['-I','-c','raise SystemExit(2)']:[...args,'--silent']
           options={...options,stdio:['pipe','pipe','ignore']}
         }else{
           args=[...args.slice(0,-1),args.at(-1).replace('$data=ConvertFrom-Json','$v.SetOutputToNull(); $data=ConvertFrom-Json')]
         }
         const child=start(exe,args,options)
-        child.stdout?.on('data',chunk=>{record.bytes+=chunk.length})
+        if(neural){
+          const startTime=Date.now()
+          process.getBuiltinModule('node:readline').createInterface({input:child.stdout}).on('line',line=>{
+            if(line.startsWith('done '))record.completed.push({bytes:Number(line.slice(5)),elapsed:Date.now()-startTime})
+          })
+        }
         child.on('close',code=>Object.assign(record,{code,done:true}))
         return child
       }
@@ -78,19 +86,42 @@ test('Packaged neural preview, stop and Windows recovery',{timeout:65000},async(
     assert.equal(prefs.selected,name)
     assert.ok(prefs.names.includes('Kokoro - Fable (UK)'))
     const preview=()=>page.evaluate(()=>window.jarvis.previewVoice())
-    await preview()
-    const first=await wait(0)
-    assert.ok(first.neural&&first.bytes>48000&&first.code===0)
+    const times=[]
+    for(let i=0;i<4;i++){
+      const start=performance.now()
+      await page.evaluate(()=>window.jarvis.ask('Is the build ready?'))
+      for(let n=0;n<400;n++){
+        if((await calls())[0]?.completed.length===i+1)break
+        await delay(50)
+      }
+      const records=await calls()
+      assert.equal(records.length,1)
+      assert.equal(records[0].completed.length,i+1)
+      assert.ok(records[0].completed[i].bytes>48000)
+      assert.equal(records[0].done,false)
+      times.push(Math.round(performance.now()-start))
+    }
+    console.log('Kokoro first and subsequent silent turns (ms)',times)
+    const idleStart=performance.now()
+    await delay(28000)
+    assert.equal((await calls())[0].done,false)
+    await wait(0)
+    console.log('Worker released after idle (ms)',Math.round(performance.now()-idleStart))
     await preview()
     await page.evaluate(()=>window.jarvis.stop())
     await wait(1)
     await delay(150)
     assert.equal((await calls()).length,2)
+    await preview()
+    await page.evaluate(()=>window.jarvis.mute(true))
+    await wait(2)
+    await page.evaluate(()=>window.jarvis.mute(false))
+    assert.equal((await calls()).length,3)
     await app.evaluate(()=>{globalThis.fail=true})
     await preview()
-    const recovery=await wait(3)
+    const recovery=await wait(4)
     assert.equal(recovery.neural,false)
     assert.equal(recovery.code,0)
-    assert.equal((await calls()).length,4)
+    assert.equal((await calls()).length,5)
   }finally{await app.close()}
 })

@@ -1,4 +1,4 @@
-"""Isolated offline Kokoro worker. The only input is one JSON brief on stdin."""
+"""Isolated offline Kokoro worker. Accept one JSON brief per line on stdin."""
 import ctypes as c
 import hashlib
 import io
@@ -87,15 +87,33 @@ def render(dll, handle, request):
     finally:
         dll.SherpaOnnxDestroyOfflineTtsGeneratedAudio(audio)
 
+def play_one(dll, handle, line, silent):
+    # Keep each request and its PCM local to this call, never in the waiting loop.
+    wav = render(dll, handle, json.loads(line))
+    if not silent:
+        winsound.PlaySound(wav, winsound.SND_MEMORY | winsound.SND_NODEFAULT)
+    return len(wav)
+
+
+def serve(dll, handle, silent):
+    while True:
+        line = sys.stdin.buffer.readline(16385)
+        if not line:
+            return
+        if len(line) > 16384 or not line.endswith(b"\n"):
+            raise ValueError("Invalid speech frame")
+        size = play_one(dll, handle, line, silent)
+        del line
+        print("done", size, flush=True)
+
+
 if __name__ == "__main__":
     dll, handle = engine()
-    if sys.argv[1:] == ["--sample"]:
-        print("ready", file=sys.stderr, flush=True)
     try:
-        wav = render(dll, handle, json.load(sys.stdin.buffer))
+        if sys.argv[1:] == ["--sample"]:
+            print("ready", file=sys.stderr, flush=True)
+            sys.stdout.buffer.write(render(dll, handle, json.load(sys.stdin.buffer)))
+        else:
+            serve(dll, handle, sys.argv[1:] == ["--silent"])
     finally:
         dll.SherpaOnnxDestroyOfflineTts(handle)
-    if sys.argv[1:] == ["--sample"]:
-        sys.stdout.buffer.write(wav)
-    else:
-        winsound.PlaySound(wav, winsound.SND_MEMORY | winsound.SND_NODEFAULT)

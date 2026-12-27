@@ -258,3 +258,7 @@ A shared text classifier guides wording and speech without analyzing acoustic em
 ## Phase 22.5 - Optional neural speech
 
 Add two optional Kokoro voices to the same local selector. Start one isolated Python worker during generation when selected and memory permits. Send a short plain text brief, speed and a fixed speaker ID via standard input. Use the pinned x64 sherpa-onnx C API. Generate 24 kHz mono audio and play from memory. On worker failure retry once with the system voice. Clear state before killing the process on Stop so cancellation never triggers fallback. See [Neural speech](NeuralSpeech.md).
+
+## Phase 22.6 - Reuse the neural worker
+
+Keep a single Kokoro process per desktop session while conversations are active. Serialize newline-delimited requests with one outstanding playback. Clear each completion callback before accepting another request. Ignore stale process events by child identity. Start a 30-second release timer after each completed turn, independent of the microphone timer. Maintain the 45-second generation and playback limit and the existing one-shot Windows path. See [worker lifecycle](NeuralSpeech.md).

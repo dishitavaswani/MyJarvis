@@ -4,6 +4,7 @@ import {execFile,spawn, type ChildProcess} from 'node:child_process'
 import {join} from 'node:path'
 import {existsSync} from 'node:fs'
 import {freemem} from 'node:os'
+import {createInterface} from 'node:readline'
 
 const neuralVoices=new Map([['Kokoro - George (UK)',26],['Kokoro - Fable (UK)',25]])
 const worker=join(__dirname,'../workers/kokoro.py')
@@ -26,6 +27,7 @@ export function installedSpeakers(){
   })
 }
 
+const warmMs=30000
 let neural=false
 let speech:ChildProcess|undefined
 let finished:(()=>void)|undefined
@@ -40,22 +42,52 @@ export function silence(){
   done?.()
 }
 
-// Start one local process while the model works. Only the brief goes to stdin.
+// A new turn may reuse an idle engine, but must interrupt any active audio.
+export function beginTurn(){
+  if(!neural||failure||freemem()<3*2**30)silence()
+}
+
+function expireAfter(child:ChildProcess,ms:number){
+  clearTimeout(expiry)
+  expiry=setTimeout(()=>{if(speech===child)silence()},ms)
+}
+
+function canUseNeural(voice:string){
+  return neuralVoices.has(voice)&&freemem()>=3*2**30&&localNeuralVoices().includes(voice)
+}
+
 export function prepareSpeech(voice=''){
+  const useNeural=canUseNeural(voice)
+  if(useNeural&&neural&&speech&&!failure&&!speech.killed&&speech.exitCode===null){
+    expireAfter(speech,warmMs)
+    return
+  }
   silence()
   const command="$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Speech; $v=New-Object System.Speech.Synthesis.SpeechSynthesizer; [Console]::InputEncoding=[Text.Encoding]::UTF8; $null=ConvertFrom-Json '{}'; $data=ConvertFrom-Json -InputObject ([Console]::In.ReadToEnd()); if($data.voice){try{$v.SelectVoice($data.voice)}catch{}}; try{$v.SpeakSsml($data.ssml)}catch{$v.Speak($data.plain)}; $v.Dispose()"
-  neural=neuralVoices.has(voice)&&freemem()>=3*2**30&&localNeuralVoices().includes(voice)
-  const child=neural?spawn('python.exe',['-I','-B',worker],{windowsHide:true,stdio:['pipe','ignore','ignore']}):
+  neural=useNeural
+  const child=neural?spawn('python.exe',['-I','-B',worker],{windowsHide:true,stdio:['pipe','pipe','ignore']}):
     spawn(powershell,['-NoProfile','-NonInteractive','-Command',command],{windowsHide:true,stdio:['pipe','ignore','ignore']})
   speech=child
-  expiry=setTimeout(silence,15000)
+  expireAfter(child,neural?warmMs:15000)
+  if(neural){
+    const lines=createInterface({input:child.stdout!})
+    lines.on('line',line=>{
+      if(speech!==child||!failure)return
+      if(!/^done [1-9]\d*$/.test(line)){child.kill();return}
+      const done=finished
+      finished=failure=undefined
+      if(freemem()<3*2**30)silence()
+      else expireAfter(child,warmMs)
+      done?.()
+    })
+  }
   child.stdin.on('error',()=>{})
   function closed(error:boolean){
     if(speech!==child)return
     const done=finished,failed=failure
     clearTimeout(expiry)
     speech=finished=failure=undefined
-    if(error&&neural&&failed){failed();return}
+    if(neural&&failed){failed();return}
     done?.()
     if(error)failed?.()
   }
@@ -66,7 +98,7 @@ export function prepareSpeech(voice=''){
 export function speak(answer:string,failed:()=>void,done?:()=>void,delivery:Delivery={style:'Cinematic',voice:'',mood:'conversation'}){
   const brief=spokenLead(answer,true)!
   const sid=neuralVoices.get(delivery.voice)
-  if(!speech||failure||(!sid&&neural))prepareSpeech(delivery.voice)
+  if(!speech||failure||neural!==canUseNeural(delivery.voice))prepareSpeech(delivery.voice)
   clearTimeout(expiry)
   finished=done
   const plan=speechPlan(brief,delivery)
@@ -74,7 +106,9 @@ export function speak(answer:string,failed:()=>void,done?:()=>void,delivery:Deli
     failure=()=>speak(answer,failed,done,{...delivery,voice:''})
     const child=speech!
     expiry=setTimeout(()=>{if(speech===child)child.kill()},45000)
-    child.stdin!.end(JSON.stringify({plain:plan.plain,sid,speed:plan.speed}))
+    child.stdin!.write(JSON.stringify({plain:plan.plain,sid,speed:plan.speed})+'\n',err=>{
+      if(err&&speech===child)child.kill()
+    })
   }else{
     failure=failed
     speech!.stdin!.end(JSON.stringify({...plan,voice:sid?'':delivery.voice}))

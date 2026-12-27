@@ -15,7 +15,7 @@ import {connectCloud,QuotaError} from '../core/cloud'
 import {join,basename} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Chat} from '../core/store'
-import {localNeuralVoices,installedSpeakers,prepareSpeech,silence,speak,transcribe} from './voice'
+import {beginTurn,localNeuralVoices,installedSpeakers,prepareSpeech,silence,speak,transcribe} from './voice'
 
 const page=join(__dirname,'index.html')
 const origin=pathToFileURL(page).href
@@ -357,6 +357,7 @@ else app.whenReady().then(async()=>{
     if(visiting)throw Error('End guest visit first')
     if(name!==undefined){
       if(name!==''&&!names.includes(name))throw Error('Voice unavailable')
+      if(name!==personal.speaker())silence()
       personal.setSpeaker(name)
     }
     const saved=personal.speaker()
@@ -441,7 +442,7 @@ else app.whenReady().then(async()=>{
   handle('dictate',async pcm=>{
     if(mic==='off')throw Error('Microphone disabled')
     resetAudio()
-    silence()
+    beginTurn()
     const text=await transcribe(pcm,recognition.signal)
     if(!text)throw Error('No speech')
     return text
@@ -460,7 +461,7 @@ else app.whenReady().then(async()=>{
     if(!question.trim()||busy) throw Error('Unavailable')
     busy=true
     try{
-      silence()
+      beginTurn()
       if(!spoken)chat.save(scope,question)
       const plan=researchPlan(question)
       const controller=new AbortController()

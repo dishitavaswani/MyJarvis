@@ -19,8 +19,14 @@ Only the local adapter ships with the preview. No runtime DLLs, model assets, sy
 
 The local Python installation must support isolated mode, ctypes, hashlib.file_digest and Windows sound playback. The worker verifies each required file before use. [Speaker IDs](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/kokoro.html) are fixed at 26 for George and 25 for Fable. Only plain brief text goes to the neural engine. Style adjusts speed. Windows-specific pitch and break markup stays on the Windows path. Proper names and technical terms may be mispronounced by the English lexicon.
 
-The app uses Windows speech if required assets are missing, less than 3 GiB of RAM is free at preparation, or synthesis fails. A waiting process expires after 15 seconds. A neural turn is bounded to 45 seconds after submission. Stop and mute interrupt it. Playback uses memory only. No always-running speech service is added.
+The app uses Windows speech if required assets are missing, less than 3 GiB of RAM is free at preparation, or synthesis fails. The same Kokoro process handles sequential turns for up to 30 seconds of inactivity. Preparing a new neural turn or finishing playback restarts the idle timer. The 15-second preparation timeout still applies to Windows speech. A neural turn is bounded to 45 seconds after submission. Stop and mute interrupt it. Playback uses memory only. No always-running speech service is added.
+
+## Phase 22.6 conversation lifecycle
+
+Send one UTF-8 JSON line at a time. The worker verifies its assets and loads the model once at startup. It drops the brief and audio references before acknowledging completion. The response carries only a completion marker and the WAV byte count. No audio cache, listening service or new microphone access is involved. Follow-ups can reuse the idle worker, including during push-to-talk dictation. An interruption during active output still terminates the worker.
+
+The app rechecks memory when preparing, dispatching and completing speech. It does not poll memory while idle. Stop, mute, changing chats or voices, locking Windows, suspend and shutdown release the worker. A failed active synthesis falls back once. A cancelled one does not. Windows speech remains the default.
 
 ## Recheck
 
-With the approved assets present and MYJARVIS_TEST_EXE pointing to the separate preview, run `node --test release-tests/kokoro.mjs`. Tests save synthetic samples in an isolated test folder, route preview audio to memory and simulate a failed worker to check Windows recovery. No physical microphone or speaker is required.
+With the approved assets present and MYJARVIS_TEST_EXE pointing to the separate preview, run `node --test release-tests/kokoro.mjs`. Tests save synthetic samples in an isolated test folder, run four silent chat turns, check worker reuse and idle expiry, interrupt preview playback and simulate a failed worker to check Windows recovery. No physical microphone or speaker is required.

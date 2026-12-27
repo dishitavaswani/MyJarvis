@@ -166,7 +166,7 @@ function App(){
       interrupted.current=true
       draft(chat.draft)
     }
-    void api.stop()
+    if(thinking||speaking)void api.stop()
     setError('')
     setPhase('Opening microphone')
     const capture=record(meter)
@@ -213,7 +213,7 @@ function App(){
       window.removeEventListener('keyup',up)
       window.removeEventListener('blur',blur)
     }
-  },[phase,chat.draft,mic])
+  },[phase,chat.draft,mic,speaking])
   const pushActive=['Opening microphone','Listening','Transcribing'].includes(phase)
   const hasDraft=!!chat.draft
   const current=useRef({phase,speaking,following,chat,send})

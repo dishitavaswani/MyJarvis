@@ -93,3 +93,18 @@ The 2.2.5 test uses the same brief as Phase 22.4 with the British lexicon and Ci
 | Fable (25) | 1.963 s | 1.425 s | 3.40 s |
 
 Both 24 kHz samples transcribed to the expected words in local Whisper. One sample per voice is insufficient to rank their quality or speed conclusively. The packaged preview test captured actual neural output without speaker playback, interrupted a second request, and simulated a worker failure to verify one Windows fallback. It did not test acoustic echo or time to the first audible word. Windows speech remains the default for responsiveness. See [setup and reproducibility](NeuralSpeech.md).
+
+## Phase 22.6 - Kokoro reuse during an exchange
+
+The packaged 2.2.6 preview sent the same short reply to George four times through Main chat with a fixed chat response and real local synthesis. The test captures elapsed time from the chat request through the worker's completion signal, polling at 50 ms intervals. The worker generated WAVs in memory with physical playback disabled.
+
+| Turn | Elapsed |
+|---|---:|
+| First, including worker startup | 3,231 ms |
+| Second | 1,133 ms |
+| Third | 1,099 ms |
+| Fourth | 1,099 ms |
+
+One worker served all four requests. The median subsequent turn took 1,099 ms, about 66% less than the first. The test observed worker exit after 30,074 ms idle. This is one controlled run. It excludes microphone capture, Whisper, real chat generation and speaker playback. The first turn still pays model startup, which can overlap chat generation. Do not compare these numbers directly with end-to-end voice latency.
+
+With the approved runtime and model present, set MYJARVIS_TEST_EXE to the isolated preview and run `node --test release-tests/kokoro.mjs`. The test also checks stop, mute and one fallback on failure.

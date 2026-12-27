@@ -2,11 +2,13 @@
 
 MyJarvis is a Windows desktop assistant for local conversations, voice control, research and supervised software development.
 
-## Phase 22.5 optional neural speech
+## Phase 22.6 faster neural follow-ups
 
-In the 2.2.5 preview, open **Main chat > Personalize > Offline voice**. Choose **Kokoro - George (UK)** or **Kokoro - Fable (UK)**, then unmute and select **Preview voice**. Try George first for a measured British delivery. Select System default to return to Windows speech. The voice change applies to the current profile only.
+In the 2.2.6 preview, open **Main chat > Personalize > Offline voice**. Choose **Kokoro - George (UK)** or **Kokoro - Fable (UK)**, then unmute and select **Preview voice**. Try George first for a measured British delivery. Select System default to return to Windows speech. The voice change applies to the current profile only.
 
-Kokoro is optional and can take longer than Windows speech. It uses an independently installed pack on the owner's PC. The app does not download models. Cloning this repository or installing the preview does not supply neural voices. See [local components and checks](docs/NeuralSpeech.md).
+Kokoro stays loaded for 30 seconds after a reply so follow-ups can skip model startup. Stop, mute, switching chats or voices, locking Windows and quitting release the worker. The first reply after an idle period can still take longer than Windows speech. This does not change the microphone or the 12-second hands-free follow-up window.
+
+Kokoro is optional. It uses an independently installed pack on the owner's PC. The app does not download models. Cloning this repository or installing the preview does not supply neural voices. See [local components and checks](docs/NeuralSpeech.md).
 
 ## Phase 22.4 expressive speech
 
