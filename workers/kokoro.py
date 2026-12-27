@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import wave
@@ -49,6 +50,7 @@ def engine():
     verify(MODEL / "voices.bin", "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29")
     verify(MODEL / "tokens.txt", "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425")
     verify(MODEL / "lexicon-gb-en.txt", "c4cbb37316f62210dff52718a7afcaae24f50c032cc75ab47ae67b831d1049e7")
+    verify(MODEL / "lexicon-us-en.txt", "7daaab53a181be9885b853a8582bf1838186317e5dadacbcef9c426d6fa0da14")
     os.chdir(MODEL)
     with os.add_dll_directory(str(LIB)):
         dll = c.CDLL(str(LIB / "sherpa-onnx-c-api.dll"))
@@ -56,7 +58,7 @@ def engine():
     create.argtypes, create.restype = [c.POINTER(Config)], c.c_void_p
     config = Config(threads=3, provider=b"cpu", sentences=1, silence_scale=1.0)
     config.kokoro = Kokoro(b"model.onnx", b"voices.bin", b"tokens.txt", None,
-                           1.0, None, b"lexicon-gb-en.txt", None)
+                           1.0, None, b"lexicon-gb-en.txt,lexicon-us-en.txt", None)
     handle = create(c.byref(config))
     if not handle:
         raise RuntimeError("Speech unavailable")
@@ -79,11 +81,22 @@ def shorten_pauses(pcm, rate):
     return out
 
 
+def pronounce(text):
+    # British homophone for the missing past tense. Keep the transcript intact.
+    text = re.sub(r"\bpassed\b", "past", text, flags=re.I)
+    text = text.replace("\u2019", "'")
+    for suffix, expansion in [("'ve", " have"), ("'ll", " will"), ("'re", " are"), ("'m", " am")]:
+        text = re.sub(suffix + r"\b", expansion, text, flags=re.I)
+    text = re.sub(r"\b(here|there|it|that|what|who|where|how)'s\b", r"\1 is", text, flags=re.I)
+    return text
+
+
 def render(dll, handle, request):
     text, speaker, speed = request["plain"], request["sid"], request["speed"]
     if not 0 < len(text) <= 750 or speaker not in (25, 26) or not 0.8 <= speed <= 1.2:
         raise ValueError("Invalid speech request")
     if speaker == 25:  # Fable
+        text = pronounce(text)
         speed = min(1.2, speed * 1.08)
     generate = dll.SherpaOnnxOfflineTtsGenerate
     generate.argtypes = [c.c_void_p, c.c_char_p, c.c_int32, c.c_float]
@@ -111,6 +124,7 @@ def render(dll, handle, request):
 def play_one(dll, handle, line, silent):
     # Keep each request and its PCM local to this call, never in the waiting loop.
     wav = render(dll, handle, json.loads(line))
+    print('playing', flush=True)
     if not silent:
         winsound.PlaySound(wav, winsound.SND_MEMORY | winsound.SND_NODEFAULT)
     return len(wav)

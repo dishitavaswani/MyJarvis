@@ -23,10 +23,20 @@ The app uses Windows speech if required assets are missing, less than 3 GiB of R
 
 ## Phase 22.6 conversation lifecycle
 
-Send one UTF-8 JSON line at a time. The worker verifies its assets and loads the model once at startup. It drops the brief and audio references before acknowledging completion. The response carries only a completion marker and the WAV byte count. No audio cache, listening service or new microphone access is involved. Follow-ups can reuse the idle worker, including during push-to-talk dictation. An interruption during active output still terminates the worker.
+Send one UTF-8 JSON line at a time. The worker verifies its assets and loads the model once at startup. It drops the brief and audio references before acknowledging completion. The worker signals playback immediately before submitting audio to Windows, then sends completion and the WAV byte count. No audio cache, listening service or new microphone access is involved. Follow-ups can reuse the idle worker, including during push-to-talk dictation. An interruption during active output still terminates the worker.
 
 The app rechecks memory when preparing, dispatching and completing speech. It does not poll memory while idle. Stop, mute, changing chats or voices, locking Windows, suspend and shutdown release the worker. A failed active synthesis falls back once. A cancelled one does not. Windows speech remains the default.
 
 ## Recheck
 
 With the approved assets present and MYJARVIS_TEST_EXE pointing to the separate preview, run `node --test release-tests/kokoro.mjs`. Tests save synthetic samples in an isolated test folder, run four silent chat turns, check worker reuse and idle expiry, interrupt preview playback and simulate a failed worker to check Windows recovery. No physical microphone or speaker is required.
+
+## 2.2.9 Fable playback
+
+Verify both bundled English lexicons before loading them. Use the British pronunciation of the homophone "past" for "passed" and expand common contractions in speech only. Names, digits and other dictionary gaps can still be skipped. No additional download is required for the full voice pack.
+
+During typing, prepare Fable when the draft reaches three characters. On hands-free input, prepare after a recognized request or wake phrase, never on arbitrary room speech. Keep the existing memory guard and 30-second idle timeout. Spoken Fable turns hold back text until playback submission or a three-second timeout after the final answer. Typed chat streams immediately. This signal measures software timing, not speaker latency.
+
+Fable can read up to three complete short sentences within roughly 240 characters. Longer detail remains on screen. Keep the existing single-sentence limit of 180 characters and code and URL filtering. Stop cancels pending speech.
+
+Run release-tests/fable.mjs with MYJARVIS_TEST_EXE set to a separate Windows preview. The fixture supplies fixed replies with a fake microphone and a temporary profile. It checks playback order, text timing, dictionary warnings and cancellation. Set JARVIS_AUDIBLE_TEST=1 only for an approved speaker check. That mode plays two examples and omits the interruption trial.

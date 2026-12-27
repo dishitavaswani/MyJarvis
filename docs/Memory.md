@@ -287,3 +287,9 @@ Live 2.2.7 check passed after manual launch. The owner heard only the two prefix
 ## Fable pacing
 
 Owner chose the second preview. Applied the verified speech worker only after backup. Fable runs 8% faster within the speed cap and trims a quarter of internal quiet runs of at least 160 ms. Offline comparison measured 5.40 to 4.97 seconds for Fable and unchanged duration for George. All 74 automated checks and both Kokoro tests passed with the packaged preview after an initial missing executable timeout. The local lexicon skipped the word 'passed' in both previews. Pronunciation remains separate follow-up work.
+
+## 2.2.9 Fable playback
+
+Reproduced missing "passed" with the British lexicon and identified the one-sentence speech limit. Added the bundled fallback lexicon, speech-only pronunciation fixes, bounded complete-sentence playback, early preparation and a hands-free text gate. All 75 automated and 15 packaged checks passed. The owner confirmed both speaker samples, including the end of the three-sentence example. With other checks finished, the fixed-response trial measured 4496 ms cold for the long line and 549 ms warm for a shorter first sentence, with text returned 2 ms after the playback marker. This excludes live model latency. Other unknown tokens and cold startup remain limitations. No independent mid-audio hardware dropout reproduced.
+
+Backed up app and profile, installed 2.2.9, matched 230 preview files and verified all four databases, Fable, manual wake and no Windows startup entry. Left closed for manual launch. If further cutoffs recur, distinguish recognition, dictionary gaps, the brief length limit and audio device interruptions.

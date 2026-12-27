@@ -268,3 +268,7 @@ Keep a single Kokoro process per desktop session while conversations are active.
 SQLite stores a local manual_wake opt-in. The first microphone query consumes launch eligibility. A visible Main window, available microphone, empty draft and normal launch are required. Main rejects unprefixed strict speech even if the renderer requests a follow-up. Lock and suspend end listening.
 
 Fable alone scales the requested Kokoro speed by 1.08 up to 1.2. The worker checks 10 ms blocks and removes the middle quarter of internal quiet gaps lasting at least 160 ms before playback.
+
+## 2.2.9 Fable playback
+
+Fable prepares on draft input or a recognized request. Short answers queue complete sentences. A worker playback marker gates hands-free text for up to three seconds after answer completion. See [Neural speech](NeuralSpeech.md).

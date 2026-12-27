@@ -4,7 +4,7 @@ import {buildSync} from 'esbuild'
 import {createRequire} from 'node:module'
 
 buildSync({entryPoints:['core/delivery.ts'],bundle:true,platform:'node',outfile:'dist/delivery.cjs'})
-const {situation,spokenLead,speechPlan}=createRequire(import.meta.url)('../dist/delivery.cjs')
+const {situation,spokenLead,speechPlan,shortReply}=createRequire(import.meta.url)('../dist/delivery.cjs')
 
 test('Speak one complete sentence without reading Markdown, URLs or program listings',()=>{
   assert.equal(spokenLead('Dr. Patel recommends version 2.4',false),undefined)
@@ -27,4 +27,10 @@ test('Context and selected style control timing without user-controlled markup',
   const untrusted=plan('Direct','task','API & CPU: <audio src="https://example.org"/>')
   assert.match(untrusted.ssml,/A P I &amp; C P U/)
   assert.doesNotMatch(untrusted.ssml,/<audio|<voice/)
+})
+
+test('Short spoken answers keep complete sentences and exclude code and long detail',()=>{
+  assert.deepEqual(shortReply('Ready. All tests passed. Try it now! More details.'),['Ready.','All tests passed.','Try it now!'])
+  assert.deepEqual(shortReply('Dr. Patel checked version 2.4. Ready.\n~~~js\nsecret'),['Dr. Patel checked version 2.4.','Ready.'])
+  assert.deepEqual(shortReply('Ready. '+'x'.repeat(300)),['Ready.'])
 })

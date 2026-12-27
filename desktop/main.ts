@@ -15,7 +15,8 @@ import {connectCloud,QuotaError} from '../core/cloud'
 import {join,basename} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Chat} from '../core/store'
-import {beginTurn,localNeuralVoices,installedSpeakers,prepareSpeech,silence,speak,transcribe} from './voice'
+import {shortReply} from '../core/delivery'
+import {warmSpeech,beginTurn,localNeuralVoices,installedSpeakers,prepareSpeech,silence,speak,transcribe} from './voice'
 
 const page=join(__dirname,'index.html')
 const origin=pathToFileURL(page).href
@@ -344,7 +345,11 @@ else app.whenReady().then(async()=>{
     chat.revise(id,text)
     return chat.facts()
   })
-  handle('draft',text=>{validate(text); chat.save(scope,text)})
+  handle('draft',text=>{
+    validate(text)
+    chat.save(scope,text)
+    if(text.length===3&&!busy&&!chat.isMuted()&&win.isVisible())warmFable()
+  })
   handle('mute',value=>{
     if(typeof value!=='boolean') throw Error('Invalid mute')
     chat.mute(value)
@@ -443,12 +448,17 @@ else app.whenReady().then(async()=>{
     if(mode!=='off')chat.setManualWake(mode==='strict')
     return mode
   })
+  function warmFable(){
+    const voice=personal.speaker()
+    if(voice==='Kokoro - Fable (UK)')warmSpeech(voice)
+  }
   handle('hear',async({pcm,follow,occupied})=>{
     if(!handsFree()||scope!==1)throw Error('Wake mode unavailable')
     const {signal}=recognition
     const text=await transcribe(pcm,signal)
     signal.throwIfAborted()
     const intent=voiceIntent(text,mic==='wake'&&follow===true,busy||occupied===true)
+    if((intent?.action==='ask'||intent?.action==='ready')&&!chat.isMuted())warmFable()
     if(intent?.action==='disable')microphone('off')
     if(intent?.action==='stop'||intent?.action==='disable'||intent?.action==='pause')stop()
     return intent
@@ -484,16 +494,42 @@ else app.whenReady().then(async()=>{
       let voiced=false
       const style=personal.style()
       const delivery:Delivery={style,voice:personal.speaker(),mood:situation(question)}
-      function say(text:string){
-        if(voiced||signal.aborted||contents.isDestroyed()||!win.isVisible()||chat.isMuted())return
-        voiced=true
+      const fable=delivery.voice==='Kokoro - Fable (UK)'
+      let synced=!spoken||!fable||chat.isMuted()
+      let release!:()=>void
+      const started=new Promise<void>(resolve=>{release=()=>{synced=true;resolve()}})
+      let first='',running=false,cancelled=false
+      const pending:string[]=[]
+      function playNext(){
+        const line=pending.shift()
+        if(!line||cancelled||signal.aborted||contents.isDestroyed()||!win.isVisible()||chat.isMuted())return
+        running=true
         contents.send('speaking',true)
-        speak(text,()=>{if(!contents.isDestroyed())contents.send('speech-error')},
-          ()=>{if(!contents.isDestroyed())contents.send('speaking',false)},delivery)
+        speak(line,()=>{if(!contents.isDestroyed())contents.send('speech-error')},
+          stopped=>{
+            running=false
+            cancelled=!!stopped
+            release()
+            if(!cancelled&&pending.length)playNext()
+            if(!running&&!contents.isDestroyed())contents.send('speaking',false)
+          },delivery,release)
+      }
+      function say(text:string,final=false){
+        if(cancelled||signal.aborted||contents.isDestroyed()||!win.isVisible()||chat.isMuted())return
+        const parts=fable&&final?shortReply(text):[spokenLead(text,true)!]
+        if(voiced){
+          if(!final||!fable||parts[0]!==first)return
+          parts.shift()
+        }else{
+          voiced=true
+          first=parts[0]
+        }
+        pending.push(...parts)
+        if(!running)playNext()
       }
       function progress(text:string){
         signal.throwIfAborted()
-        if(!contents.isDestroyed())contents.send('progress',text)
+        if(synced&&!contents.isDestroyed())contents.send('progress',text)
       }
       let answer:string
       if(question.startsWith('/')){
@@ -530,7 +566,13 @@ else app.whenReady().then(async()=>{
         signal.throwIfAborted()
         chat.complete(scope,question,answer,exact?[]:sources)
       }
-      say(answer)
+      say(answer,true)
+      // Hands-free replies reveal text at audio onset, with a bounded fallback.
+      if(voiced&&!synced){
+        let timer:NodeJS.Timeout|undefined
+        await Promise.race([started,new Promise<void>(resolve=>{timer=setTimeout(resolve,3000)})])
+        clearTimeout(timer)
+      }
       return chat.load(scope).messages
     } catch(error){
       silence()

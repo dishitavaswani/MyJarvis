@@ -78,3 +78,7 @@ Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and s
 ## Phase 22.7 manual wake
 
 Check manual relaunch, rejection of a follow-up without the phrase, preference removal and existing session behavior using disposable profiles. Verify the local startup shortcut is absent after applying the owner preference.
+
+## 2.2.9 Fable playback
+
+Verify the original missing word, complete short replies, voice and text timing, Stop and mute, and packaged speech recovery. Confirm playback with the owner before updating the installed app.

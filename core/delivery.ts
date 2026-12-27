@@ -12,12 +12,32 @@ export type Delivery={style:Style,voice:string,mood:ReturnType<typeof situation>
 
 // Return only a complete first sentence while streaming. Do not read code or link destinations.
 export function spokenLead(answer:string,final:boolean){
-  const text=answer.slice(0,1600).split(/^\s*(?:\x60{3}|~~~)/m)[0]
+  const text=speechText(answer)
+  return firstSentence(text,final)
+}
+
+function speechText(answer:string){
+  return answer.slice(0,1600).split(/^\s*(?:\x60{3}|~~~)/m)[0]
     .replace(/\[([^\]\n]+)\]\([^)]+\)/g,'$1')
     .replace(/https?:\/\/\S+/gi,'the link on screen')
     .replace(/\x60[^\x60]*\x60/g,'the code on screen')
     .split('\x60')[0].replace(/^\s*(?:#{1,6}\s+|[-*]\s+|\d+\.\s+)/,'')
     .replace(/\*\*|__|~~/g,'').replace(/\s+/g,' ').trimStart()
+}
+
+export function shortReply(answer:string){
+  let text=speechText(answer).trim()
+  const parts:string[]=[]
+  while(text&&parts.length<3){
+    const sentence=firstSentence(text,true)!
+    if(!text.startsWith(sentence)||parts.join(' ').length+sentence.length>240)break
+    parts.push(sentence)
+    text=text.slice(sentence.length).trim()
+  }
+  return parts.length?parts:[brief('')]
+}
+
+function firstSentence(text:string,final:boolean){
   for(const match of text.matchAll(/[.!?]+["”’)]?(?=\s)/g)){
     const sentence=text.slice(0,match.index+match[0].length)
     if(/\b(?:mr|mrs|dr|prof|ms|e\.g|i\.e|[a-z])\.$/i.test(sentence))continue

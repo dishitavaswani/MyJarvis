@@ -13,7 +13,7 @@ export function localNeuralVoices(){
   const root=join(process.env.LOCALAPPDATA,'MyJarvisTools','kokoro-1.0')
   const lib=join(root,'sherpa-onnx-v2.0.4-win-x64-shared-MD-Release','lib')
   const model=join(root,'kokoro-multi-lang-v1_0')
-  if(!['model.onnx','voices.bin','tokens.txt','lexicon-gb-en.txt'].every(f=>existsSync(join(model,f)))||
+  if(!['model.onnx','voices.bin','tokens.txt','lexicon-gb-en.txt','lexicon-us-en.txt'].every(f=>existsSync(join(model,f)))||
     !['sherpa-onnx-c-api.dll','onnxruntime.dll','onnxruntime_providers_shared.dll'].every(f=>existsSync(join(lib,f))))return []
   return [...neuralVoices.keys()]
 }
@@ -30,7 +30,8 @@ export function installedSpeakers(){
 const warmMs=30000
 let neural=false
 let speech:ChildProcess|undefined
-let finished:(()=>void)|undefined
+let playing:(()=>void)|undefined
+let finished:((cancelled?:boolean)=>void)|undefined
 let failure:(()=>void)|undefined
 let expiry:NodeJS.Timeout|undefined
 
@@ -38,8 +39,9 @@ export function silence(){
   const child=speech,done=finished
   clearTimeout(expiry)
   speech=finished=failure=undefined
+  playing=undefined
   child?.kill()
-  done?.()
+  done?.(true)
 }
 
 // A new turn may reuse an idle engine, but must interrupt any active audio.
@@ -54,6 +56,10 @@ function expireAfter(child:ChildProcess,ms:number){
 
 function canUseNeural(voice:string){
   return neuralVoices.has(voice)&&freemem()>=3*2**30&&localNeuralVoices().includes(voice)
+}
+
+export function warmSpeech(voice:string){
+  if(!failure&&canUseNeural(voice))prepareSpeech(voice)
 }
 
 export function prepareSpeech(voice=''){
@@ -73,6 +79,7 @@ export function prepareSpeech(voice=''){
     const lines=createInterface({input:child.stdout!})
     lines.on('line',line=>{
       if(speech!==child||!failure)return
+      if(line==='playing'){playing?.();playing=undefined;return}
       if(!/^done [1-9]\d*$/.test(line)){child.kill();return}
       const done=finished
       finished=failure=undefined
@@ -84,6 +91,7 @@ export function prepareSpeech(voice=''){
   child.stdin.on('error',()=>{})
   function closed(error:boolean){
     if(speech!==child)return
+    playing=undefined
     const done=finished,failed=failure
     clearTimeout(expiry)
     speech=finished=failure=undefined
@@ -95,7 +103,7 @@ export function prepareSpeech(voice=''){
   child.once('exit',code=>closed(code!==0))
 }
 
-export function speak(answer:string,failed:()=>void,done?:()=>void,delivery:Delivery={style:'Cinematic',voice:'',mood:'conversation'}){
+export function speak(answer:string,failed:()=>void,done?: (cancelled?:boolean)=>void,delivery:Delivery={style:'Cinematic',voice:'',mood:'conversation'},onPlay?:()=>void){
   const brief=spokenLead(answer,true)!
   const sid=neuralVoices.get(delivery.voice)
   if(!speech||failure||neural!==canUseNeural(delivery.voice))prepareSpeech(delivery.voice)
@@ -103,13 +111,15 @@ export function speak(answer:string,failed:()=>void,done?:()=>void,delivery:Deli
   finished=done
   const plan=speechPlan(brief,delivery)
   if(neural&&sid){
-    failure=()=>speak(answer,failed,done,{...delivery,voice:''})
+    playing=onPlay
+    failure=()=>speak(answer,failed,done,{...delivery,voice:''},onPlay)
     const child=speech!
     expiry=setTimeout(()=>{if(speech===child)child.kill()},45000)
     child.stdin!.write(JSON.stringify({plain:plan.plain,sid,speed:plan.speed})+'\n',err=>{
       if(err&&speech===child)child.kill()
     })
   }else{
+    onPlay?.()
     failure=failed
     speech!.stdin!.end(JSON.stringify({...plan,voice:sid?'':delivery.voice}))
   }
