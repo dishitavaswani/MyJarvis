@@ -297,3 +297,5 @@ Backed up app and profile, installed 2.2.9, matched 230 preview files and verifi
 ## Documentation refresh after 2.2.9
 
 Reorganized the README around everyday tasks. Added the [phase guide](PhaseGuide.md) and preserved earlier setup instructions in the [preview reference](PreviewReference.md). Reviewed three screenshots from an isolated Windows preview with sample data. Checked all 35 numbered phase entries and 61 local document and image links across the four navigation documents. No application changes. Application regression tests were skipped for this documentation-only update. Refresh screenshots and build labels when the interface or invitation package changes.
+
+Added a [custom project flowchart](../README.md#from-idea-to-working-prototype) with the approval gates, manager roles, per-file checks, repair and review paths. Verified all 16 nodes are reachable and checked links locally. GitHub rendering was not visually checked. Documentation only, no app tests required.

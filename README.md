@@ -4,7 +4,7 @@ A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick u
 
 **Windows 11 x64** · **Personal build 2.2.9** · **Private preview**
 
-[Get started](#get-started) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
+[Get started](#get-started) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
 
 ![MyJarvis main window with the silver idle ring, chat selector, Plan button and message box](docs/images/main.png)
 
@@ -40,7 +40,50 @@ Press **Ctrl + Alt + J** to bring up the floating chat over your work. Choose **
 
 > **Closing the window leaves Jarvis in the tray.** Hands-free mode can still hear nearby speakers. Anyone nearby can use the wake phrase. Say “Hey Jarvis, stop listening” to disable the microphone, or choose **Quit MyJarvis** from the tray to exit. Windows sign-in startup is a separate setting.
 
+## From idea to working prototype
+
+> “Build me an expense tracker. I want to enter a purchase, see the total and keep my entries when I reopen it.”
+
+For a **custom web app**, Jarvis acts as the lead coordinator. You decide what to build and when coding can begin. Jarvis works out which files depend on each other and assigns each ready file to a specialist.
+
+```mermaid
+flowchart TD
+    idea(["You describe the idea"]) --> plan["Brainstorm with Jarvis<br/>Choose a folder and refine the blueprint"]
+    plan --> approve["You approve the plan<br/>Jarvis prepares six documents"]
+    approve --> start["You review the documents<br/>and choose Start development"]
+    start --> lead["Jarvis coordinates the build<br/>Order tasks by dependency"]
+    lead --> route{"Which file is ready?"}
+    route -->|package.json| integration["Integration manager<br/>Dependency specialist"]
+    route -->|HTML or CSS| interfaceMgr["Interface manager<br/>Markup or styling specialist"]
+    route -->|JavaScript| application["Application manager<br/>Browser logic specialist"]
+    integration --> work["OpenCode proposes one file<br/>Jarvis checks it in a staging folder"]
+    interfaceMgr --> work
+    application --> work
+    work -->|More files| route
+    work -->|All files checked| build["Build the app and run browser checks"]
+    work -->|Failed| repair{"Repair available?"}
+    build -->|Failed| repair
+    repair -->|Yes| retry["Send the failure back<br/>to the responsible specialist"]
+    retry --> work
+    repair -->|Limit reached| pause["Restore the last safe copy<br/>Pause for your review"]
+    build -->|Passed| preview["You open and try the prototype"]
+    preview --> apply(["You choose Approve and apply"])
+
+    classDef owner fill:#183c32,stroke:#86d5b3,color:#f2fff9
+    classDef agent fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef review fill:#44321d,stroke:#edbd76,color:#fff4dd
+    class idea,approve,start,preview,apply owner
+    class lead,integration,interfaceMgr,application,work,build agent
+    class repair,retry,pause review
+```
+
+**Follow one task.** The markup specialist gives the expense field an ID. Once that file passes its checks, Jarvis passes the ID to the styling and browser logic specialists. One makes the field readable. The other reads its value and updates the total. A browser check can then enter a sample purchase and verify the result.
+
+The branches show **who gets each task**. Managers use local rules to select a role and can add expertise such as currency handling or accessibility. Jarvis runs coding requests in dependency order and allows up to two repairs per file. Open **Activity** to inspect assignments, changes and check results. [See how delegation works](docs/Architecture.md#phase-9-delegation).
+
 ## Build a job tracker
+
+For a first run, try the built-in tracker. It uses a reviewed set of files and its own browser walkthrough. You still control when development starts and when the first prototype is applied.
 
 > “I keep losing track of applications. Show me what’s overdue and let me reschedule a follow-up without opening each job.”
 
