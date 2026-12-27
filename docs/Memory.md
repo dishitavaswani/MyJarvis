@@ -241,3 +241,9 @@ The original Windows tray assertion exposed a failed topmost transition. Added a
 Approved hybrid routing without model downloads. Main chat can check a local server, review a model, run synthetic probes and opt in for the current session. Ollama remains the default and fallback. See Architecture for eligibility. This is a separate 2.2.0 Windows preview under release/phase22, built with an extraMetadata version override. Existing installer, installed app and distribution process unchanged.
 
 Passed 68 automated checks, 22 packaged checks including six isolated migrations, one prerequisite simulation and real OpenCode against a synthetic loopback server. The packaged test initially read the disabled state before rendering completed. Waiting for visible confirmation passed. Existing Ollama routing and tracker workflow passed. No model downloads, public web regression, installer redistribution or live Colibri benchmark. Next, when an approved local Colibri server is available, measure quality, latency and memory for real planning and code tasks before making performance claims.
+
+## Phase 22.1 - Live local benchmarks
+
+Installed Colibri 2.4.0 Windows x86_64 under the user-local MyJarvisTools directory. Verified archive SHA-256 7ca472458bb8770c10f3cc6aebda528a9af97e92fc5dcce2c547a831612a5bd0. Linked existing Ollama 2B and 4B weights. No model downloads, startup changes or app updates. Test servers stopped. [Results and limitations](LocalBenchmarks.md).
+
+Recorded 45 timed responses across five engine/model pairs. Ollama 4B had the fastest correct planning median. Colibri rejects qwen2 imports and its qwen36 backend rejects schema constraints. Verified live 2B streaming and schema recovery via Ollama 4B. Skipped 30B on memory grounds. Passed benchmark syntax, 68 automated tests, the OpenCode fixture and two packaged checks. Keep current defaults pending broader coding workloads.

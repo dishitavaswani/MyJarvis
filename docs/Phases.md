@@ -47,6 +47,10 @@ Each milestone depends on the preceding exit check. Record actual results and bl
 
 Add session opt-in, separate synthetic task checks, resource-aware selection, direct chat and OpenCode support, and fallback. No downloads or changes to the installed copy. Verify with offline protocol fixtures, real OpenCode against a fixture, Ollama regression, packaged controls and isolated migration tests. Live Colibri speed and quality require a separately available server and model.
 
+## Phase 22.1 - Live local benchmarks
+
+Install the verified Windows CPU release, reuse local models, compare eligible engines, verify streaming and structured fallback, and rerun automated and packaged routing checks. No new models without separate approval. [Results](LocalBenchmarks.md).
+
 ## Deferred work
 
 Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and self-improvement require later scope review.
