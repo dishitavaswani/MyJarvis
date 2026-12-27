@@ -133,3 +133,24 @@ test('Never forward a user prompt to an unknown model after a failed synthetic p
   for(let i=0;i<2;i++)await assert.rejects(router.run('chat',async()=>assert.fail('private data')))
   assert.equal(calls,1)
 })
+
+test('Cancelling queued speech returns before coding finishes and never dispatches it',async t=>{
+  const router=new Router()
+  router.init(':memory:')
+  t.mock.method(globalThis,'fetch',async url=>Response.json({models:url.endsWith('tags')?[small,coder]:[]}))
+  let release,started
+  const ready=new Promise(resolve=>{started=resolve})
+  const running=router.run('code',()=>new Promise(resolve=>{release=resolve;started()}))
+  await ready
+  const controller=new AbortController()
+  const calls=[]
+  const waiting=router.run('chat',async()=>calls.push('cancelled'),controller.signal)
+  const later=router.run('chat',async()=>calls.push('later'))
+  controller.abort()
+  try{
+    const result=await Promise.race([waiting.catch(e=>e.name),new Promise(resolve=>setImmediate(()=>resolve('late')))])
+    assert.equal(result,'AbortError')
+    assert.deepEqual(calls,[])
+  }finally{release();await Promise.all([running,later])}
+  assert.deepEqual(calls,['later'])
+})

@@ -37,14 +37,16 @@ export async function record(level:(peak:number)=>void=()=>{}){
   return ()=>{stop();return samples.slice(0,length)}
 }
 
-export function listen(allowed:()=>boolean,receive:(pcm:Int16Array)=>Promise<void>,lost:()=>void,level:(peak:number)=>void){
+export function listen(allowed:()=>boolean,receive:(pcm:Int16Array,occupied:boolean)=>Promise<void>,lost:()=>void,level:(peak:number)=>void,state:()=>'busy'|'follow'|'wake'){
   const segment=new Utterance()
   let processing=false
+  let onset:ReturnType<typeof state>='wake'
   return capture(frame=>{
     if(processing||!allowed()){segment.reset();return}
-    const audio=segment.feed(frame)
+    if(!segment.inSpeech)onset=state()
+    const audio=segment.feed(frame,onset==='follow')
     if(!audio)return
     processing=true
-    void receive(audio).finally(()=>{processing=false})
+    void receive(audio,onset==='busy').finally(()=>{processing=false})
   },level,lost)
 }

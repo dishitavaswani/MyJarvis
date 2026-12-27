@@ -7,6 +7,7 @@ try {
     wake='Hey Jarvis, what is the capital of France?'
     next='What is the capital of Japan?'
     stop='Hey Jarvis, stop.'
+    pause='Hey Jarvis, wait.'
     disable='Hey Jarvis, stop listening.'
   }
   foreach($name in $samples.Keys){

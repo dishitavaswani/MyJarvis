@@ -56,3 +56,16 @@ Times cover whole harness processes, including browser checks. The counter took 
 The local provider fixture observed two generation requests with automatic titles and one after setting the title explicitly. The packaged status test uses a seeded build record, times the chat IPC round trip including persistence, and rejects any generation request. It excludes rendering and speech.
 
 Reproduce with `node release-tests/team.mjs` and `node release-tests/expense.mjs` one at a time. For the packaged status check, set MYJARVIS_TEST_EXE to the isolated preview and run `node --test release-tests/project-response.mjs`. Generated projects stay outside version control.
+
+## Phase 22.3 - Local conversation measurements
+
+The silent Windows synthesis test starts a fresh speech process for each turn. It allows 900 ms of simulated model time, then measures from availability of the brief to completion of speech synthesis for the word Paris. Version 2.2.2 took 328, 295 and 294 ms. The final 2.2.3 run took 73, 64 and 64 ms. Process preparation overlaps model work. This test does not measure time to sound from a physical speaker.
+
+The full conversation test sends synthesized English questions about France and Japan through the temporary profile's fake microphone. It uses the installed local Whisper and Ollama models, requires correct answers, redirects Windows speech to a silent sink and times the end of each input clip to readiness for another question. The measurements include complete model responses and silent synthesis. Output length, CPU load and model residency vary. These are three observations per version, not latency guarantees.
+
+| Preview | Opening question (ms) | Follow-up (ms) | Median opening / follow-up (ms) |
+|---|---|---|---|
+| 2.2.2 | 4427, 3387, 3415 | 4446, 7007, 5486 | 3415 / 5486 |
+| 2.2.3 | 4949, 2893, 2373 | 2897, 5991, 2368 | 2893 / 2897 |
+
+The early experiment applying a 448 ms threshold to every turn sometimes split a wake command. Those runs are excluded from the final-build comparison. The final implementation waits 640 ms for normal wake commands and short phrases, reducing the wait by 192 ms for longer follow-ups. Repeat with `node --test release-tests/voice-latency.mjs` using MYJARVIS_TEST_EXE for each version. Run `node --test release-tests/speech-start.mjs` in the corresponding checkout for the isolated synthesis measurement.

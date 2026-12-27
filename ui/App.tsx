@@ -59,6 +59,7 @@ function App(){
   const settings=useRef<HTMLDialogElement>(null)
   const [mic,setMic]=useState<MicMode>('off')
   const [following,setFollowing]=useState(false)
+  const followDeadline=useRef(0)
   const [listening,setListening]=useState(false)
   const [decoding,setDecoding]=useState(false)
   const generation=useRef(0)
@@ -218,11 +219,14 @@ function App(){
   const current=useRef({phase,speaking,following,chat,send})
   current.current={phase,speaking,following,chat,send}
   useEffect(()=>{
-    if(!following||speaking||!idle)return
+    if(!following||speaking||!idle){followDeadline.current=0;return}
     if(mic!=='wake'||chat.draft||!awake){setFollowing(false);return}
-    const timer=setTimeout(()=>setFollowing(false),followMs)
+    // A phrase submitted in time can finish decoding without renewing the window.
+    if(!followDeadline.current)followDeadline.current=performance.now()+followMs
+    if(decoding)return
+    const timer=setTimeout(()=>setFollowing(false),Math.max(0,followDeadline.current-performance.now()))
     return ()=>clearTimeout(timer)
-  },[following,speaking,idle,mic,chat.draft,awake])
+  },[following,speaking,idle,mic,chat.draft,awake,decoding])
   useEffect(()=>{
     if(mic!=='wake'||pushActive||hasDraft||chat.scope!==1)return
     let closed=false
@@ -234,19 +238,21 @@ function App(){
       void api.microphone('push')
       setError('Hands-free microphone unavailable. Check Windows permissions.')
     }
-    let lastBusy=-Infinity
-    const capture=listen(()=>{
-      if(current.current.phase||current.current.speaking)lastBusy=performance.now()
-      return allowed()
-    },async pcm=>{
+    const occupiedNow=()=>!!current.current.phase||current.current.speaking
+    const capture=listen(allowed,async(pcm,startedBusy)=>{
       const before=current.current
-      const occupied=!!before.phase||before.speaking||performance.now()-lastBusy<900
+      const occupied=startedBusy||occupiedNow()
       setDecoding(true)
       try{
         const intent=await api.hear(pcm,before.following&&!occupied,occupied)
         if(!intent||!allowed())return
         if(intent.action==='stop'||intent.action==='disable'){setFollowing(false);return}
-        if(current.current.phase||current.current.speaking)return
+        if(intent.action==='pause'){
+          followDeadline.current=0
+          setFollowing(true)
+          return
+        }
+        if(occupiedNow())return
         if(before.following&&!current.current.following)return
         await api.display('wake')
         if(!allowed()||current.current.phase)return
@@ -255,7 +261,7 @@ function App(){
       }catch{
         if(valid())setError('Voice recognition failed. Check the local Whisper setup.')
       }finally{if(valid())setDecoding(false)}
-    },lost,meter)
+    },lost,meter,()=>occupiedNow()?'busy':current.current.following?'follow':'wake')
     capture.then(()=>{if(valid())setListening(true)}).catch(lost)
     return ()=>{
       closed=true
@@ -318,7 +324,7 @@ function App(){
         <p>Hold F8 to dictate and review before sending. Mute controls speech output separately.</p>
         <button disabled={mic==='push'} onClick={()=>void chooseMic('push')}>Use push-to-talk only</button>
         <p>Hands-free uses local Whisper on nearby speech, including in the tray. Anyone nearby can speak. Say “Hey Jarvis” followed by a question. Recognized requests go straight to Main chat and are saved there. No audio is saved.</p>
-        <p>After a reply, speak within 12 seconds without repeating the wake phrase. Say “Hey Jarvis, stop” to interrupt or “Hey Jarvis, stop listening” to disable the mic.</p>
+        <p>After a reply, speak within 12 seconds without repeating the wake phrase. Say “Hey Jarvis, wait” to interrupt and continue, “Hey Jarvis, stop” to end the turn or “Hey Jarvis, stop listening” to disable the mic.</p>
         <button disabled={mic==='wake'||chat.scope!==1||!idle} onClick={()=>void chooseMic('wake')}>Enable Hey Jarvis for this session</button>
         <button disabled={mic==='off'} onClick={()=>void chooseMic('off')}>Disable microphone</button>
       </dialog>
@@ -331,7 +337,7 @@ function App(){
         }} onLostPointerCapture={()=>void finish()} onKeyDown={e=>{
           if(e.key===' '&&!e.repeat)start()
         }} onKeyUp={e=>{if(e.key===' ')void finish()}}><Mic/></button>
-        {(thinking||speaking)&&<button onClick={()=>void api.stop()}>Stop</button>}
+        {(thinking||speaking)&&<button onClick={()=>{setFollowing(false);void api.stop()}}>Stop</button>}
         <button className="send"  aria-label="Send" disabled={!idle||!chat.draft.trim()} onClick={()=>void send()}><ArrowUp/></button>
       </div>
       <small><ShieldCheck size={16}/> Local AI <span>{online||'No available model'}</span>

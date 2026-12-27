@@ -14,7 +14,7 @@ import {connectCloud,QuotaError} from '../core/cloud'
 import {join,basename} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Chat} from '../core/store'
-import {silence,speak,transcribe} from './voice'
+import {prepareSpeech,silence,speak,transcribe} from './voice'
 
 const page=join(__dirname,'index.html')
 const origin=pathToFileURL(page).href
@@ -82,8 +82,8 @@ else app.whenReady().then(async()=>{
       if(!visiting&&!contents.isDestroyed())contents.send('visit-expired')
     }
   }
-  powerMonitor.on('lock-screen',endListening)
-  powerMonitor.on('suspend',endListening)
+  powerMonitor.on('lock-screen',()=>{stop();endListening()})
+  powerMonitor.on('suspend',()=>{stop();endListening()})
   contents.on('did-start-loading',()=>{
     if(mic==='wake')endListening()
     resetAudio()
@@ -415,7 +415,7 @@ else app.whenReady().then(async()=>{
     signal.throwIfAborted()
     const intent=voiceIntent(text,follow===true,busy||occupied===true)
     if(intent?.action==='disable')microphone('off')
-    if(intent?.action==='stop'||intent?.action==='disable')stop()
+    if(intent?.action==='stop'||intent?.action==='disable'||intent?.action==='pause')stop()
     return intent
   })
   handle('dictate',async pcm=>{
@@ -481,6 +481,7 @@ else app.whenReady().then(async()=>{
         const exact=status??calculate(question,previous)
         if(status)router.summary='Live project status - no model used'
         else if(exact)router.summary='Local calculation · no model used'
+        if(!exact&&!chat.isMuted()&&win.isVisible())prepareSpeech()
         answer=exact??await router.run(job,model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
             messages:[{role:'system',content:job==='quick'?
               'You are Jarvis. Reply in one short sentence. Never claim actions. '+personality(personal.style(),question):

@@ -18,12 +18,20 @@ test('Hands-free tray wake, automatic follow-up, timeout, interruption and persi
     await page.waitForSelector('textarea:not([readonly])')
     await app.evaluate(()=>{
       globalThis.turns=[]
+      globalThis.transcripts=[]
+      const cp=process.getBuiltinModule('node:child_process')
+      const spawn=cp.spawn
+      cp.spawn=(exe,args,options)=>{
+        const child=spawn(exe,args,options)
+        if(exe.endsWith('whisper-cli.exe'))child.stdout.on('data',chunk=>globalThis.transcripts.push(String(chunk).trim()))
+        return child
+      }
       const original=globalThis.fetch
       globalThis.fetch=async(url,opts)=>{
         if(!String(url).endsWith('/chat'))return original(url,opts)
         const {messages}=JSON.parse(opts.body)
         globalThis.turns.push(messages.at(-1).content)
-        if(globalThis.turns.length===3)return new Promise((_,reject)=>{
+        if([3,5].includes(globalThis.turns.length))return new Promise((_,reject)=>{
           opts.signal.addEventListener('abort',()=>reject(Error('Interrupted')))
         })
         return Response.json({message:{content:globalThis.turns.length===1?'Paris.':'Tokyo.'}})
@@ -71,12 +79,21 @@ test('Hands-free tray wake, automatic follow-up, timeout, interruption and persi
     await page.getByText('Tokyo.',{exact:true}).waitFor()
     await follow()
     assert.equal(await page.locator('.assistant').count(),2)
+    assert.match(await app.evaluate(()=>globalThis.turns[0]),/what is the capital of france/i)
     await page.getByText(/Listening for .*Hey Jarvis/).waitFor({timeout:15000})
+    await play('wake')
+    await page.getByText('Thinking',{exact:true}).waitFor()
+    await play('pause')
+    await follow()
+    await play('next')
+    await page.locator('.assistant').nth(2).waitFor()
+    await follow()
+    assert.equal(await page.locator('.assistant').count(),3)
     await play('wake')
     await page.getByText('Thinking',{exact:true}).waitFor()
     await play('stop')
     await wake()
-    assert.equal(await page.locator('.assistant').count(),2)
+    assert.equal(await page.locator('.assistant').count(),3)
     assert.equal(await page.evaluate(async()=>(await window.jarvis.load()).draft),'')
     await play('disable')
     await page.getByText('Mic off',{exact:true}).waitFor()
@@ -97,7 +114,7 @@ test('Hands-free tray wake, automatic follow-up, timeout, interruption and persi
     assert.equal(await page.evaluate(()=>window.jarvis.microphone()),'push')
     assert.equal(await page.evaluate(()=>window.opened),0)
   }catch(error){
-    if(page&&!page.isClosed())console.log(await page.getByRole('status').innerText(),await app.evaluate(()=>globalThis.turns))
+    if(page&&!page.isClosed())console.log(await page.getByRole('status').innerText(),await app.evaluate(()=>[globalThis.turns,globalThis.transcripts]))
     throw error
   }finally{await app?.close()}
 })

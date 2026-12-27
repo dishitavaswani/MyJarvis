@@ -244,3 +244,9 @@ Long code questions (over 800 characters), repairs, dependent files and long cod
 Resolve explicit build-status questions before history retrieval and the model queue. Main requires a named project. Project chats can only query themselves. Missing runs and ordinary questions retain the existing context and model path. The response uses coordinator state and the current file during development. A repair index does not represent completed work, so omit counts during repairs.
 
 Use a fixed title for standalone OpenCode sessions so the local model spends its request on the proposal. Keep tools denied and validate the returned source. Browser exceptions yield fixed repair hints without returning arbitrary page content to a worker.
+
+## Phase 22.3 - Conversational responsiveness
+
+Wait ten quiet 64 ms frames for wake phrases, interruptions and short utterances. For follow-ups with at least 18 voiced frames, wait seven quiet frames. Remember whether speech began while busy and recheck at submission. No fixed post-reply cooldown. Preserve the original follow-up deadline while decoding. Typed drafts and disabled input still block wake requests.
+
+Prepare a one-use Windows speech process when starting visible, unmuted model chat. It accepts only a brief over UTF-8 standard input and expires after 15 seconds if unused. Stop, mute and shutdown terminate pending or speaking processes. Queued model callers can cancel immediately without releasing the active worker slot. Aborted synthetic probes do not penalize the model.

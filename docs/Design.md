@@ -130,3 +130,7 @@ When transcription dependencies are missing, disable only the microphone option 
 ## Phase 22 - Optional Colibri
 
 Main chat > Models shows Check Colibri, then the detected model and Test and enable Colibri. Show exercise results and Disable Colibri. Keep the existing last-task indicator and Ollama controls. Setup mentions the optional connection without adding a required step.
+
+## Phase 22.3 - Conversational responsiveness
+
+During a hands-free reply, the explicit wake phrase followed by wait, hold on, pause or one moment cancels the current reply and invites a follow-up. Stop returns to wake-only listening. F8 retains editable dictation. The existing 12-second window permits an in-time submission to finish recognition.

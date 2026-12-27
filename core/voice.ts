@@ -8,6 +8,7 @@ export function voiceIntent(text:string,follow:boolean,busy:boolean){
   const question=clean.slice(prefix?.[0].length??0).trim()
   if(/^(stop listening|disable (the )?microphone)[.!?]*$/i.test(question))return {action:'disable'} as const
   if(/^(stop|cancel|never mind|nevermind|that's all|goodbye)[.!?]*$/i.test(question))return {action:'stop'} as const
+  if(/^(wait|hold on|one moment|pause)[.!?]*$/i.test(question))return {action:'pause'} as const
   if(busy)return
   if(!question)return prefix?{action:'ready'} as const:undefined
   if(question.startsWith('/')||question.length>1500||/^[\[(]|^(thank you for watching|thanks for watching|you)[.!\s]*$/i.test(question))return
@@ -20,7 +21,8 @@ export class Utterance{
   private voiced=0
   private quiet=0
   reset(){this.frames=[];this.voiced=0;this.quiet=0}
-  feed(frame:Int16Array){
+  get inSpeech(){return this.voiced>0}
+  feed(frame:Int16Array,follow=false){
     let energy=0
     for(const sample of frame)energy+=sample*sample
     const loud=energy/frame.length>380**2
@@ -30,7 +32,9 @@ export class Utterance{
       if(this.frames.length>4)this.frames.shift()
       return
     }else this.quiet++
-    if(this.quiet<10&&this.frames.length<320)return
+    // Preserve the pause after "Hey Jarvis" and avoid cutting off brief commands.
+    const endFrames=follow&&this.voiced>=18?7:10
+    if(this.quiet<endFrames&&this.frames.length<320)return
     const frames=this.frames,voiced=this.voiced
     this.reset()
     if(voiced<3)return

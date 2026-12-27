@@ -4,40 +4,46 @@ import {join} from 'node:path'
 
 let speech:ChildProcess|undefined
 let finished:(()=>void)|undefined
+let failure:(()=>void)|undefined
+let expiry:NodeJS.Timeout|undefined
+
 export function silence(){
-  speech?.kill()
-  finished?.()
-  finished=undefined
-  speech=undefined
+  const child=speech,done=finished
+  clearTimeout(expiry)
+  speech=finished=failure=undefined
+  child?.kill()
+  done?.()
 }
 
-export function speak(answer:string, failed:()=>void,done?:()=>void){
+// Load System.Speech while the local model works. Only the final brief goes to stdin.
+export function prepareSpeech(){
   silence()
-  const sentence=answer.replace(/\x60[\s\S]*?\x60/g,'').split(/(?<=[.!?])\s/)[0]
-  const brief=sentence.length>180 ? 'Your reply is ready on screen.' : sentence
-  const command='Add-Type -AssemblyName System.Speech; $v=New-Object System.Speech.Synthesis.SpeechSynthesizer; $v.Speak([Console]::In.ReadToEnd()); $v.Dispose()'
+  const command="$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Speech; $v=New-Object System.Speech.Synthesis.SpeechSynthesizer; [Console]::InputEncoding=[Text.Encoding]::UTF8; $v.Speak([Console]::In.ReadToEnd()); $v.Dispose()"
   const child=spawn(join(process.env.SystemRoot!,'System32/WindowsPowerShell/v1.0/powershell.exe'),
     ['-NoProfile','-NonInteractive','-Command',command],{windowsHide:true,stdio:['pipe','ignore','ignore']})
   speech=child
-  finished=done
+  expiry=setTimeout(silence,15000)
   child.stdin.on('error',()=>{})
-  child.stdin.end(brief)
-  child.on('error',()=>{
-    if(speech===child){
-      speech=undefined
-      finished?.()
-      finished=undefined
-      failed()
-    }
-  })
-  child.on('exit',code=>{
-    if(speech===child){
-      speech=undefined
-      finished?.()
-      finished=undefined
-      if(code!==0) failed()
-    }
-  })
+  function closed(error:boolean){
+    if(speech!==child)return
+    const done=finished,failed=failure
+    clearTimeout(expiry)
+    speech=finished=failure=undefined
+    done?.()
+    if(error)failed?.()
+  }
+  child.once('error',()=>closed(true))
+  child.once('exit',code=>closed(code!==0))
+}
+
+export function speak(answer:string,failed:()=>void,done?:()=>void){
+  const sentence=answer.replace(/\x60[\s\S]*?\x60/g,'').trim().split(/(?<=[.!?])\s/)[0]
+  const brief=!sentence||sentence.length>180?'Your reply is ready on screen.':sentence
+  if(!speech||failure)prepareSpeech()
+  clearTimeout(expiry)
+  finished=done
+  failure=failed
+  speech!.stdin!.end(brief)
 }
 
 export async function transcribe(pcm:Int16Array,signal?:AbortSignal){

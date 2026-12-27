@@ -198,21 +198,35 @@ export class Router{
     const options=await this.order('chat',true)
     return options.find(m=>m.name===this.last)?.name??options[0]?.name??''
   }
-  private serial<T>(work:()=>Promise<T>){
-    const next=this.queue.then(work)
+  private serial<T>(work:()=>Promise<T>,signal?:AbortSignal){
+    // Cancel the waiting caller immediately without freeing another worker's slot.
+    let cancel:()=>void
+    const next=this.queue.then(()=>{
+      signal?.removeEventListener('abort',cancel)
+      signal?.throwIfAborted()
+      return work()
+    })
     this.queue=next.then(()=>{},()=>{})
-    return next
+    if(!signal)return next
+    return new Promise<T>((resolve,reject)=>{
+      cancel=()=>reject(signal.reason)
+      next.then(resolve,reject)
+      if(signal.aborted)cancel()
+      else signal.addEventListener('abort',cancel,{once:true})
+    })
   }
-  private async probe(model:Model,job:Job){
+  private async probe(model:Model,job:Job,signal?:AbortSignal){
     const [prompt,pattern]=probes[probeFor[job]]
     const start=Date.now()
     try{
       const text=await chatCompletion(model.name,{messages:[{role:'user',content:prompt}],
-        options:{temperature:0,num_ctx:4096,num_predict:64}})
+        options:{temperature:0,num_ctx:4096,num_predict:64}},signal)
+      signal?.throwIfAborted()
       const passed=pattern.test(text)
       const ms=this.record(model,job,start,passed,true)
       return (passed?'passed':'failed')+' · '+ms+' ms'
     }catch{
+      signal?.throwIfAborted()
       this.record(model,job,start,false,true)
       return 'unavailable'
     }
@@ -227,7 +241,7 @@ export class Router{
         tried.add(model.digest)
         signal?.throwIfAborted()
         if(![fast,general,coder,planner].includes(model.name)&&this.stats(model,probeFor[job]).passed===null){
-          const result=await this.probe(model,probeFor[job])
+          const result=await this.probe(model,probeFor[job],signal)
           if(!result.startsWith('passed'))continue
         }
         signal?.throwIfAborted()
@@ -248,7 +262,7 @@ export class Router{
         }
       }
       throw Error('No suitable local response. Check Ollama, installed models and free RAM.')
-    })
+    },signal)
   }
   compareChat(){
     return this.serial(async()=>{

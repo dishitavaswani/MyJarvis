@@ -55,6 +55,10 @@ Install the verified Windows CPU release, reuse local models, compare eligible e
 
 Build the three-file counter and expense tracker with local OpenCode and verify each in Chrome. Check the packaged tracker workflow and routing. Confirm one generation per file proposal in the provider fixture and measure status round trips without inference. Preserve approval, repair and isolation gates. Use installed models only.
 
+## Phase 22.3 - Conversational responsiveness
+
+Reduce voice response delays with local models. Verify speech segmentation, queued cancellation, interruption, follow-up, timeout, mute, lock and microphone disablement. Compare independent speech startup and full synthetic turns on Windows. Keep the installed profile unchanged.
+
 ## Deferred work
 
 Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and self-improvement require later scope review.

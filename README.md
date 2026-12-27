@@ -2,6 +2,12 @@
 
 MyJarvis is a Windows desktop assistant for local conversations, voice control, research and supervised software development.
 
+## Phase 22.3 voice conversations
+
+In the 2.2.3 Windows preview, enable hands-free mode in Main chat for this session. After a reply, ask the next question within 12 seconds. If you want to change direction while Jarvis is talking, say **Hey Jarvis, wait** or **Hey Jarvis, hold on**. When you see **Listening for follow-up**, ask your new question without repeating the wake phrase. This cancels the previous turn. It does not resume the old reply.
+
+**Hey Jarvis, stop** ends the turn. **Hey Jarvis, stop listening** disables the microphone. Hold F8 to interrupt and dictate a draft for review. The assistant still requires an explicit wake phrase to interrupt hands-free while busy.
+
 ## Phase 22.2 project progress
 
 In Main chat, ask **Status of Counter?** using the exact project name. Inside a project, ask **Project status**. When a build record exists, Jarvis reads its current state directly, even while the model is busy. Open Activity in the project for the full checks and review controls.
