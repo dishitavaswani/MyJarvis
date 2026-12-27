@@ -62,10 +62,29 @@ def engine():
         raise RuntimeError("Speech unavailable")
     return dll, c.c_void_p(handle)
 
+def shorten_pauses(pcm, rate):
+    # Keep 60 ms on each side of speech. Only cut the middle of quiet runs.
+    block = rate // 100
+    start = 0
+    out = pcm[:0]
+    for i in range(0, len(pcm), block):
+        if max(map(abs, pcm[i:i + block])) > 100:
+            gap = i - start
+            cut = gap // 4 if start and gap >= 16 * block else 0
+            middle = start + (gap - cut) // 2
+            out.extend(pcm[start:middle])
+            out.extend(pcm[middle + cut:i + block])
+            start = i + block
+    out.extend(pcm[start:])
+    return out
+
+
 def render(dll, handle, request):
     text, speaker, speed = request["plain"], request["sid"], request["speed"]
     if not 0 < len(text) <= 750 or speaker not in (25, 26) or not 0.8 <= speed <= 1.2:
         raise ValueError("Invalid speech request")
+    if speaker == 25:  # Fable
+        speed = min(1.2, speed * 1.08)
     generate = dll.SherpaOnnxOfflineTtsGenerate
     generate.argtypes = [c.c_void_p, c.c_char_p, c.c_int32, c.c_float]
     generate.restype = c.POINTER(Audio)
@@ -79,6 +98,8 @@ def render(dll, handle, request):
         import array
         pcm = array.array("h", (max(-32768, min(32767, round(x * 32767)))
                                 for x in data.samples[:data.count]))
+        if speaker == 25:
+            pcm = shorten_pauses(pcm, data.rate)
         buf = io.BytesIO()
         with wave.open(buf, "wb") as out:
             out.setparams((1, 2, data.rate, 0, "NONE", "NONE"))
