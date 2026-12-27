@@ -281,3 +281,5 @@ One packaged worker completed four silent synthesis turns in 3231, 1133, 1099 an
 ## Phase 22.7 manual wake
 
 Owner selected manual launch with the wake phrase on every hands-free request. Preserved session-only follow-ups as a separate option. All 74 automated and 14 packaged checks passed, including synthetic strict wake, ignored unprefixed follow-up, relaunch and opt-out. Verified 230 installed build files against the preview, backed up the previous installation and profile, and confirmed all four databases retained their records. Moved both startup shortcut copies to backup. Windows reported no remaining MyJarvis startup entries. Left the app closed. No reboot or live microphone retest of strict mode. Next live check is a manual launch and two separately prefixed questions.
+
+Live 2.2.7 check passed after manual launch. The owner heard only the two prefixed answers through the laptop speakers. Neither the initial unprefixed question nor the immediate unprefixed follow-up produced a saved turn. Confirmed exactly two exchanges and a return to wake standby. Windows sign-in remains untested.
