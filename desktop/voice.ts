@@ -2,6 +2,20 @@ import {voiceRuntime} from './runtime'
 import {speechPlan,spokenLead,type Delivery} from '../core/delivery'
 import {execFile,spawn, type ChildProcess} from 'node:child_process'
 import {join} from 'node:path'
+import {existsSync} from 'node:fs'
+import {freemem} from 'node:os'
+
+const neuralVoices=new Map([['Kokoro - George (UK)',26],['Kokoro - Fable (UK)',25]])
+const worker=join(__dirname,'../workers/kokoro.py')
+export function localNeuralVoices(){
+  if(!process.env.LOCALAPPDATA||!existsSync(worker))return []
+  const root=join(process.env.LOCALAPPDATA,'MyJarvisTools','kokoro-1.0')
+  const lib=join(root,'sherpa-onnx-v2.0.4-win-x64-shared-MD-Release','lib')
+  const model=join(root,'kokoro-multi-lang-v1_0')
+  if(!['model.onnx','voices.bin','tokens.txt','lexicon-gb-en.txt'].every(f=>existsSync(join(model,f)))||
+    !['sherpa-onnx-c-api.dll','onnxruntime.dll','onnxruntime_providers_shared.dll'].every(f=>existsSync(join(lib,f))))return []
+  return [...neuralVoices.keys()]
+}
 
 const powershell=join(process.env.SystemRoot!,'System32/WindowsPowerShell/v1.0/powershell.exe')
 export function installedSpeakers(){
@@ -12,6 +26,7 @@ export function installedSpeakers(){
   })
 }
 
+let neural=false
 let speech:ChildProcess|undefined
 let finished:(()=>void)|undefined
 let failure:(()=>void)|undefined
@@ -25,12 +40,13 @@ export function silence(){
   done?.()
 }
 
-// Load System.Speech while the local model works. Only the final brief goes to stdin.
-export function prepareSpeech(){
+// Start one local process while the model works. Only the brief goes to stdin.
+export function prepareSpeech(voice=''){
   silence()
   const command="$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Speech; $v=New-Object System.Speech.Synthesis.SpeechSynthesizer; [Console]::InputEncoding=[Text.Encoding]::UTF8; $null=ConvertFrom-Json '{}'; $data=ConvertFrom-Json -InputObject ([Console]::In.ReadToEnd()); if($data.voice){try{$v.SelectVoice($data.voice)}catch{}}; try{$v.SpeakSsml($data.ssml)}catch{$v.Speak($data.plain)}; $v.Dispose()"
-  const child=spawn(powershell,
-    ['-NoProfile','-NonInteractive','-Command',command],{windowsHide:true,stdio:['pipe','ignore','ignore']})
+  neural=neuralVoices.has(voice)&&freemem()>=3*2**30&&localNeuralVoices().includes(voice)
+  const child=neural?spawn('python.exe',['-I','-B',worker],{windowsHide:true,stdio:['pipe','ignore','ignore']}):
+    spawn(powershell,['-NoProfile','-NonInteractive','-Command',command],{windowsHide:true,stdio:['pipe','ignore','ignore']})
   speech=child
   expiry=setTimeout(silence,15000)
   child.stdin.on('error',()=>{})
@@ -39,6 +55,7 @@ export function prepareSpeech(){
     const done=finished,failed=failure
     clearTimeout(expiry)
     speech=finished=failure=undefined
+    if(error&&neural&&failed){failed();return}
     done?.()
     if(error)failed?.()
   }
@@ -48,11 +65,20 @@ export function prepareSpeech(){
 
 export function speak(answer:string,failed:()=>void,done?:()=>void,delivery:Delivery={style:'Cinematic',voice:'',mood:'conversation'}){
   const brief=spokenLead(answer,true)!
-  if(!speech||failure)prepareSpeech()
+  const sid=neuralVoices.get(delivery.voice)
+  if(!speech||failure||(!sid&&neural))prepareSpeech(delivery.voice)
   clearTimeout(expiry)
   finished=done
-  failure=failed
-  speech!.stdin!.end(JSON.stringify(speechPlan(brief,delivery)))
+  const plan=speechPlan(brief,delivery)
+  if(neural&&sid){
+    failure=()=>speak(answer,failed,done,{...delivery,voice:''})
+    const child=speech!
+    expiry=setTimeout(()=>{if(speech===child)child.kill()},45000)
+    child.stdin!.end(JSON.stringify({plain:plan.plain,sid,speed:plan.speed}))
+  }else{
+    failure=failed
+    speech!.stdin!.end(JSON.stringify({...plan,voice:sid?'':delivery.voice}))
+  }
 }
 
 export async function transcribe(pcm:Int16Array,signal?:AbortSignal){

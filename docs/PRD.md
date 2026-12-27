@@ -56,3 +56,7 @@ Support a second, optional local model server. Enable only a reviewed chat model
 ## Phase 22.4 - Expressive local speech
 
 Let the owner choose and audition available local English Windows voices. Apply Cinematic, Warm and Direct preferences to spoken pacing and conversational style. Use contextual wording to keep serious replies calm and successes specific. Keep full details on screen and speak a short lead. No extra downloads, voice cloning or cloud processing.
+
+## Phase 22.5 - Optional neural speech
+
+Optional local British English neural replies with George and Fable. Keep Windows voices as default and fallback. Never require a new account or network for synthesis. Keep neural assets outside the app and installer. No custom voice cloning.

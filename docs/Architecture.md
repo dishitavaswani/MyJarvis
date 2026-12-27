@@ -254,3 +254,7 @@ Prepare a one-use Windows speech process when starting visible, unmuted model ch
 ## Phase 22.4 - Expressive local speech
 
 A shared text classifier guides wording and speech without analyzing acoustic emotion. Personal preferences store only the selected Windows voice name in a separate speaker table. Check names against installed English System.Speech voices. Use the default if a voice is missing. Pass a JSON payload on standard input to the prepared speech process. Escape all spoken text before adding fixed SSML prosody and break elements. Fall back to plain text when the engine rejects markup. Keep the existing cancellation and mute path.
+
+## Phase 22.5 - Optional neural speech
+
+Add two optional Kokoro voices to the same local selector. Start one isolated Python worker during generation when selected and memory permits. Send a short plain text brief, speed and a fixed speaker ID via standard input. Use the pinned x64 sherpa-onnx C API. Generate 24 kHz mono audio and play from memory. On worker failure retry once with the system voice. Clear state before killing the process on Stop so cancellation never triggers fallback. See [Neural speech](NeuralSpeech.md).

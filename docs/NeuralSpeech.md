@@ -1,0 +1,26 @@
+# Local neural speech
+
+## Choice
+
+Start with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) for a free offline British English option on the i7-11850H laptop. Try George and Fable on the same sentence. Windows voices remain preferable when rapid replies matter most. This is a recommendation for this machine, not a comparative listening study.
+
+## Verified components
+
+The optional per-user root is `%LOCALAPPDATA%\MyJarvisTools\kokoro-1.0`. The app expects the following folders under this root. It never fetches them. Any new downloads require owner approval.
+
+| Component | Source and contents | Archive SHA-256 |
+|---|---|---|
+| kokoro-multi-lang-v1_0 | [sherpa-onnx voice pack](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2), model.onnx, voices.bin, tokens.txt and lexicon-gb-en.txt | `554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c` |
+| sherpa-onnx-v2.0.4-win-x64-shared-MD-Release | [Windows shared runtime](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4), lib folder containing onnxruntime.dll, onnxruntime_providers_shared.dll and sherpa-onnx-c-api.dll | `5a1ad01f99cc4ccb4dfd2078d55bd96a3b22b369e9c55d293202f5851919a84a` |
+
+Only the local adapter ships with the preview. No runtime DLLs, model assets, synthetic recordings or user profile data are included in the repository. Redistribution of external components is outside this milestone. Do not silently replace the runtime. The worker layout and file fingerprints match the [2.0.4 C API](https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.4/sherpa-onnx/c-api/c-api.h).
+
+## Behavior
+
+The local Python installation must support isolated mode, ctypes, hashlib.file_digest and Windows sound playback. The worker verifies each required file before use. [Speaker IDs](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/kokoro.html) are fixed at 26 for George and 25 for Fable. Only plain brief text goes to the neural engine. Style adjusts speed. Windows-specific pitch and break markup stays on the Windows path. Proper names and technical terms may be mispronounced by the English lexicon.
+
+The app uses Windows speech if required assets are missing, less than 3 GiB of RAM is free at preparation, or synthesis fails. A waiting process expires after 15 seconds. A neural turn is bounded to 45 seconds after submission. Stop and mute interrupt it. Playback uses memory only. No always-running speech service is added.
+
+## Recheck
+
+With the approved assets present and MYJARVIS_TEST_EXE pointing to the separate preview, run `node --test release-tests/kokoro.mjs`. Tests save synthetic samples in an isolated test folder, route preview audio to memory and simulate a failed worker to check Windows recovery. No physical microphone or speaker is required.

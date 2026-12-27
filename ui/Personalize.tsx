@@ -13,7 +13,7 @@ export function Personalize({mic,disabled}:{mic:MicMode,disabled:boolean}){
     try{
       const list=await api.speakers(name)
       if(token===generation.current)setVoices(list)
-    }catch{if(token===generation.current)setMessage('Could not load Windows voices.')}
+    }catch{if(token===generation.current)setMessage('Could not load local voices.')}
   }
   const [prefs,setPrefs]=useState<Preferences>()
   const [name,setName]=useState('')
@@ -124,12 +124,13 @@ export function Personalize({mic,disabled}:{mic:MicMode,disabled:boolean}){
           onChange={e=>void update({action:'style',style:e.target.value as Style})}>
           <option>Cinematic</option><option>Direct</option><option>Warm</option>
         </select></label>
-        <label>Windows voice <select aria-label="Windows voice" disabled={!voices||working} value={voices?.selected??''}
+        <label>Offline voice <select aria-label="Offline voice" disabled={!voices||working} value={voices?.selected??''}
           onChange={e=>void speakers(e.target.value)}>
           <option value="">System default</option>
           {voices?.names.map(v=><option key={v}>{v}</option>)}
         </select></label>
         <button disabled={!voices||working} onClick={()=>{setMessage('');void api.previewVoice().catch(()=>setMessage('Unmute Jarvis to hear the preview.'))}}>Preview voice</button>
+        {voices?.selected.startsWith('Kokoro -')&&<p>Kokoro runs on this PC. It may take longer to speak. Windows speech is the backup.</p>}
         <p>Reply style changes wording and pacing. Jarvis speaks more gently when you describe a setback.</p>
         <h3>Friends</h3>
         <p>Voice matching is approximate. Use only with consent and stay present. Anyone with the keyboard can end a visit.</p>

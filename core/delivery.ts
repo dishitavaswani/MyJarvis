@@ -42,5 +42,5 @@ export function speechPlan(text:string,{style,mood,voice}:Delivery){
   const body=safe.replaceAll('\u0000','<break time="'+pause+'ms"/> ')
   const ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US">'+
     '<prosody rate="'+rate+'" pitch="'+pitch+'">'+body+'</prosody></speak>'
-  return {voice,plain,ssml}
+  return {voice,plain,ssml,speed:1+parseInt(rate,10)/100}
 }

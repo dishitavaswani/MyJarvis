@@ -265,3 +265,9 @@ Prepared Windows speech while waiting for the local model, removed the blanket p
 Added local English Windows voice choice, a preview that respects mute, phrasing changes and text-driven pacing and pitch. The system voice remains the default. No model downloads, installation replacement or change to the owner's preferences. Separate Windows preview built with version override 2.2.4 under release/phase224.
 
 72 automated checks and 12 release checks passed. David and Zira each produced four WAV samples with markup fallback disabled. Verified persistence, invalid selections, mute, guest boundaries, interruption, hands-free conversations and the tracker workflow. [Results](LocalBenchmarks.md) include substantial timing variance. Physical audio and subjective voice preference remain unverified.
+
+## Phase 22.5 - Kokoro v1.0
+
+Owner approved two local downloads with a 500 MB cap. Verified the Kokoro pack (349,894,751 bytes) and sherpa-onnx x64 CPU runtime (28,718,737 bytes) against their published hashes. [Component details](NeuralSpeech.md). The preview contains the adapter only. No replacement of the installed app, profile change, redistribution or automatic startup.
+
+72 automated checks and 14 release checks passed on the separate 2.2.5 preview. Both neural samples transcribed correctly in local Whisper. Verified packaged neural preview, cancellation, Windows fallback, existing personalization, hands-free behavior, routing and project checks. [Timings](LocalBenchmarks.md) are synthetic, with no physical speaker or microphone testing. Compare the samples before choosing a default. Windows speech remains the default.

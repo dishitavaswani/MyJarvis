@@ -2,6 +2,12 @@
 
 MyJarvis is a Windows desktop assistant for local conversations, voice control, research and supervised software development.
 
+## Phase 22.5 optional neural speech
+
+In the 2.2.5 preview, open **Main chat > Personalize > Offline voice**. Choose **Kokoro - George (UK)** or **Kokoro - Fable (UK)**, then unmute and select **Preview voice**. Try George first for a measured British delivery. Select System default to return to Windows speech. The voice change applies to the current profile only.
+
+Kokoro is optional and can take longer than Windows speech. It uses an independently installed pack on the owner's PC. The app does not download models. Cloning this repository or installing the preview does not supply neural voices. See [local components and checks](docs/NeuralSpeech.md).
+
 ## Phase 22.4 expressive speech
 
 Open **Main chat > Personalize** in the 2.2.4 preview. Choose an installed English Windows voice or leave System default selected. Unmute Jarvis and select **Preview voice** to listen. The choice stays on this PC and can be reset to System default.

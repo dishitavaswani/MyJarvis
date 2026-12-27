@@ -63,6 +63,10 @@ Reduce voice response delays with local models. Verify speech segmentation, queu
 
 Use existing local Windows voices and adapt sentence delivery to reply style and text cues. Verify real offline synthesis, measured pauses and pacing, safe text handling, mute, interruption, voice selection and persistence. Retain local models and microphone consent boundaries.
 
+## Phase 22.5 - Optional neural speech
+
+Use the approved Kokoro v1.0 pack and sherpa-onnx Windows CPU runtime only. Verify archive integrity, local synthesis, voice selection, preview, interruption, Windows fallback and regression checks. Exclude model redistribution and changes to the installed application.
+
 ## Deferred work
 
 Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and self-improvement require later scope review.

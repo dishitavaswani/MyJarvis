@@ -82,3 +82,14 @@ The release check renders the same sentence to a local WAV for each voice and st
 Both engines rendered longer supportive replies than direct ones. These checks verify actual speech output and relative timing. They cannot assess subjective naturalness or emotional accuracy. The speaker names are installation-specific. Run `node --test release-tests/expressive.mjs` with MYJARVIS_TEST_EXE set to the separate preview. The samples and temporary profile stay outside version control.
 
 The silent single-word synthesis test took 195, 118 and 116 ms (median 118 ms versus 64 ms in Phase 22.3). In the full release suite, opening and follow-up turn times were 8000 and 7999 ms. Repeating the two-turn test separately produced 1337 and 1335 ms. Both runs gave the expected answers. End-to-end timing is variable and the cause of that variation was not isolated.
+
+## Phase 22.5 - Kokoro v1.0 on the laptop CPU
+
+The 2.2.5 test uses the same brief as Phase 22.4 with the British lexicon and Cinematic speed (0.98). Each voice ran in its own fresh Python worker on three CPU threads. The load column includes the file integrity checks. Once the worker signals readiness, the timing covers synthesis, in-memory WAV conversion and process exit. Preparation can overlap chat generation.
+
+| Voice | Load | Render and exit | Clip duration |
+|---|---:|---:|---:|
+| George (26) | 2.495 s | 1.643 s | 3.60 s |
+| Fable (25) | 1.963 s | 1.425 s | 3.40 s |
+
+Both 24 kHz samples transcribed to the expected words in local Whisper. One sample per voice is insufficient to rank their quality or speed conclusively. The packaged preview test captured actual neural output without speaker playback, interrupted a second request, and simulated a worker failure to verify one Windows fallback. It did not test acoustic echo or time to the first audible word. Windows speech remains the default for responsiveness. See [setup and reproducibility](NeuralSpeech.md).

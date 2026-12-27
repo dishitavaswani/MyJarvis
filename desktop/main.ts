@@ -15,7 +15,7 @@ import {connectCloud,QuotaError} from '../core/cloud'
 import {join,basename} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Chat} from '../core/store'
-import {installedSpeakers,prepareSpeech,silence,speak,transcribe} from './voice'
+import {localNeuralVoices,installedSpeakers,prepareSpeech,silence,speak,transcribe} from './voice'
 
 const page=join(__dirname,'index.html')
 const origin=pathToFileURL(page).href
@@ -352,7 +352,7 @@ else app.whenReady().then(async()=>{
   handle('benchmark',compare=>compare===true?router.compareChat():router.benchmark())
   handle('speakers',async(name?:string)=>{
     mainOnly()
-    const names=await installedSpeakers()
+    const names=[...await installedSpeakers(),...localNeuralVoices()]
     mainOnly()
     if(visiting)throw Error('End guest visit first')
     if(name!==undefined){
@@ -503,7 +503,7 @@ else app.whenReady().then(async()=>{
         const exact=status??calculate(question,previous)
         if(status)router.summary='Live project status - no model used'
         else if(exact)router.summary='Local calculation · no model used'
-        if(!exact&&!chat.isMuted()&&win.isVisible())prepareSpeech()
+        if(!exact&&!chat.isMuted()&&win.isVisible())prepareSpeech(delivery.voice)
         answer=exact??await router.run(job,model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
             messages:[{role:'system',content:job==='quick'?
               'You are Jarvis. Reply in one short sentence. Never claim actions. '+personality(style,question):

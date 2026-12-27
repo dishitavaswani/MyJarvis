@@ -138,3 +138,7 @@ During a hands-free reply, the explicit wake phrase followed by wait, hold on, p
 ## Phase 22.4 - Expressive local speech
 
 In Main chat, Personalize pairs Reply style with Windows voice and Preview voice. The fixed preview uses the chosen style without accessing conversation history. Mute also blocks preview. Use restrained pitch and rate changes, with longer pauses during setbacks. Do not suggest that Jarvis detects a person’s emotions from their voice.
+
+## Phase 22.5 - Optional neural speech
+
+Personalize groups Windows and available Kokoro voices in Offline voice. Show a latency and fallback note for neural choices. The same mute, stop, preview and follow-up controls apply. No voice change occurs on upgrade.
