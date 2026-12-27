@@ -48,3 +48,7 @@ An invited tester can install a separate personal copy without access to the sou
 ## Phase 21.2 runtime separation
 
 Private distribution excludes Electron and FFmpeg binaries. Recipients supply the verified upstream runtime ZIP locally. A missing or invalid archive must stop setup before replacing a previously installed copy. Keep the installer, checksum, notices and instructions together. No automatic downloads or expansion of account permissions.
+
+## Phase 22 - Optional Colibri
+
+Support a second, optional local model server. Enable only a reviewed chat model after synthetic checks. Preserve normal Ollama behavior without Colibri. Exclude downloads, cloud inference, automatic server startup and changes to the private installer.

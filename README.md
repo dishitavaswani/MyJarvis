@@ -2,6 +2,14 @@
 
 MyJarvis is a Windows desktop assistant for local conversations, voice control, research and supervised software development.
 
+## Phase 22 hybrid routing (development preview)
+
+Ollama remains the default. If you already run [Colibri](https://github.com/JustVugg/colibri) with a local chat model, open **Main chat > Models > Check Colibri**. Review the model and choose **Test and enable Colibri**. Use only a trusted server at `127.0.0.1:8000`. Local server metadata cannot prove who operates it. Jarvis never installs Colibri or fetches a model through this option.
+
+The sample planning and coding exercises qualify tasks separately. Supported planning, research and complex code requests may include private project content. Quick replies and ordinary chat stay on Ollama. Use **Disable Colibri** to stop new requests or quit Jarvis to clear approval. Closing to the tray keeps the session running. Stop any current task separately.
+
+The 2.2.0 preview is a separate local build. The 2.1.2 distribution instructions below still apply to that earlier release.
+
 ## Invite-only Windows distribution
 
 **Phase 21.2 · 2.1.2 private preview.** The packaged Windows app opens a setup wizard for a new profile. Existing profiles keep their preferences. Use **Check setup and models** in the tray menu to revisit tools and models. See the [tester guide](docs/Friends.md).

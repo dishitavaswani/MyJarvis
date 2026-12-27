@@ -347,6 +347,7 @@ else app.whenReady().then(async()=>{
   })
   handle('status',()=>router.status().catch(()=>''))
   handle('routing',()=>router.summary)
+  handle('colibri',action=>{mainOnly();return router.colibri(action)})
   handle('benchmark',compare=>compare===true?router.compareChat():router.benchmark())
   handle('profiles',async(request:ProfileAction)=>{
     mainOnly()
@@ -483,7 +484,7 @@ else app.whenReady().then(async()=>{
             ...messages,{role:'user',content:question}]},signal,text=>{
               progress(text)
               if(!voiced&&/[.!?]\s/.test(text))say(text)
-            }),signal)
+            }),signal,question.length>800)
         signal.throwIfAborted()
         chat.complete(scope,question,answer,exact?[]:sources)
       }

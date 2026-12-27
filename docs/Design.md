@@ -126,3 +126,7 @@ Personalize in Main chat offers Cinematic, Direct and Warm tones. Keep the same 
 Use a single dark, keyboard-accessible checklist. Put the local hardware summary first, tool and model requirements next, then optional voice and startup settings. Display the purpose and current status of each tool. Confirm every installation using a native prompt with Cancel selected. Keep a visible status line during detection and allow refresh after an error. The tray can reopen the checklist without showing first-run preferences.
 
 When transcription dependencies are missing, disable only the microphone option and explain its Visual C++ requirement there. Keep spoken replies and text independent. An attempt to enable an unavailable microphone from chat returns to chat with a tray setup instruction. Without WinGet the setup row offers a confirmed vendor link.
+
+## Phase 22 - Optional Colibri
+
+Main chat > Models shows Check Colibri, then the detected model and Test and enable Colibri. Show exercise results and Disable Colibri. Keep the existing last-task indicator and Ollama controls. Setup mentions the optional connection without adding a required step.

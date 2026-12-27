@@ -43,6 +43,10 @@ Each milestone depends on the preceding exit check. Record actual results and bl
 | 21.1 | Offline installer fixes (verified in Sandbox) | Test missing Visual C++ and WinGet, text fallback, packaged notices, voice with local runtime, clean Windows install and uninstall. |
 | 21.2 | Separate Electron runtime (offline verified) | Reject bundled FFmpeg and old installers. Test missing, altered and verified runtime archives in offline Windows Sandbox. |
 
+## Phase 22 - Colibri alongside Ollama
+
+Add session opt-in, separate synthetic task checks, resource-aware selection, direct chat and OpenCode support, and fallback. No downloads or changes to the installed copy. Verify with offline protocol fixtures, real OpenCode against a fixture, Ollama regression, packaged controls and isolated migration tests. Live Colibri speed and quality require a separately available server and model.
+
 ## Deferred work
 
 Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and self-improvement require later scope review.

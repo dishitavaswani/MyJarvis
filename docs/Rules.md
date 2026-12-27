@@ -44,3 +44,7 @@ Require a fresh opt-in for each wake session. Never treat nearby speech as ident
 ### Supervised visits
 
 Keep friend matching separate from automatic wake listening. Require consent before saving a profile and again before comparing a greeting. Protect templates on this PC. Do not use a greeting to establish owner identity or grant sensitive rights. Default to greetings only. Keep optional guest answers local, independent and temporary. Respect microphone disablement and discard late results after a visit ends. Use only synthetic profiles in automated checks.
+
+## Phase 22 - Optional Colibri
+
+Only the owner in Main chat can enable a trusted loopback Colibri server for this session. Never infer consent from discovery. Never install a model or launch a server during discovery or testing. Metadata checks are not authentication. Keep existing project boundaries and OpenCode tool denial. Use synthetic data for qualification. Require fresh approval after quitting or losing the selected server.

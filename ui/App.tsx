@@ -28,6 +28,13 @@ function App(){
   const [testing,setTesting]=useState(false)
   const [awake,setAwake]=useState(true)
   const [floating,setFloating]=useState(false)
+  const [engine,setEngine]=useState({message:'Colibri off',ready:false,enabled:false})
+  async function colibri(action:string){
+    setTesting(true)
+    try{setEngine(await api.colibri(action))}
+    catch{setEngine({message:'Manage Colibri in Main chat.',ready:false,enabled:false})}
+    finally{setTesting(false)}
+  }
   async function benchmark(compare=false){
     setTesting(true)
     try{setResults(await api.benchmark(compare))}
@@ -336,13 +343,19 @@ function App(){
         <button disabled={!idle} onClick={()=>{draft(('Research: '+chat.draft).slice(0,8000));input.current?.focus()}}>Research</button>
         <Skills key={chat.scope} scope={chat.scope} idle={idle}/>
         <button onClick={()=>api.display('float')}>Float</button>
-        <button onClick={async()=>{setRouting(await api.routing());benchmarks.current?.showModal()}}>Models</button>
+        <button onClick={async()=>{setRouting(await api.routing());if(!testing)await colibri("status");benchmarks.current?.showModal()}}>Models</button>
       </small>
       <dialog ref={benchmarks} aria-label="Local models">
         <div className="dialogTitle"><h2>Local models</h2><button onClick={()=>benchmarks.current?.close()}>Close</button></div>
         <p>Jarvis prefers 2B for greetings, 4B for conversation and research, Coder 7B for code and 30B for advanced planning when memory permits.</p>
         {routing&&<p>Last task · {routing}</p>}
-        <p>Compare installed models using short chat, planning and coding exercises. Results guide future requests on this PC.</p>
+        <h3>Optional Colibri</h3>
+        <p>Only enable a server you trust at 127.0.0.1:8000. After sample tests it may receive planning, research and complex coding content across projects until Jarvis quits. No downloads.</p>
+        <p role="status">{engine.message}</p>
+        <button disabled={testing} onClick={()=>colibri(engine.enabled?'disable':engine.ready?'enable':'scan')}>
+          {engine.enabled?'Disable Colibri':engine.ready?'Test and enable Colibri':'Check Colibri'}
+        </button>
+        <p>Compare installed Ollama models using short chat, planning and coding exercises. Results guide future requests on this PC.</p>
         <button disabled={testing} onClick={()=>benchmark()}>{testing?'Testing models…':'Run benchmarks'}</button>
         <p>Compare chat speed with one warm-up and three timed answers to the same simple question per model. This comparison leaves routing unchanged.</p>
         <button disabled={testing} onClick={()=>benchmark(true)}>Compare 2B and 4B</button>

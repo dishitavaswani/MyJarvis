@@ -1,3 +1,4 @@
+import {providerFor} from '../core/colibri'
 import {execFile} from 'node:child_process'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
@@ -33,15 +34,16 @@ export async function assign(plan:Plan,signal:AbortSignal,existing:Files={}):Pro
 }
 
 export async function propose(plan:Plan,task:Assignment,files:Files,previous:string,signal:AbortSignal){
-  return router.run('code',model=>runCoder(model,plan,task,files,previous,signal),signal)
+  return router.run('code',model=>runCoder(model,plan,task,files,previous,signal),signal,!!previous||!!task.dependsOn?.length||task.goal.length>800)
 }
 
 async function runCoder(model:string,plan:Plan,task:Assignment,files:Files,previous:string,signal:AbortSignal){
   const dir=mkdtempSync(join(tmpdir(),'jarvis-opencode-'))
   const executable=join(process.env.APPDATA!,'npm/node_modules/@opencode/cli/bin/opencode.exe')
-  const config={enabled_providers:['ollama'],permission:'deny',provider:{ollama:{
-    npm:'@ai-sdk/openai-compatible',options:{baseURL:'http://127.0.0.1:11434/v1'},
-    models:{[model]:{name:'Local coder',limit:{context:8192,output:2400}}}}}}
+  const {provider,baseURL,id}=providerFor(model)
+  const config={enabled_providers:[provider],permission:'deny',provider:{[provider]:{
+    npm:'@ai-sdk/openai-compatible',options:{baseURL},
+    models:{[id]:{name:'Local coder',limit:{context:8192,output:2400}}}}}}
   const env:NodeJS.ProcessEnv={}
   for(const key of ['SystemRoot','PATH','TEMP','TMP','LOCALAPPDATA','APPDATA','USERPROFILE','ComSpec'])
     env[key]=process.env[key]
@@ -59,7 +61,7 @@ async function runCoder(model:string,plan:Plan,task:Assignment,files:Files,previ
     'Output only '+task.file+'. Other files are handled separately. Do not include their contents.'
   ].join('\n')
   try{
-    const result=execute(executable,['run','--standalone','-m','ollama/'+model,'--format','json',prompt],
+    const result=execute(executable,['run','--standalone','-m',provider+'/'+id,'--format','json',prompt],
       {cwd:dir,env,windowsHide:true,timeout:300000,signal,maxBuffer:2000000})
     result.child.stdin?.end()
     const {stdout}=await result

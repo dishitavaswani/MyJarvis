@@ -1,3 +1,4 @@
+import {prefix,inspectColibri,completeColibri} from './colibri'
 import {freemem} from 'node:os'
 import {DatabaseSync} from 'node:sqlite'
 
@@ -75,6 +76,7 @@ async function inventory(path:string):Promise<Model[]>{
 }
 
 export async function chatCompletion(model:string,body:object,signal=AbortSignal.timeout(180000),progress?:(text:string)=>void){
+  if(model.startsWith(prefix))return completeColibri(model,body,signal,progress)
   const response=await fetch(api+'chat',{method:'POST',redirect:'error',signal,
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({...body,model,think:false,stream:!!progress,keep_alive:model===fast?'10m':model===planner?'30s':progress?'5m':'2m'})})
@@ -132,7 +134,58 @@ export class Router{
       latency,probe?Number(ok):previous.passed)
     return elapsed
   }
-  private async order(job:Job,benchmark=false){
+  private active?:Awaited<ReturnType<typeof inspectColibri>>
+  private approvedJobs=new Set<Probe>()
+  private scanned?:string
+  private generation=0
+  colibri(action:string){
+    if(action==='disable'){
+      this.generation++
+      this.scanned=undefined
+      this.active=undefined
+      return Promise.resolve({message:'Colibri off',ready:false,enabled:false})
+    }
+    const generation=this.generation
+    return this.serial(async()=>{
+      const state=(message:string)=>({message,ready:!!this.scanned,enabled:!!this.active})
+      if(action==='status'){this.scanned=undefined;return state(this.active?this.active.name+' enabled for '+[...this.approvedJobs].join(', '):'Colibri off')}
+      const expected=this.scanned
+      this.scanned=undefined
+      if(this.active||generation!==this.generation)return state(this.active?.name??'Colibri off')
+      const model=await inspectColibri().catch(()=>undefined)
+      if(!model||generation!==this.generation)return state('No compatible Colibri chat model at 127.0.0.1:8000.')
+      if(action==='scan'){
+        this.scanned=model.digest
+        return state(model.name+' ('+model.context_length+' context)')
+      }
+      if(action!=='enable'||expected!==model.digest)return state('Check Colibri again before enabling.')
+      const results:string[]=[]
+      this.approvedJobs.clear()
+      for(const job of ['plan','code'] as const){
+        if(job==='code'&&model.context_length<8192){results.push('code skipped (needs 8192 context)');break}
+        if(generation!==this.generation||freemem()<4*gib||
+          (await inspectColibri().catch(()=>undefined))?.digest!==expected)return state('Check Colibri and free RAM.')
+        const result=await this.probe(model,job)
+        const slow=this.stats(model,job).latency>60000
+        results.push(job+' '+result+(slow?' (too slow)':''))
+        if(result.startsWith('passed')&&!slow)this.approvedJobs.add(job)
+      }
+      if(this.approvedJobs.size&&generation===this.generation)this.active=model
+      return state(model.name+' '+results.join(', ')+(this.active?' (enabled)':' (off)'))
+    })
+  }
+  private async candidate(job:Job,complex:boolean){
+    const model=this.active
+    if(!model||job==='chat'||job==='quick'||(job==='code'&&(!complex||model.context_length<8192)))return
+    if(!this.approvedJobs.has(probeFor[job])||freemem()<4*gib)return
+    const current=await inspectColibri().catch(()=>undefined)
+    if(this.active!==model)return
+    if(current?.digest===model.digest)return model
+    this.active=undefined
+  }
+  private async order(job:Job,benchmark=false,complex=false){
+    const extra=benchmark?undefined:await this.candidate(job,complex)
+    if(extra)return [extra]
     const [models,loaded]=await Promise.all([inventory('tags'),inventory('ps')])
     const free=freemem()
     return models.filter(m=>eligible(m,job,free,loaded.find(l=>l.digest===m.digest)?.size??0))
@@ -164,12 +217,12 @@ export class Router{
       return 'unavailable'
     }
   }
-  run<T>(job:Job,work:(model:string)=>Promise<T>,signal?:AbortSignal){
+  run<T>(job:Job,work:(model:string)=>Promise<T>,signal?:AbortSignal,complex=false){
     return this.serial(async()=>{
       signal?.throwIfAborted()
       const tried=new Set<string>()
       for(let attempt=0;attempt<2;attempt++){
-        const model=(await this.order(job)).find(m=>!tried.has(m.digest))
+        const model=(await this.order(job,false,complex)).find(m=>!tried.has(m.digest))
         if(!model)break
         tried.add(model.digest)
         signal?.throwIfAborted()
@@ -183,11 +236,13 @@ export class Router{
           const result=await work(model.name)
           signal?.throwIfAborted()
           const ms=this.record(model,job,start,true)
+          if(model===this.active&&ms>90000)this.active=undefined
           this.last=model.name
           this.summary=model.name+' · '+job+' · '+ms+' ms'+(attempt?' · retry':'')
           return result
         }catch(error){
           if(signal?.aborted)throw error
+          if(model===this.active)this.active=undefined
           this.record(model,job,start,false)
           this.summary=model.name+' · '+job+' · failed'
         }
