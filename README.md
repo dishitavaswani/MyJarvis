@@ -44,42 +44,63 @@ Press **Ctrl + Alt + J** to bring up the floating chat over your work. Choose **
 
 > “Build me an expense tracker. I want to enter a purchase, see the total and keep my entries when I reopen it.”
 
-For a **custom web app**, Jarvis acts as the lead coordinator. You decide what to build and when coding can begin. Jarvis works out which files depend on each other and assigns each ready file to a specialist.
+### 1. You decide when coding starts
+
+```mermaid
+flowchart LR
+    idea["Share your idea"] --> plan["Plan with Jarvis"]
+    plan --> approve["Approve the plan"]
+    approve --> docs["Review six docs"]
+    docs --> start["Start development"]
+    classDef owner fill:#183c32,stroke:#86d5b3,color:#f2fff9
+    class idea,approve,docs,start owner
+```
+
+For a custom web app, choose a project folder and refine the blueprint together. **Approve plan** creates the documents. Only **Start development** authorizes coding.
+
+### 2. Jarvis assigns one ready file at a time
 
 ```mermaid
 flowchart TD
-    idea(["You describe the idea"]) --> plan["Brainstorm with Jarvis<br/>Choose a folder and refine the blueprint"]
-    plan --> approve["You approve the plan<br/>Jarvis prepares six documents"]
-    approve --> start["You review the documents<br/>and choose Start development"]
-    start --> lead["Jarvis coordinates the build<br/>Order tasks by dependency"]
-    lead --> route{"Which file is ready?"}
-    route -->|package.json| integration["Integration manager<br/>Dependency specialist"]
-    route -->|HTML or CSS| interfaceMgr["Interface manager<br/>Markup or styling specialist"]
-    route -->|JavaScript| application["Application manager<br/>Browser logic specialist"]
-    integration --> work["OpenCode proposes one file<br/>Jarvis checks it in a staging folder"]
-    interfaceMgr --> work
-    application --> work
-    work -->|More files| route
-    work -->|All files checked| build["Build the app and run browser checks"]
-    work -->|Failed| repair{"Repair available?"}
-    build -->|Failed| repair
-    repair -->|Yes| retry["Send the failure back<br/>to the responsible specialist"]
-    retry --> work
-    repair -->|Limit reached| pause["Restore the last safe copy<br/>Pause for your review"]
-    build -->|Passed| preview["You open and try the prototype"]
-    preview --> apply(["You choose Approve and apply"])
+    lead["Jarvis picks the next file"] -->|package.json| deps["Integration manager"]
+    lead -->|HTML or CSS| ui["Interface manager"]
+    lead -->|JavaScript| app["Application manager"]
+    deps --> packages["Dependencies"]
+    ui --> layout["Markup or styling"]
+    app --> logic["Browser logic"]
+    packages --> code["OpenCode drafts the file"]
+    layout --> code
+    logic --> code
+    code --> check["Jarvis checks the file"]
+    classDef manager fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef specialist fill:#342b40,stroke:#d0b4ea,color:#faf5ff
+    class deps,ui,app manager
+    class packages,layout,logic specialist
+```
 
+The purple boxes are specialist roles. Jarvis repeats this step for each file, passing along checked work as it becomes available. Managers can add instructions for currency handling or accessibility.
+
+**Follow one task.** The markup specialist gives the expense field an ID. Jarvis passes that ID to the styling and browser logic specialists. One makes the field readable. The other reads its value and updates the total.
+
+### 3. Jarvis tests the build and you try it
+
+After the file checks, Jarvis builds the app in a separate folder. A browser check can enter a sample purchase and verify the total.
+
+```mermaid
+flowchart TD
+    checks{"Checks pass?"} -->|Yes| preview["Open prototype"]
+    preview --> apply["Approve and apply"]
+    checks -->|No| repair{"Repairs left?"}
+    repair -->|Yes| retry["Specialist fixes file"]
+    retry --> checks
+    repair -->|No| pause["Restore safe copy<br/>Pause for review"]
     classDef owner fill:#183c32,stroke:#86d5b3,color:#f2fff9
-    classDef agent fill:#27272a,stroke:#a1a1aa,color:#fafafa
     classDef review fill:#44321d,stroke:#edbd76,color:#fff4dd
-    class idea,approve,start,preview,apply owner
-    class lead,integration,interfaceMgr,application,work,build agent
+    class preview,apply owner
     class repair,retry,pause review
 ```
 
-**Follow one task.** The markup specialist gives the expense field an ID. Once that file passes its checks, Jarvis passes the ID to the styling and browser logic specialists. One makes the field readable. The other reads its value and updates the total. A browser check can then enter a sample purchase and verify the result.
-
-The branches show **who gets each task**. Managers use local rules to select a role and can add expertise such as currency handling or accessibility. Jarvis runs coding requests in dependency order and allows up to two repairs per file. Open **Activity** to inspect assignments, changes and check results. [See how delegation works](docs/Architecture.md#phase-9-delegation).
+Jarvis allows **two repairs per file**. Open **Activity** to inspect assignments, changes and test results. You decide whether to apply the first working prototype. [See how delegation works](docs/Architecture.md#phase-9-delegation).
 
 ## Build a job tracker
 
