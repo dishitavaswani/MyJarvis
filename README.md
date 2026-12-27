@@ -2,6 +2,12 @@
 
 MyJarvis is a Windows desktop assistant for local conversations, voice control, research and supervised software development.
 
+## Phase 22.4 expressive speech
+
+Open **Main chat > Personalize** in the 2.2.4 preview. Choose an installed English Windows voice or leave System default selected. Unmute Jarvis and select **Preview voice** to listen. The choice stays on this PC and can be reset to System default.
+
+Cinematic uses a measured pace and occasional dry humor. Direct is brisk and concise. Warm leaves more space between phrases. Jarvis uses wording in the conversation to slow down on setbacks and acknowledge successes. The on-screen answer stays complete. Spoken replies focus on one sentence and skip code blocks and link destinations. No additional voice model is required.
+
 ## Phase 22.3 voice conversations
 
 In the 2.2.3 Windows preview, enable hands-free mode in Main chat for this session. After a reply, ask the next question within 12 seconds. If you want to change direction while Jarvis is talking, say **Hey Jarvis, wait** or **Hey Jarvis, hold on**. When you see **Listening for follow-up**, ask your new question without repeating the wake phrase. This cancels the previous turn. It does not resume the old reply.

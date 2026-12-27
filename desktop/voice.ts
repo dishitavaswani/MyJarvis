@@ -1,6 +1,16 @@
 import {voiceRuntime} from './runtime'
-import {spawn, type ChildProcess} from 'node:child_process'
+import {speechPlan,spokenLead,type Delivery} from '../core/delivery'
+import {execFile,spawn, type ChildProcess} from 'node:child_process'
 import {join} from 'node:path'
+
+const powershell=join(process.env.SystemRoot!,'System32/WindowsPowerShell/v1.0/powershell.exe')
+export function installedSpeakers(){
+  const command="$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Speech; $v=New-Object System.Speech.Synthesis.SpeechSynthesizer; [Console]::OutputEncoding=[Text.Encoding]::UTF8; $v.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'en' } | ForEach-Object { $_.VoiceInfo.Name }; $v.Dispose()"
+  return new Promise<string[]>((resolve,reject)=>{
+    execFile(powershell,['-NoProfile','-NonInteractive','-Command',command],{windowsHide:true,timeout:8000},
+      (error,out)=>error?reject(error):resolve(out.trim().split(/\r?\n/).filter(Boolean)))
+  })
+}
 
 let speech:ChildProcess|undefined
 let finished:(()=>void)|undefined
@@ -18,8 +28,8 @@ export function silence(){
 // Load System.Speech while the local model works. Only the final brief goes to stdin.
 export function prepareSpeech(){
   silence()
-  const command="$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Speech; $v=New-Object System.Speech.Synthesis.SpeechSynthesizer; [Console]::InputEncoding=[Text.Encoding]::UTF8; $v.Speak([Console]::In.ReadToEnd()); $v.Dispose()"
-  const child=spawn(join(process.env.SystemRoot!,'System32/WindowsPowerShell/v1.0/powershell.exe'),
+  const command="$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Speech; $v=New-Object System.Speech.Synthesis.SpeechSynthesizer; [Console]::InputEncoding=[Text.Encoding]::UTF8; $null=ConvertFrom-Json '{}'; $data=ConvertFrom-Json -InputObject ([Console]::In.ReadToEnd()); if($data.voice){try{$v.SelectVoice($data.voice)}catch{}}; try{$v.SpeakSsml($data.ssml)}catch{$v.Speak($data.plain)}; $v.Dispose()"
+  const child=spawn(powershell,
     ['-NoProfile','-NonInteractive','-Command',command],{windowsHide:true,stdio:['pipe','ignore','ignore']})
   speech=child
   expiry=setTimeout(silence,15000)
@@ -36,14 +46,13 @@ export function prepareSpeech(){
   child.once('exit',code=>closed(code!==0))
 }
 
-export function speak(answer:string,failed:()=>void,done?:()=>void){
-  const sentence=answer.replace(/\x60[\s\S]*?\x60/g,'').trim().split(/(?<=[.!?])\s/)[0]
-  const brief=!sentence||sentence.length>180?'Your reply is ready on screen.':sentence
+export function speak(answer:string,failed:()=>void,done?:()=>void,delivery:Delivery={style:'Cinematic',voice:'',mood:'conversation'}){
+  const brief=spokenLead(answer,true)!
   if(!speech||failure)prepareSpeech()
   clearTimeout(expiry)
   finished=done
   failure=failed
-  speech!.stdin!.end(brief)
+  speech!.stdin!.end(JSON.stringify(speechPlan(brief,delivery)))
 }
 
 export async function transcribe(pcm:Int16Array,signal?:AbortSignal){

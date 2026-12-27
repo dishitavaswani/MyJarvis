@@ -259,3 +259,9 @@ Final verification passed 68 automated tests and six release checks covering rea
 Prepared Windows speech while waiting for the local model, removed the blanket post-reply cooldown, preserved in-time follow-ups during decoding and added explicit wait or hold-on interruptions. Queued cancellation no longer waits for other model jobs. The first uniform short silence threshold split some synthetic wake commands. Restored 640 ms for wake and short commands, with 448 ms for longer follow-ups.
 
 70 automated checks and nine release checks passed. The final packaged voice and two-turn tests each passed three consecutive runs. [Timing data](LocalBenchmarks.md) uses synthetic input, local inference and silent synthesis. No physical microphone or speaker latency measurement. No model downloads, personal profile changes or installed upgrade. Separate Windows preview built with version override 2.2.3 under release/phase223. Real-room echo and different voices remain unverified.
+
+## Phase 22.4 - Expressive local speech
+
+Added local English Windows voice choice, a preview that respects mute, phrasing changes and text-driven pacing and pitch. The system voice remains the default. No model downloads, installation replacement or change to the owner's preferences. Separate Windows preview built with version override 2.2.4 under release/phase224.
+
+72 automated checks and 12 release checks passed. David and Zira each produced four WAV samples with markup fallback disabled. Verified persistence, invalid selections, mute, guest boundaries, interruption, hands-free conversations and the tracker workflow. [Results](LocalBenchmarks.md) include substantial timing variance. Physical audio and subjective voice preference remain unverified.

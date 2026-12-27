@@ -250,3 +250,7 @@ Use a fixed title for standalone OpenCode sessions so the local model spends its
 Wait ten quiet 64 ms frames for wake phrases, interruptions and short utterances. For follow-ups with at least 18 voiced frames, wait seven quiet frames. Remember whether speech began while busy and recheck at submission. No fixed post-reply cooldown. Preserve the original follow-up deadline while decoding. Typed drafts and disabled input still block wake requests.
 
 Prepare a one-use Windows speech process when starting visible, unmuted model chat. It accepts only a brief over UTF-8 standard input and expires after 15 seconds if unused. Stop, mute and shutdown terminate pending or speaking processes. Queued model callers can cancel immediately without releasing the active worker slot. Aborted synthetic probes do not penalize the model.
+
+## Phase 22.4 - Expressive local speech
+
+A shared text classifier guides wording and speech without analyzing acoustic emotion. Personal preferences store only the selected Windows voice name in a separate speaker table. Check names against installed English System.Speech voices. Use the default if a voice is missing. Pass a JSON payload on standard input to the prepared speech process. Escape all spoken text before adding fixed SSML prosody and break elements. Fall back to plain text when the engine rejects markup. Keep the existing cancellation and mute path.

@@ -69,3 +69,16 @@ The full conversation test sends synthesized English questions about France and 
 | 2.2.3 | 4949, 2893, 2373 | 2897, 5991, 2368 | 2893 / 2897 |
 
 The early experiment applying a 448 ms threshold to every turn sometimes split a wake command. Those runs are excluded from the final-build comparison. The final implementation waits 640 ms for normal wake commands and short phrases, reducing the wait by 192 ms for longer follow-ups. Repeat with `node --test release-tests/voice-latency.mjs` using MYJARVIS_TEST_EXE for each version. Run `node --test release-tests/speech-start.mjs` in the corresponding checkout for the isolated synthesis measurement.
+
+## Phase 22.4 - Expressive Windows voices
+
+The release check renders the same sentence to a local WAV for each voice and style, with plain-text fallback disabled. The test sentence is “The build is ready, would you like to try it now?” Times below are audio duration in seconds, not generation latency.
+
+| Installed voice | Direct task | Supportive Warm | Cinematic conversation | Warm success |
+|---|---:|---:|---:|---:|
+| Microsoft David Desktop | 3.19 | 4.18 | 3.73 | 3.76 |
+| Microsoft Zira Desktop | 3.07 | 4.02 | 3.58 | 3.61 |
+
+Both engines rendered longer supportive replies than direct ones. These checks verify actual speech output and relative timing. They cannot assess subjective naturalness or emotional accuracy. The speaker names are installation-specific. Run `node --test release-tests/expressive.mjs` with MYJARVIS_TEST_EXE set to the separate preview. The samples and temporary profile stay outside version control.
+
+The silent single-word synthesis test took 195, 118 and 116 ms (median 118 ms versus 64 ms in Phase 22.3). In the full release suite, opening and follow-up turn times were 8000 and 7999 ms. Repeating the two-turn test separately produced 1337 and 1335 ms. Both runs gave the expected answers. End-to-end timing is variable and the cause of that variation was not isolated.

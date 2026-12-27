@@ -59,6 +59,10 @@ Build the three-file counter and expense tracker with local OpenCode and verify 
 
 Reduce voice response delays with local models. Verify speech segmentation, queued cancellation, interruption, follow-up, timeout, mute, lock and microphone disablement. Compare independent speech startup and full synthetic turns on Windows. Keep the installed profile unchanged.
 
+## Phase 22.4 - Expressive local speech
+
+Use existing local Windows voices and adapt sentence delivery to reply style and text cues. Verify real offline synthesis, measured pauses and pacing, safe text handling, mute, interruption, voice selection and persistence. Retain local models and microphone consent boundaries.
+
 ## Deferred work
 
 Mobile companion, cloud scheduler, multi-PC sync, optional cloud inference and self-improvement require later scope review.

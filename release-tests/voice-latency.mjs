@@ -19,8 +19,8 @@ test('Synthetic speech to local model to silent Windows synthesis',{timeout:1800
       const spawn=cp.spawn
       globalThis.synths=0
       cp.spawn=(exe,args,options)=>{
-        if(!args.at(-1).includes('$v.Speak('))return spawn(exe,args,options)
-        const command=args.at(-1).replace('$v.Speak(', '$v.SetOutputToNull(); $v.Speak(')
+        if(!args.at(-1).includes('$v.SpeakSsml('))return spawn(exe,args,options)
+        const command=args.at(-1).replace('try{$v.SpeakSsml($data.ssml)}catch{$v.Speak($data.plain)}','$v.SetOutputToNull(); $v.SpeakSsml($data.ssml)')
         const child=spawn(exe,[...args.slice(0,-1),command],options)
         child.once('exit',code=>{if(code===0)globalThis.synths++})
         return child

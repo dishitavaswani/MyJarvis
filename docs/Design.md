@@ -134,3 +134,7 @@ Main chat > Models shows Check Colibri, then the detected model and Test and ena
 ## Phase 22.3 - Conversational responsiveness
 
 During a hands-free reply, the explicit wake phrase followed by wait, hold on, pause or one moment cancels the current reply and invites a follow-up. Stop returns to wake-only listening. F8 retains editable dictation. The existing 12-second window permits an in-time submission to finish recognition.
+
+## Phase 22.4 - Expressive local speech
+
+In Main chat, Personalize pairs Reply style with Windows voice and Preview voice. The fixed preview uses the chosen style without accessing conversation history. Mute also blocks preview. Use restrained pitch and rate changes, with longer pauses during setbacks. Do not suggest that Jarvis detects a person’s emotions from their voice.

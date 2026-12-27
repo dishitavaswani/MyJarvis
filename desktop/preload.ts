@@ -15,6 +15,8 @@ export type Fact = {id:number,text:string,source:number|null}
 export type Message = {id:number,role:'user'|'assistant', content:string, time:number,sources?:Source[], archived?:number}
 export type State = {scope:number,messages:Message[], draft:string, muted:boolean}
 const bridge = {
+  speakers:(name?:string):Promise<{names:string[],selected:string}>=>ipcRenderer.invoke('speakers',name),
+  previewVoice:():Promise<void>=>ipcRenderer.invoke('previewVoice'),
   profiles:(request:ProfileAction):Promise<Preferences>=>ipcRenderer.invoke('profiles',request),
   visit:(request:VisitAction):Promise<VisitReply>=>ipcRenderer.invoke('visit',request),
   visitExpired:(receive:()=>void)=>{

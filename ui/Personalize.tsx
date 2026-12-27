@@ -6,6 +6,15 @@ import {record} from './record'
 const api=window.jarvis
 export function Personalize({mic,disabled}:{mic:MicMode,disabled:boolean}){
   const dialog=useRef<HTMLDialogElement>(null)
+  const [voices,setVoices]=useState<{names:string[],selected:string}>()
+  async function speakers(name?:string){
+    const token=generation.current
+    setVoices(undefined)
+    try{
+      const list=await api.speakers(name)
+      if(token===generation.current)setVoices(list)
+    }catch{if(token===generation.current)setMessage('Could not load Windows voices.')}
+  }
   const [prefs,setPrefs]=useState<Preferences>()
   const [name,setName]=useState('')
   const [consent,setConsent]=useState(false)
@@ -103,6 +112,7 @@ export function Personalize({mic,disabled}:{mic:MicMode,disabled:boolean}){
       dialog.current?.showModal()
       void api.stop()
       void update({action:'read'})
+      void speakers()
     }}>Personalize</button>
     <dialog className={'personal'+(visit?' guest':'')} aria-label="Personalization" ref={dialog}
       onCancel={e=>{e.preventDefault();void leave()}}>
@@ -114,7 +124,13 @@ export function Personalize({mic,disabled}:{mic:MicMode,disabled:boolean}){
           onChange={e=>void update({action:'style',style:e.target.value as Style})}>
           <option>Cinematic</option><option>Direct</option><option>Warm</option>
         </select></label>
-        <p>Jarvis adapts to the task, challenges risky choices and drops the jokes when things get serious.</p>
+        <label>Windows voice <select aria-label="Windows voice" disabled={!voices||working} value={voices?.selected??''}
+          onChange={e=>void speakers(e.target.value)}>
+          <option value="">System default</option>
+          {voices?.names.map(v=><option key={v}>{v}</option>)}
+        </select></label>
+        <button disabled={!voices||working} onClick={()=>{setMessage('');void api.previewVoice().catch(()=>setMessage('Unmute Jarvis to hear the preview.'))}}>Preview voice</button>
+        <p>Reply style changes wording and pacing. Jarvis speaks more gently when you describe a setback.</p>
         <h3>Friends</h3>
         <p>Voice matching is approximate. Use only with consent and stay present. Anyone with the keyboard can end a visit.</p>
         {prefs.friends.map(f=><div key={f.id} className="entry">

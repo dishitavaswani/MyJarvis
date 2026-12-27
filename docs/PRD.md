@@ -52,3 +52,7 @@ Private distribution excludes Electron and FFmpeg binaries. Recipients supply th
 ## Phase 22 - Optional Colibri
 
 Support a second, optional local model server. Enable only a reviewed chat model after synthetic checks. Preserve normal Ollama behavior without Colibri. Exclude downloads, cloud inference, automatic server startup and changes to the private installer.
+
+## Phase 22.4 - Expressive local speech
+
+Let the owner choose and audition available local English Windows voices. Apply Cinematic, Warm and Direct preferences to spoken pacing and conversational style. Use contextual wording to keep serious replies calm and successes specific. Keep full details on screen and speak a short lead. No extra downloads, voice cloning or cloud processing.

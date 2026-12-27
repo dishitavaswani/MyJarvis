@@ -12,8 +12,9 @@ test('Local speech startup and interruption',{timeout:30000},async t=>{
   let launches=0
   t.mock.method(childProcess,'spawn',(exe,args,options)=>{
     launches++
-    assert.ok(args.at(-1).includes('$v.Speak('))
-    const command=args.at(-1).replace('$v.Speak(', '$v.SetOutputToNull(); $v.Speak(')
+    assert.ok(args.at(-1).includes('$v.SpeakSsml('))
+    const command=args.at(-1).replace('try{$v.SpeakSsml($data.ssml)}catch{$v.Speak($data.plain)}','$v.SetOutputToNull(); $v.SpeakSsml($data.ssml)')
+    assert.ok(command.includes('SetOutputToNull'))
     return spawn(exe,[...args.slice(0,-1),command],options)
   })
   buildSync({entryPoints:['desktop/voice.ts'],bundle:true,platform:'node',outfile:'dist/speech-check.cjs'})

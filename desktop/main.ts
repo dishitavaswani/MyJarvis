@@ -1,3 +1,4 @@
+import {situation,spokenLead,type Delivery} from '../core/delivery'
 import {voiceRuntime} from './runtime'
 import {guide} from './setup'
 import {existsSync} from 'node:fs'
@@ -14,7 +15,7 @@ import {connectCloud,QuotaError} from '../core/cloud'
 import {join,basename} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Chat} from '../core/store'
-import {prepareSpeech,silence,speak,transcribe} from './voice'
+import {installedSpeakers,prepareSpeech,silence,speak,transcribe} from './voice'
 
 const page=join(__dirname,'index.html')
 const origin=pathToFileURL(page).href
@@ -349,6 +350,25 @@ else app.whenReady().then(async()=>{
   handle('routing',()=>router.summary)
   handle('colibri',action=>{mainOnly();return router.colibri(action)})
   handle('benchmark',compare=>compare===true?router.compareChat():router.benchmark())
+  handle('speakers',async(name?:string)=>{
+    mainOnly()
+    const names=await installedSpeakers()
+    mainOnly()
+    if(visiting)throw Error('End guest visit first')
+    if(name!==undefined){
+      if(name!==''&&!names.includes(name))throw Error('Voice unavailable')
+      personal.setSpeaker(name)
+    }
+    const saved=personal.speaker()
+    return {names,selected:names.includes(saved)?saved:''}
+  })
+  handle('previewVoice',()=>{
+    mainOnly()
+    if(chat.isMuted())throw Error('Muted')
+    const style=personal.style()
+    const line={Cinematic:'All checks passed, and the coffee is still warm.',Warm:'You did it, the project is ready to try!',Direct:'Checks passed, the project is ready.'}[style]
+    speak(line,()=>{if(!contents.isDestroyed())contents.send('speech-error')},undefined,{style,voice:personal.speaker(),mood:'success'})
+  })
   handle('profiles',async(request:ProfileAction)=>{
     mainOnly()
     if(request.action==='enroll'&&mic!=='push')throw Error('Use push-to-talk for enrollment')
@@ -404,7 +424,7 @@ else app.whenReady().then(async()=>{
       signal.throwIfAborted()
       result=reply(answer,true)
     }else throw Error('Guest access denied')
-    if(!chat.isMuted())speak(result.text,()=>{})
+    if(!chat.isMuted())speak(result.text,()=>{},undefined,{style:personal.style(),voice:personal.speaker(),mood:'conversation'})
     return result
   })
   handle('microphone',value=>value===undefined?mic:microphone(value))
@@ -447,12 +467,14 @@ else app.whenReady().then(async()=>{
       if(!question.startsWith('/'))active=controller
       const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(180000)])
       let voiced=false
+      const style=personal.style()
+      const delivery:Delivery={style,voice:personal.speaker(),mood:situation(question)}
       function say(text:string){
         if(voiced||signal.aborted||contents.isDestroyed()||!win.isVisible()||chat.isMuted())return
         voiced=true
         contents.send('speaking',true)
         speak(text,()=>{if(!contents.isDestroyed())contents.send('speech-error')},
-          ()=>{if(!contents.isDestroyed())contents.send('speaking',false)})
+          ()=>{if(!contents.isDestroyed())contents.send('speaking',false)},delivery)
       }
       function progress(text:string){
         signal.throwIfAborted()
@@ -484,11 +506,11 @@ else app.whenReady().then(async()=>{
         if(!exact&&!chat.isMuted()&&win.isVisible())prepareSpeech()
         answer=exact??await router.run(job,model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
             messages:[{role:'system',content:job==='quick'?
-              'You are Jarvis. Reply in one short sentence. Never claim actions. '+personality(personal.style(),question):
-              'You are Jarvis, a local desktop assistant. '+personality(personal.style(),question)+' Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
+              'You are Jarvis. Reply in one short sentence. Never claim actions. '+personality(style,question):
+              'You are Jarvis, a local desktop assistant. '+personality(style,question)+' Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
             ...messages,{role:'user',content:question}]},signal,text=>{
               progress(text)
-              if(!voiced&&/[.!?]\s/.test(text))say(text)
+              if(!voiced&&/[.!?]\s/.test(text)&&spokenLead(text,false))say(text)
             }),signal,question.length>800)
         signal.throwIfAborted()
         chat.complete(scope,question,answer,exact?[]:sources)

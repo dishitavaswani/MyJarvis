@@ -1,3 +1,4 @@
+import {situation} from './delivery'
 import {DatabaseSync} from 'node:sqlite'
 
 export type Style='Cinematic'|'Direct'|'Warm'
@@ -13,12 +14,12 @@ export function personality(style:Style,question:string){
   const tone=style==='Direct'?'Be succinct and straightforward. Avoid jokes.':
     style==='Warm'?'Be friendly, specific and encouraging.':
     'Speak with calm confidence and occasional understated dry wit. Never belittle the user or take credit for their work.'
-  const sensitive=/\b(anxious|scared|overwhelmed|upset|stressed|worried|panic|grief|fired|rejected|lost|urgent|emergency|unsafe|frustrated|failed|crash|stuck)\b/i.test(question)
-  const task=/\b(code|debug|error|test|fix|explain|review|plan|compare|decision|should|tradeoffs|architecture)\b/i.test(question)
-  const guidance=sensitive?'Stay serious and supportive. Avoid jokes. Focus on one practical next step.':
-    task?'Lead with the recommendation and its main tradeoff. Point out any risky assumption.':
-    /\b(finished|solved|fixed|finally|passed|succeeded)\b/i.test(question)?'Acknowledge their achievement without sarcasm.':''
-  return (sensitive?'':tone+' ')+guidance+' Be honest about uncertainty. Disagree respectfully when warranted.'
+  const mood=situation(question)
+  const guidance=mood==='support'?'Stay serious and supportive. Avoid jokes. Acknowledge the difficulty briefly and offer one practical next step.':
+    mood==='success'?'Acknowledge the specific achievement without sarcasm or exaggerated praise.':
+    mood==='task'?'Lead with the recommendation and its main tradeoff. Point out any risky assumption.':
+    'Use natural contractions. On follow-ups, pick up the thread without another greeting or a recap.'
+  return (mood==='support'?'':tone+' ')+guidance+' Avoid canned praise. Be honest about uncertainty. Disagree respectfully when warranted.'
 }
 
 // Text-dependent acoustic comparison for a social greeting only. Never authenticate with it.
@@ -57,9 +58,15 @@ export class Personal{
   private db:DatabaseSync
   constructor(file:string,private protection:Protection){
     this.db=new DatabaseSync(file)
-    this.db.exec("PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS friends(id INTEGER PRIMARY KEY AUTOINCREMENT,data BLOB); CREATE TABLE IF NOT EXISTS tone(id INTEGER PRIMARY KEY,style TEXT)")
+    this.db.exec("PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS friends(id INTEGER PRIMARY KEY AUTOINCREMENT,data BLOB); CREATE TABLE IF NOT EXISTS tone(id INTEGER PRIMARY KEY,style TEXT); CREATE TABLE IF NOT EXISTS speaker(id INTEGER PRIMARY KEY,name TEXT)")
   }
   close(){this.db.close()}
+  speaker(){
+    return String(this.db.prepare('SELECT name FROM speaker WHERE id=1').get()?.name??'')
+  }
+  setSpeaker(name:string){
+    this.db.prepare('INSERT OR REPLACE INTO speaker VALUES(1,?)').run(name)
+  }
   style():Style{
     return (this.db.prepare('SELECT style FROM tone WHERE id=1').get()?.style as Style)??'Cinematic'
   }
