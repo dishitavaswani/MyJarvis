@@ -2,7 +2,7 @@
 
 ## Active work
 
-Jarvis 2.0 approved. Phases 1–12 verified with simulated cloud providers. Phase 13 is next. Retain first personal prototype review. See [Memory](Memory.md) for evidence.
+See the [illustrated phase guide](PhaseGuide.md) for the full history through personal build 2.2.9 and [Memory](Memory.md) for evidence. This plan retains the original exit checks. First prototype review remains required.
 
 ## Ordered milestones
 
