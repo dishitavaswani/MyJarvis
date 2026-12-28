@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="674" viewBox="0 0 900 674" role="img" aria-labelledby="title desc">
+  <title id="title">From “Hey Jarvis” to Fable’s voice</title>
+  <desc id="desc">In manual-launch mode, Whisper transcribes local microphone audio. Jarvis ignores speech without the wake phrase. For an ordinary question, a model running in Ollama writes the answer. Jarvis shows the full text and Kokoro speaks a short version in Fable’s voice. Jarvis waits for the next wake phrase.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#bdbdb8"/></marker>
+    <style>
+      text{font:17px 'Segoe UI',Arial,sans-serif;fill:#dddcd9;text-anchor:middle}
+      .head{font-weight:600;font-size:20px;fill:#faf9f6}
+      .label{font-size:14px;letter-spacing:2px;font-weight:700;fill:#a9a8a5}
+      .box{fill:#212122;stroke:#626260}
+      .voice{fill:#152e28;stroke:#609984}
+      .line{fill:none;stroke:#bdbdb8;stroke-width:1.8;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="900" height="674" rx="18" fill="#101011"/>
+  <text class="label" x="289" y="34">LOCAL VOICE REQUEST</text>
+  <text class="label" x="714" y="34">WHAT YOU SEE OR HEAR</text>
+
+  <rect class="voice" x="58" y="54" width="462" height="74" rx="14"/>
+  <text class="head" x="289" y="83">You speak into the microphone</text>
+  <text x="289" y="109">“Hey Jarvis, what’s the capital of Japan?”</text>
+  <path class="line" d="M289 128V154"/>
+  <rect class="box" x="58" y="156" width="462" height="74" rx="14"/>
+  <text class="head" x="289" y="185">Whisper turns speech into text</text>
+  <text x="289" y="211">Jarvis reads the transcript on your PC.</text>
+  <path class="line" d="M289 230V256"/>
+
+  <path d="M85 258H493L520 295L493 332H85L58 295Z" fill="#30281e" stroke="#ad8a57"/>
+  <text class="head" x="289" y="289">Does the request start with</text>
+  <text class="head" x="289" y="315">“Hey Jarvis”?</text>
+  <path class="line" d="M520 295H570"/>
+  <text x="545" y="283">No</text>
+  <rect class="box" x="572" y="258" width="284" height="74" rx="14"/>
+  <text class="head" x="714" y="287">Keep listening</text>
+  <text x="714" y="313">No chat message or reply</text>
+  <path class="line" d="M289 332V372"/>
+  <text x="339" y="358">Yes</text>
+
+  <rect x="58" y="374" width="462" height="78" rx="14" fill="#2b2433" stroke="#957cac"/>
+  <text class="head" x="289" y="404">Ollama runs the chat model</text>
+  <text x="289" y="431">The model answers the question in text.</text>
+  <path class="line" d="M520 413H570"/>
+  <rect class="box" x="572" y="374" width="284" height="78" rx="14"/>
+  <text class="head" x="714" y="404">Main chat</text>
+  <text x="714" y="431">Shows the full answer</text>
+  <path class="line" d="M289 452V503"/>
+  <text x="416" y="483">Jarvis selects a short reply</text>
+
+  <rect class="voice" x="58" y="505" width="462" height="82" rx="14"/>
+  <text class="head" x="289" y="537">Kokoro turns text into speech</text>
+  <text x="289" y="565">Fable supplies the voice and pacing.</text>
+  <path class="line" d="M520 546H570"/>
+  <rect class="voice" x="572" y="505" width="284" height="82" rx="14"/>
+  <text class="head" x="714" y="537">You hear Fable</text>
+  <text x="714" y="565">“Tokyo is Japan’s capital.”</text>
+  <path class="line" d="M714 587V633H26V91H56" stroke-dasharray="6 5"/>
+  <rect x="134" y="613" width="466" height="38" fill="#101011"/>
+  <text x="367" y="639">Jarvis waits for the next “Hey Jarvis”</text>
+  <g fill="none" stroke="#80b9a6" stroke-width="4" stroke-linecap="round">
+    <path d="M622 143v10m12-21v32m12-51v70m12-55v40m12-28v16m12-39v62m12-78v94m12-73v52m12-41v30m12-15v2m12-26v48m12-66v84m12-62v40m12-32v24m12-36v48m12-34v20"/>
+  </g>
+</svg>

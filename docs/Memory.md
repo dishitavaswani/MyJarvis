@@ -301,3 +301,5 @@ Reorganized the README around everyday tasks. Added the [phase guide](PhaseGuide
 Added a [custom project flowchart](../README.md#from-idea-to-working-prototype) with the approval gates, manager roles, per-file checks, repair and review paths. Verified all 16 nodes are reachable and checked links locally. GitHub rendering was not visually checked. Documentation only, no app tests required.
 
 The GitHub desktop review replaced the long workflow with separate planning, delegation and testing diagrams. Confirmed the revised layout on GitHub. Added a local SVG architecture overview to the README covering the model router, OpenCode, specialist roles and SQLite files. Checked the diagram against the desktop and worker code and validated SVG structure and 66 local references. Documentation only.
+
+Added a README voice flowchart for strict manual-launch mode. Checked the transcription, wake phrase, chat routing and Fable playback paths against source. Both SVGs parsed and all 69 local references passed. Documentation only.

@@ -4,7 +4,7 @@ A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick u
 
 **Windows 11 x64** · **Personal build 2.2.9** · **Private preview**
 
-[Get started](#get-started) · [Architecture](#how-jarvis-works) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
+[Get started](#get-started) · [Voice flow](#from-hey-jarvis-to-fable) · [Architecture](#how-jarvis-works) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
 
 ![MyJarvis main window with the silver idle ring, chat selector, Plan button and message box](docs/images/main.png)
 
@@ -39,6 +39,16 @@ Press **Ctrl + Alt + J** to bring up the floating chat over your work. Choose **
 | **Use push-to-talk only** | Hold F8 for each draft. This also clears the remembered wake preference. |
 
 > **Closing the window leaves Jarvis in the tray.** Hands-free mode can still hear nearby speakers. Anyone nearby can use the wake phrase. Say “Hey Jarvis, stop listening” to disable the microphone, or choose **Quit MyJarvis** from the tray to exit. Windows sign-in startup is a separate setting.
+
+## From Hey Jarvis to Fable
+
+Say **“Hey Jarvis, what’s the capital of Japan?”** in one go. This example follows an ordinary chat question with **Listen when I open Jarvis** enabled, Fable selected and speech unmuted.
+
+![Whisper transcribes speech locally. Jarvis checks for Hey Jarvis, then sends the question to a model running in Ollama. Main chat shows the full answer while Kokoro reads a short reply in Fable’s voice. Jarvis then waits for the next wake phrase.](docs/images/voice-flow.svg)
+
+**Why the order matters.** Whisper transcribes nearby speech on your PC before Jarvis checks the first words. In this mode, asking “And France?” on its own gets no reply. Say “Hey Jarvis, what about France?” instead.
+
+**Why the second reply can start sooner.** Jarvis can prepare Kokoro while the model writes the answer and keep it ready for up to 30 seconds of inactivity. Fable reads up to three short sentences. If Kokoro is unavailable, Jarvis can use a Windows voice. [Read about local speech and timing](docs/NeuralSpeech.md).
 
 ## How Jarvis works
 
