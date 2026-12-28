@@ -6,7 +6,7 @@ import {mkdirSync,mkdtempSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 const require=createRequire(import.meta.url)
 buildSync({entryPoints:['core/models.ts'],bundle:true,platform:'node',outfile:'dist/models.cjs'})
-const {Router,eligible,score}=require('../dist/models.cjs')
+const {Router,eligible,score,contextFor}=require('../dist/models.cjs')
 const unit=2**30
 const small={name:'qwen3.5:4b',digest:'a',size:1e8}
 const coder={name:'qwen2.5-coder:7b',digest:'b',size:2e8}
@@ -153,4 +153,16 @@ test('Cancelling queued speech returns before coding finishes and never dispatch
     assert.deepEqual(calls,[])
   }finally{release();await Promise.all([running,later])}
   assert.deepEqual(calls,['later'])
+})
+
+test('context budgets protect long inputs and reserve memory for speech',()=>{
+  const gb=2**30
+  assert.equal(contextFor('quick',512,8*gb),1024)
+  assert.equal(contextFor('quick',513,8*gb),4096)
+  assert.equal(contextFor('chat',1200,5*gb),2048)
+  assert.equal(contextFor('chat',1201,5*gb),4096)
+  assert.equal(contextFor('chat',600,6*gb),4096)
+  assert.equal(contextFor('code',3501,8*gb),8192)
+  assert.equal(contextFor('code',3501,7*gb),4096)
+  assert.equal(contextFor('plan',4000,8*gb),4096)
 })

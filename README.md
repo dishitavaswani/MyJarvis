@@ -2,7 +2,7 @@
 
 A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick up an earlier project, or turn a rough idea into a web prototype you can try in your browser.
 
-**Windows 11 x64** · **Personal build 2.3.0** · **Private preview**
+**Windows 11 x64** · **Personal preview 2.3.1** · **Private preview**
 
 [Get started](#get-started) · [Voice flow](#from-hey-jarvis-to-fable) · [Architecture](#how-jarvis-works) · [Model selection](#how-jarvis-chooses-a-model) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
 
@@ -84,7 +84,7 @@ Jarvis coordinates the work. Ollama and Colibri run local models. OpenCode uses 
 - **Ollama.** Jarvis reserves 3 GiB and estimates the additional memory needed as 1.18 times the model size minus memory already occupied by that model, with a minimum of zero additional memory. It checks context size when reported. Models of 12 GiB or more are restricted to deep planning.
 - **Benchmarks.** A failed task test excludes that model for the task. Among eligible models, a good task match and a history of successful answers can outweigh a faster response. Jarvis tests unfamiliar models with no recorded result before sending the real task.
 
-Open **Models → Run benchmarks** to refresh measurements. After a request, check **Models** for the selected model, task and elapsed time. See [laptop benchmark results](docs/LocalBenchmarks.md) and the [routing code](core/models.ts).
+Open **Models → Run benchmarks** to refresh measurements. After a request, check **Models** for the selected model, task and elapsed time. For voice chats, the latest timing starts after transcription. In a six-question test, median time from the end of speech to Fable’s playback signal fell from 3.41 to 3.18 seconds. See [laptop benchmark results](docs/LocalBenchmarks.md) and the [routing code](core/models.ts).
 
 </details>
 

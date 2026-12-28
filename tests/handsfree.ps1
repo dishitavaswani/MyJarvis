@@ -5,6 +5,7 @@ $voice=New-Object System.Speech.Synthesis.SpeechSynthesizer
 try {
   $samples=@{
     wake='Hey Jarvis, what is the capital of France?'
+    japan='Hey Jarvis, what is the capital of Japan?'
     next='What is the capital of Japan?'
     stop='Hey Jarvis, stop.'
     pause='Hey Jarvis, wait.'

@@ -22,6 +22,7 @@ function App(){
   const [projects,setProjects]=useState<Project[]>([])
   const [target,setTarget]=useState<number>()
   const [online,setOnline]=useState('')
+  const [timing,setTiming]=useState('')
   const [routing,setRouting]=useState('')
   const benchmarks=useRef<HTMLDialogElement>(null)
   const [results,setResults]=useState<string[]>([])
@@ -353,12 +354,13 @@ function App(){
         <button disabled={!idle} onClick={()=>{draft(('Research: '+chat.draft).slice(0,8000));input.current?.focus()}}>Research</button>
         <Skills key={chat.scope} scope={chat.scope} idle={idle}/>
         <button onClick={()=>api.display('float')}>Float</button>
-        <button onClick={async()=>{setRouting(await api.routing());if(!testing)await colibri("status");benchmarks.current?.showModal()}}>Models</button>
+        <button onClick={async()=>{setRouting(await api.routing());setTiming(await api.timing());if(!testing)await colibri("status");benchmarks.current?.showModal()}}>Models</button>
       </small>
       <dialog ref={benchmarks} aria-label="Local models">
         <div className="dialogTitle"><h2>Local models</h2><button onClick={()=>benchmarks.current?.close()}>Close</button></div>
         <p>Jarvis prefers 2B for greetings, 4B for conversation and research, Coder 7B for code and 30B for advanced planning when memory permits.</p>
         {routing&&<p>Last task · {routing}</p>}
+        {timing&&<p>Last model chat after input · {timing}</p>}
         <h3>Optional Colibri</h3>
         <p>Only enable a server you trust at 127.0.0.1:8000. After sample tests it may receive planning, research and complex coding content across projects until Jarvis quits. No downloads.</p>
         <p role="status">{engine.message}</p>

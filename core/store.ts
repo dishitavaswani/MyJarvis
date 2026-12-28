@@ -105,6 +105,10 @@ export class Chat {
     if(!row)throw Error('Unknown Main chat message')
     this.switchThread(Number(row.thread))
   }
+  hasDraft(scope:number){
+    this.check(scope)
+    return !!this.db.prepare('SELECT draft FROM chats WHERE id=?').get(scope)?.draft
+  }
   load(scope:number):State {
     this.check(scope)
     const {draft}=this.db.prepare('SELECT draft FROM chats WHERE id=?').get(scope)!

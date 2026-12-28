@@ -103,6 +103,10 @@ The pacing change is recorded by name because the original plan does not assign 
 
 Use **New chat** to start another conversation in Main. Switch back through the chat selector or a search result. Each conversation keeps its draft across restarts. This release still uses a manual installer.
 
+## **23** Local performance and speech
+
+Fable can get ready as listening begins. Jarvis checks for drafts without loading the conversation. Open **Models** after a chat to see how long the first text and speech signal took after submission. See the [six-request comparison](LocalBenchmarks.md).
+
 ## What remains open
 
 - Measure cold speech startup on longer everyday conversations and investigate any repeatable mid-sentence stops.

@@ -28,7 +28,7 @@ test('Fable keeps short answers, synchronizes voice turns and stops queued speec
       }
       const original=globalThis.fetch
       globalThis.fetch=(url,options)=>String(url).endsWith('/chat')?
-        Promise.resolve(Response.json({message:{content:globalThis.reply}})):original(url,options)
+        Promise.resolve(new Response(JSON.stringify({message:{content:globalThis.reply},done:true}))):original(url,options)
     },process.env.JARVIS_AUDIBLE_TEST==='1')
     const calls=()=>app.evaluate(()=>globalThis.events)
     const wait=async n=>{
@@ -56,6 +56,8 @@ test('Fable keeps short answers, synchronizes voice turns and stops queued speec
     const longer='The checks have passed. Your project is ready to try. Would you like to open it now?'
     const second=await ask(longer,true)
     await wait(8)
+    const timing=await page.evaluate(()=>window.jarvis.timing())
+    assert.match(timing,/^Requested context (2048|4096) \/ first text \d+ ms \/ speech start signal \d+ ms$/)
     const events=await calls()
     assert.deepEqual(events.map(e=>e[0]),Array(4).fill(['playing','done']).flat())
     console.log('Cold and warm audio onset, warm text offset in ms',events[0][1]-first[0],events[2][1]-second[0],second[1]-events[2][1])

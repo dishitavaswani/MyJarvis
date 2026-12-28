@@ -108,3 +108,23 @@ The packaged 2.2.6 preview sent the same short reply to George four times throug
 One worker served all four requests. The median subsequent turn took 1,099 ms, about 66% less than the first. The test observed worker exit after 30,074 ms idle. This is one controlled run. It excludes microphone capture, Whisper, real chat generation and speaker playback. The first turn still pays model startup, which can overlap chat generation. Do not compare these numbers directly with end-to-end voice latency.
 
 With the approved runtime and model present, set MYJARVIS_TEST_EXE to the isolated preview and run `node --test release-tests/kokoro.mjs`. The test also checks stop, mute and one fallback on failure.
+
+## Phase 23 - Windows preview 2.3.1
+
+From the last audible input sample to Fable's playback signal, in milliseconds. Each row is one request in the same order in each build.
+
+| Request | 2.3.0 | 2.3.1 |
+| --- | ---: | ---: |
+| France 1 | 5090 | 4677 |
+| Japan 1 | 2570 | 2814 |
+| France 2 | 3312 | 3879 |
+| Japan 2 | 3507 | 3262 |
+| France 3 | 3280 | 2932 |
+| Japan 3 | 3758 | 3093 |
+| **Median** | **3409.5** | **3177.5** |
+
+All twelve answers contained the expected capital. The median fell by 232 ms (6.8%). Four pairs improved. The first request improved by 413 ms, though recognition alone took 1,194 ms versus 574 ms. Median model request to playback signal fell from 1,734.5 to 1,480 ms. A separate scripted check took 9.12 seconds for its first audio signal and 1.27 seconds warm. Startup can still take several seconds.
+
+Set MYJARVIS_TEST_EXE to each unpacked build and run `node --test release-tests/phase23.mjs` separately. Each uses a fresh profile, synthetic microphone, Hey Jarvis on every question, local Whisper, preloaded qwen3.5:4b with 4,096 context, temperature zero and seed 23, and silent Kokoro synthesis. The end of input is estimated with a 0.012 amplitude threshold. The timing includes silence detection, transcription and generation. It excludes physical speaker output. Repeated questions, caching and background load limit generalization. This run does not measure low-memory contexts, other models or coding throughput.
+
+Run `node --test release-tests/draft-performance.mjs` to compare the former full history lookup with a direct draft query. With 2,000 synthetic messages in memory and 51 measurements per path, median lookup fell from 3.680 to 0.021 ms. This isolates one check, not overall conversation speed.

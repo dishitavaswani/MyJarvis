@@ -20,7 +20,7 @@ import {warmSpeech,beginTurn,localNeuralVoices,installedSpeakers,prepareSpeech,s
 
 const page=join(__dirname,'index.html')
 const origin=pathToFileURL(page).href
-import {router,chatCompletion,chatJob,calculate} from '../core/models'
+import {router,chatCompletion,chatJob,calculate,contextFor} from '../core/models'
 let busy=false
 
 function validate(text:unknown):asserts text is string {
@@ -76,6 +76,7 @@ else app.whenReady().then(async()=>{
     else resetAudio()
     if(mode==='off')chat.setManualWake(false)
     mic=mode
+    if(handsFree()&&!busy&&!chat.isMuted())warmFable()
     display(handsFree()?'listening':'standby')
     if(!contents.isDestroyed()&&contents.getURL()===origin)contents.send('mic-mode',mode)
     chat.disableMicrophone(mode==='off')
@@ -366,6 +367,14 @@ else app.whenReady().then(async()=>{
     if(value) silence()
   })
   handle('status',()=>router.status().catch(()=>''))
+  type Latency={context:number,first?:number,audio?:number}
+  let lastChat:Latency|undefined
+  handle('timing',()=>{
+    const t=lastChat
+    if(!t)return ''
+    return ['Requested context '+t.context,t.first!=null?'first text '+t.first+' ms':'',
+      t.audio!=null?'speech start signal '+t.audio+' ms':''].filter(Boolean).join(' / ')
+  })
   handle('routing',()=>router.summary)
   handle('colibri',action=>{mainOnly();return router.colibri(action)})
   handle('benchmark',compare=>compare===true?router.compareChat():router.benchmark())
@@ -451,7 +460,7 @@ else app.whenReady().then(async()=>{
     const arm=armOnOpen
     armOnOpen=false
     if(value===undefined){
-      if(arm&&mic==='push'&&scope===1&&win.isVisible()&&!chat.load(1).draft)return microphone('strict')
+      if(arm&&mic==='push'&&scope===1&&win.isVisible()&&!chat.hasDraft(1))return microphone('strict')
       return mic
     }
     const mode=microphone(value)
@@ -477,6 +486,7 @@ else app.whenReady().then(async()=>{
     if(mic==='off')throw Error('Microphone disabled')
     resetAudio()
     beginTurn()
+    if(!busy&&!chat.isMuted())warmFable()
     const text=await transcribe(pcm,recognition.signal)
     if(!text)throw Error('No speech')
     return text
@@ -490,10 +500,12 @@ else app.whenReady().then(async()=>{
     const spoken=typeof request!=='string'
     const question=spoken?request?.spoken:request
     validate(question)
-    if(spoken&&(!handsFree()||scope!==1||question.trim().startsWith('/')||chat.load(scope).draft))
+    if(spoken&&(!handsFree()||scope!==1||question.trim().startsWith('/')||chat.hasDraft(scope)))
       throw Error('Voice turn unavailable')
     if(!question.trim()||busy) throw Error('Unavailable')
     busy=true
+    const start=performance.now()
+    const timing:Latency={context:0}
     try{
       beginTurn()
       if(!spoken)chat.save(scope,question)
@@ -522,7 +534,7 @@ else app.whenReady().then(async()=>{
             release()
             if(!cancelled&&pending.length)playNext()
             if(!running&&!contents.isDestroyed())contents.send('speaking',false)
-          },delivery,release)
+          },delivery,()=>{timing.audio??=Math.round(performance.now()-start);release()})
       }
       function say(text:string,final=false){
         if(cancelled||signal.aborted||contents.isDestroyed()||!win.isVisible()||chat.isMuted())return
@@ -565,11 +577,17 @@ else app.whenReady().then(async()=>{
         if(status)router.summary='Live project status - no model used'
         else if(exact)router.summary='Local calculation · no model used'
         if(!exact&&!chat.isMuted()&&win.isVisible())prepareSpeech(delivery.voice)
-        answer=exact??await router.run(job,model=>chatCompletion(model,{options:{num_ctx:4096,num_predict:512},
-            messages:[{role:'system',content:job==='quick'?
+        const prompt=[{role:'system',content:job==='quick'?
               'You are Jarvis. Reply in one short sentence. Never claim actions. '+personality(style,question):
+              spoken&&job==='chat'?
+              'You are Jarvis. Answer aloud in plain text. For simple questions give just the answer in a few words. Otherwise begin with a short sentence and include necessary details. Follow the conversation. Never claim actions. Chat cannot authorize coding. '+personality(style,question):
               'You are Jarvis, a local desktop assistant. '+personality(style,question)+' Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
-            ...messages,{role:'user',content:question}]},signal,text=>{
+            ...messages,{role:'user',content:question}]
+        timing.context=contextFor(job,Buffer.byteLength(JSON.stringify(prompt)))
+        if(!exact)lastChat=timing
+        answer=exact??await router.run(job,model=>chatCompletion(model,{
+            options:{num_ctx:timing.context,num_predict:512},messages:prompt},signal,text=>{
+              if(text.trim())timing.first??=Math.round(performance.now()-start)
               progress(text)
               if(!voiced&&/[.!?]\s/.test(text)&&spokenLead(text,false))say(text)
             }),signal,question.length>800)

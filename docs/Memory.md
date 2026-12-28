@@ -309,3 +309,9 @@ Added a model selection diagram and expandable routing rules to the README. Chec
 ## 2.3.0 Main conversations
 
 Added New chat in the full Main window. Separate drafts and recent context, shared approved memories, explicit cross-chat search and source navigation. Legacy messages default to thread 1 on first launch. Verified migration with a synthetic earlier database and checked separate prompts, search, restart and draft restoration in disposable profiles. Passed 75 automated and 16 packaged checks. Header fits at 620, 850 and 1080 pixels. Verified backup, all 230 preview files against the installed app and integrity and record preservation across four user databases before first launch. Fable and manual wake retained, Windows startup off. Left closed for manual launch. No self-updater added.
+
+## Phase 23 - 2.3.1 preview
+
+Prepared Fable earlier, simplified routine spoken prompts, added adaptive context requests and session timing in Models, and made draft checks independent of history length. No new models or installation changes. Passed 76 automated tests, 16 packaged Windows tests, the six-turn voice benchmark and the draft benchmark. Checked 74 local documentation references. The early follow-up benchmark timed out and file-end timing included trailing silence. Replaced it with wake-prefixed turns measured from estimated speech end on both builds. Separate packaged follow-up tests passed.
+
+Median to silent Fable playback signal fell from 3409.5 to 3177.5 ms. Two requests slowed down. Cold startup remains variable. See [results and limitations](LocalBenchmarks.md). Next verify physical audio with the owner before treating these as speaker timings. Install only with approval. Existing 2.3.0 profile and launch preferences left alone.

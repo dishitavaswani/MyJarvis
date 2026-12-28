@@ -86,3 +86,7 @@ Verify the original missing word, complete short replies, voice and text timing,
 ## 2.3.0 Main conversations
 
 Verify legacy Main history, draft recovery, search navigation, context isolation and project permissions. Check desktop layout, packaged restart and backup before updating. Self-updates remain deferred.
+
+## Phase 23 - Local performance and voice responsiveness
+
+Compare the same six wake-prefixed requests in separate Windows builds with existing Whisper, Ollama and Kokoro assets. Verify the expected answers and a lower median time to the playback signal. Check draft protection, adaptive context boundaries, voice timing, interruption, mute, chat recovery and the packaged model and project workflows. Keep the installation unchanged pending owner approval.

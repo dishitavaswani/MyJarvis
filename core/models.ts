@@ -10,6 +10,15 @@ const fast='qwen3.5:2b',general='qwen3.5:4b',coder='qwen2.5-coder:7b',planner='q
 const probeFor:Record<Job,Probe>={quick:'chat',chat:'chat',plan:'plan',deep:'plan',code:'code'}
 const preferred:Record<Job,string>={quick:fast,chat:general,plan:general,deep:planner,code:coder}
 
+// Leave space for the reply and chat formatting. Keep the usual warm model
+// allocation stable unless memory is tight or a large code request needs more.
+export function contextFor(job:Job,bytes:number,free=freemem()){
+  if(job==='quick'&&bytes<=512)return 1024
+  if(job==='chat'&&bytes<=1200&&free<6*gib)return 2048
+  if(job==='code'&&bytes>3500&&free>=8*gib)return 8192
+  return 4096
+}
+
 export function chatJob(question:string):Job{
   const text=question.trim()
   if(/^(?:(?:hey|hi|hello|good (?:morning|afternoon|evening|night)|thanks|thank you|bye|goodbye|how are you|are you there|tell me a joke|what['’]s up)(?:,? jarvis)?|jarvis)[.!? ]*$/i.test(text))return 'quick'

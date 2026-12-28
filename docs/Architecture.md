@@ -276,3 +276,11 @@ Fable prepares on draft input or a recognized request. Short answers queue compl
 ## 2.3.0 Main conversations
 
 Main chat retains scope 1. Each Main message has a thread ID that defaults to 1 for existing data. A SQLite transaction moves the outgoing draft to main_threads and restores the selected draft into chats. Recent context and automatic lookup restrict Main messages to the active conversation. Explicit search and source links can reopen another conversation. Project scopes, saved facts and worker permissions stay unchanged.
+
+## Phase 23 performance
+
+The main process checks the current draft directly in SQLite before accepting speech. Entering hands-free mode or submitting push-to-talk audio can prepare Fable when idle and unmuted, subject to existing memory and expiry checks. No ambient transcription triggers speculative model requests. Ordinary spoken chat asks for a short answer first. Planning and coding retain the detailed instructions.
+
+Chat requests default to 4,096 tokens. Measure the serialized messages in UTF-8 bytes as a conservative size indicator. Quick greetings up to 512 bytes request 1,024 tokens. Ordinary chat up to 1,200 bytes requests 2,048 below 6 GiB free. Code prompts over 3,500 bytes request 8,192 when at least 8 GiB is free. Backends control actual allocation. These are request budgets, not token counts or measured memory savings.
+
+Models shows the latest model chat's requested context and available timings in process memory. Timers start at chat submission after transcription. The first nonblank stream update can precede display. Speech uses the playback callback, which indicates dispatch for Windows speech. Only numbers are kept for this display.
