@@ -4,7 +4,7 @@ A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick u
 
 **Windows 11 x64** · **Personal build 2.2.9** · **Private preview**
 
-[Get started](#get-started) · [Voice flow](#from-hey-jarvis-to-fable) · [Architecture](#how-jarvis-works) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
+[Get started](#get-started) · [Voice flow](#from-hey-jarvis-to-fable) · [Architecture](#how-jarvis-works) · [Model selection](#how-jarvis-chooses-a-model) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
 
 ![MyJarvis main window with the silver idle ring, chat selector, Plan button and message box](docs/images/main.png)
 
@@ -61,6 +61,26 @@ Jarvis coordinates the work. Ollama and Colibri run local models. OpenCode uses 
 **Request a build.** The coordinator orders the files. Each manager selects a specialist role for a ready file. These roles use the same local model infrastructure. OpenCode returns a proposal to Jarvis, which checks it in a separate folder before you review the prototype.
 
 **Save your work.** Jarvis manages the four databases shown above. The job tracker has its own `applications.sqlite` for your applications. Optional sync sends only selected facts to Supabase or confirmed file snapshots to Google Drive. [Explore the technical architecture](docs/Architecture.md).
+
+## How Jarvis chooses a model
+
+“Plan a weekend trip” and “Design the architecture for a booking app” both ask for a plan. Jarvis treats the first as ordinary planning and the second as deep planning. That changes which models it considers. Simple calculations and supported project status lookups can skip the model entirely.
+
+![Model selection starts with task complexity. A qualified Colibri session gets priority for eligible work. Otherwise Jarvis filters Ollama models by memory, context and failed tests, then ranks them by task fit, reliability and latency.](docs/images/model-routing.svg)
+
+**Why a smaller model can win.** Suppose you ask for a system design with 8 GiB of RAM free and no model loaded. The preferred 30B model won't fit. With Colibri off, Jarvis can choose 4B if it fits and passes the other checks. The 2B model is reserved for quick requests, even if it won a speed comparison.
+
+<details>
+<summary>See the memory and benchmark rules</summary>
+
+- **Task complexity.** Jarvis uses the request type and wording. Architecture and dependency graphs count as deep planning. Code repairs, files with prerequisites and long coding requests can qualify for Colibri.
+- **Colibri.** Enable it for the session and pass the relevant task test with a smoothed time of at most 60 seconds. Jarvis requires at least 4 GiB of free RAM and a context window of 4,096 tokens for planning or 8,192 for code.
+- **Ollama.** Jarvis reserves 3 GiB and estimates the additional memory needed as 1.18 times the model size minus memory already occupied by that model, with a minimum of zero additional memory. It checks context size when reported. Models of 12 GiB or more are restricted to deep planning.
+- **Benchmarks.** A failed task test excludes that model for the task. Among eligible models, a good task match and a history of successful answers can outweigh a faster response. Jarvis tests unfamiliar models with no recorded result before sending the real task.
+
+Open **Models → Run benchmarks** to refresh measurements. After a request, check **Models** for the selected model, task and elapsed time. See [laptop benchmark results](docs/LocalBenchmarks.md) and the [routing code](core/models.ts).
+
+</details>
 
 ## From idea to working prototype
 

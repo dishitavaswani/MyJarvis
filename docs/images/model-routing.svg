@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="690" viewBox="0 0 900 690" role="img" aria-labelledby="title desc">
+  <title id="title">How Jarvis selects a local model</title>
+  <desc id="desc">Classify the task. Use Colibri if approved and qualified, otherwise filter local Ollama models for memory, context and failed tests. Rank the remaining models by task fit, reliability and measured performance. Record the outcome and try at most one alternative.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#c7c6c0"/></marker>
+    <style>
+      text{font:17px 'Segoe UI',Arial,sans-serif;fill:#e2e1dc;text-anchor:middle}
+      .head{font-size:20px;font-weight:600;fill:#faf9f6}
+      .label{font-size:14px;letter-spacing:2px;font-weight:700;fill:#cfc2da}
+      .model{font-size:18px;font-weight:600;fill:#f1dcff}
+      .box{fill:#212122;stroke:#626260}
+      .line{fill:none;stroke:#c7c6c0;stroke-width:1.8;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="900" height="690" rx="18" fill="#101011"/>
+  <text class="head" x="450" y="37">What kind of help do you need?</text>
+  <rect x="24" y="58" width="852" height="110" rx="12" fill="#2b2433" stroke="#957cac"/>
+  <text class="label" x="450" y="84">TASK TYPE AND PREFERRED OLLAMA MODEL</text>
+  <path d="M219 97V154M447 97V154M661 97V154" stroke="#695376"/>
+  <text x="122" y="116">Quick greeting</text>
+  <text x="333" y="116">Chat or planning</text>
+  <text x="554" y="116">Coding</text>
+  <text x="768" y="116">Deep planning</text>
+  <text class="model" x="122" y="144">Qwen 3.5 2B</text>
+  <text class="model" x="333" y="144">Qwen 3.5 4B</text>
+  <text class="model" x="554" y="144">Qwen 2.5 Coder 7B</text>
+  <text class="model" x="768" y="144">Qwen 3 30B A3B</text>
+  <path class="line" d="M450 168V194"/>
+  <path d="M174 196H726L757 237L726 278H174L143 237Z" fill="#30281e" stroke="#ad8a57"/>
+  <text class="head" x="450" y="228">Can Colibri handle this request?</text>
+  <text x="450" y="255">Eligible task · Session approval · Passed test · 4 GiB free</text>
+  <path class="line" d="M265 278V322"/>
+  <path class="line" d="M708 278V322"/>
+  <text x="237" y="307">No</text>
+  <text x="737" y="307">Yes</text>
+
+  <rect class="box" x="24" y="324" width="482" height="89" rx="12"/>
+  <text class="head" x="265" y="351">Filter Ollama models</text>
+  <text x="265" y="377">Check free RAM and context capacity.</text>
+  <text x="265" y="399">Exclude models that failed the task test.</text>
+  <path class="line" d="M265 413V441"/>
+  <rect class="box" x="24" y="443" width="482" height="89" rx="12"/>
+  <text class="head" x="265" y="470">Rank the remaining models</text>
+  <text x="265" y="496">Weigh task fit, model size, test results,</text>
+  <text x="265" y="518">past successes and response time.</text>
+
+  <rect x="540" y="324" width="336" height="208" rx="12" fill="#152e28" stroke="#609984"/>
+  <text class="head" x="708" y="367">Use Colibri first</text>
+  <text x="708" y="404">Planning, research or</text>
+  <text x="708" y="428">complex coding only</text>
+  <path d="M579 452H837" stroke="#467561"/>
+  <text x="708" y="481">On failure, try Ollama</text>
+  <text x="708" y="505">if a model qualifies.</text>
+  <path class="line" d="M265 532V556H450V578"/>
+  <path d="M708 532V556H450" stroke-width="1.8" stroke="#c7c6c0" fill="none"/>
+  <rect class="box" x="60" y="580" width="780" height="85" rx="12"/>
+  <text class="head" x="450" y="613">Run one model at a time and record the result</text>
+  <text x="450" y="642">On failure, try one eligible alternative if available. Stop after two attempts.</text>
+</svg>

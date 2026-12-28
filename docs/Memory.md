@@ -303,3 +303,5 @@ Added a [custom project flowchart](../README.md#from-idea-to-working-prototype) 
 The GitHub desktop review replaced the long workflow with separate planning, delegation and testing diagrams. Confirmed the revised layout on GitHub. Added a local SVG architecture overview to the README covering the model router, OpenCode, specialist roles and SQLite files. Checked the diagram against the desktop and worker code and validated SVG structure and 66 local references. Documentation only.
 
 Added a README voice flowchart for strict manual-launch mode. Checked the transcription, wake phrase, chat routing and Fable playback paths against source. Both SVGs parsed and all 69 local references passed. Documentation only.
+
+Added a model selection diagram and expandable routing rules to the README. Checked task preferences, memory estimates, Colibri eligibility, benchmark scoring and retry limits against core/models.ts. All three SVGs parsed and 73 local references passed. No runtime changes or new model benchmarks.
