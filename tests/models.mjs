@@ -166,3 +166,52 @@ test('context budgets protect long inputs and reserve memory for speech',()=>{
   assert.equal(contextFor('code',3501,7*gb),4096)
   assert.equal(contextFor('plan',4000,8*gb),4096)
 })
+
+test('hands-free preload uses an empty local prompt and leaves resident models alone',async t=>{
+  const router=new Router()
+  router.init(':memory:')
+  const controller=new AbortController()
+  let installed=[small],loaded=[coder]
+  const loads=[]
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if(url.endsWith('/generate')){
+      loads.push(JSON.parse(options.body))
+      assert.equal(options.redirect,'error')
+      return Response.json({done:true})
+    }
+    return Response.json({models:url.endsWith('/tags')?installed:loaded})
+  })
+  await router.warmChat(controller.signal,()=>16*unit)
+  loaded=[]
+  installed=[{...small,remote_host:'remote'}]
+  await router.warmChat(controller.signal,()=>16*unit)
+  installed=[{...small,size:100000*unit}]
+  await router.warmChat(controller.signal,()=>16*unit)
+  assert.equal(loads.length,0)
+  installed=[small]
+  await router.warmChat(controller.signal,()=>16*unit)
+  await router.warmChat(controller.signal,()=>7*unit)
+  controller.abort()
+  await router.warmChat(controller.signal,()=>16*unit)
+  assert.deepEqual(loads,[{model:small.name,prompt:'',stream:false,keep_alive:'10m',options:{num_ctx:4096}}])
+})
+
+test('short spoken facts use a resident 2B without requiring a model switch',async t=>{
+  const {chatJob}=require('../dist/models.cjs')
+  for(const text of ['What is the capital of Japan?', 'Who wrote Hamlet?', 'What is the chemical symbol for gold?']){
+    assert.equal(chatJob(text), 'chat')
+    assert.equal(chatJob(text,true), 'fact')
+  }
+  for(const text of ['What is the capital of that country?', 'Who wrote it?', 'What is the capital?', 'Who wrote my code?', 'Compare currencies']){
+    assert.notEqual(chatJob(text,true),'fact')
+  }
+  const router=new Router()
+  router.init(':memory:')
+  const fast={...small,digest:'fast',name:'qwen3.5:2b'}
+  let loaded=[small]
+  t.mock.method(globalThis,'fetch',async url=>Response.json({models:url.endsWith('tags')?[small,fast]:loaded}))
+  assert.equal(await router.run('fact',async name=>name),small.name)
+  loaded=[fast]
+  assert.equal(await router.run('fact',async name=>name),fast.name)
+  assert.equal(await router.run('chat',async name=>name),small.name)
+})

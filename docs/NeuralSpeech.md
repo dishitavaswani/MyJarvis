@@ -19,7 +19,7 @@ Only the local adapter ships with the preview. No runtime DLLs, model assets, sy
 
 The local Python installation must support isolated mode, ctypes, hashlib.file_digest and Windows sound playback. The worker verifies each required file before use. [Speaker IDs](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/kokoro.html) are fixed at 26 for George and 25 for Fable. Only plain brief text goes to the neural engine. Style adjusts speed. Windows-specific pitch and break markup stays on the Windows path. Proper names and technical terms may be mispronounced by the English lexicon.
 
-The app uses Windows speech if required assets are missing, less than 3 GiB of RAM is free at preparation, or synthesis fails. The same Kokoro process handles sequential turns for up to 30 seconds of inactivity. Preparing a new neural turn or finishing playback restarts the idle timer. The 15-second preparation timeout still applies to Windows speech. A neural turn is bounded to 45 seconds after submission. Stop and mute interrupt it. Playback uses memory only. No always-running speech service is added.
+The app uses Windows speech if required assets are missing, less than 3 GiB of RAM is free at preparation, or synthesis fails. The same Kokoro process handles sequential turns for up to five idle minutes in hands-free mode or 30 seconds otherwise. Preparing a new neural turn or finishing playback restarts the idle timer. The 15-second preparation timeout still applies to Windows speech. A neural turn is bounded to 45 seconds after submission. Stop and mute interrupt it. Playback uses memory only. No always-running speech service is added.
 
 ## Phase 22.6 conversation lifecycle
 
@@ -35,7 +35,7 @@ With the approved assets present and MYJARVIS_TEST_EXE pointing to the separate 
 
 Verify both bundled English lexicons before loading them. Use the British pronunciation of the homophone "past" for "passed" and expand common contractions in speech only. Names, digits and other dictionary gaps can still be skipped. No additional download is required for the full voice pack.
 
-During typing, prepare Fable when the draft reaches three characters. On hands-free input, prepare after a recognized request or wake phrase, never on arbitrary room speech. Keep the existing memory guard and 30-second idle timeout. Spoken Fable turns hold back text until playback submission or a three-second timeout after the final answer. Typed chat streams immediately. This signal measures software timing, not speaker latency.
+During typing, prepare Fable when the draft reaches three characters. Prepare Fable on hands-free activation and after a recognized request or wake phrase. Room noise never triggers preparation. In hands-free mode, check idle memory every ten seconds and release below 4 GiB free. Ending hands-free mode releases the idle worker. Spoken Fable turns hold back text until playback submission or a three-second timeout after the final answer. Typed chat streams immediately. This signal measures software timing, not speaker latency.
 
 Fable can read up to three complete short sentences within roughly 240 characters. Longer detail remains on screen. Keep the existing single-sentence limit of 180 characters and code and URL filtering. Stop cancels pending speech.
 

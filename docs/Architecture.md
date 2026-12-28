@@ -261,7 +261,7 @@ Add two optional Kokoro voices to the same local selector. Start one isolated Py
 
 ## Phase 22.6 - Reuse the neural worker
 
-Keep a single Kokoro process per desktop session while conversations are active. Serialize newline-delimited requests with one outstanding playback. Clear each completion callback before accepting another request. Ignore stale process events by child identity. Start a 30-second release timer after each completed turn, independent of the microphone timer. Maintain the 45-second generation and playback limit and the existing one-shot Windows path. See [worker lifecycle](NeuralSpeech.md).
+Keep a single Kokoro process per desktop session while conversations are active. Serialize newline-delimited requests with one outstanding playback. Clear each completion callback before accepting another request. Ignore stale process events by child identity. Start a five-minute hands-free or 30-second standard idle timer after each completed turn, independent of the microphone timer. Maintain the 45-second generation and playback limit and the existing one-shot Windows path. See [worker lifecycle](NeuralSpeech.md).
 
 ## Phase 22.7 manual wake
 
@@ -283,4 +283,10 @@ The main process checks the current draft directly in SQLite before accepting sp
 
 Chat requests default to 4,096 tokens. Measure the serialized messages in UTF-8 bytes as a conservative size indicator. Quick greetings up to 512 bytes request 1,024 tokens. Ordinary chat up to 1,200 bytes requests 2,048 below 6 GiB free. Code prompts over 3,500 bytes request 8,192 when at least 8 GiB is free. Backends control actual allocation. These are request budgets, not token counts or measured memory savings.
 
-Models shows the latest model chat's requested context and available timings in process memory. Timers start at chat submission after transcription. The first nonblank stream update can precede display. Speech uses the playback callback, which indicates dispatch for Windows speech. Only numbers are kept for this display.
+Models shows requested context and available timings for up to five recent model chats in process memory. Timers start at chat submission after transcription. The first nonblank stream update can precede display. Speech uses the playback callback, which indicates dispatch for Windows speech. Only numbers are kept for this display.
+
+## Phase 23.1 hands-free startup
+
+When unmuted hands-free listening starts and Jarvis is idle, request a local 4B load with an empty prompt, 4,096 context and a ten-minute keep-alive. Later requests can replace that duration. Skip if any model is resident, if 4B is absent or failed its benchmark, or if memory cannot accommodate the model plus 6 GiB of reserve. Cancellation follows the recognition session and the preload has a twelve-second request timeout. Failure leaves normal on-demand inference available.
+
+Short standalone spoken facts use a compact prompt without chat history. The router may prefer a resident eligible Qwen 2B for those queries. Other conversation and project tasks retain their usual paths. Hands-free timings include a separate Whisper duration. The five-entry list is in memory only and does not retain audio or message text.

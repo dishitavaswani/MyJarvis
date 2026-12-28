@@ -5,7 +5,7 @@ import {mkdirSync,mkdtempSync,readFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {_electron as electron} from 'playwright-core'
 
-test('Phase 23 synthetic speech to local Fable playback marker',{timeout:180000},async()=>{
+test('Phase 23 synthetic speech to local Fable playback marker',{timeout:260000},async()=>{
   mkdirSync('.test-run',{recursive:true})
   const profile=mkdtempSync(resolve('.test-run','voice-bench-'))
   execFileSync('powershell.exe',['-NoProfile','-File','tests/handsfree.ps1','-Folder',profile])
@@ -14,10 +14,16 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:180000}
   try{
     const page=await app.firstWindow()
     // Load existing weights without priming the answer or touching the user's history.
-    const warm=await fetch('http://127.0.0.1:11434/api/generate',{method:'POST',redirect:'error',
-      body:JSON.stringify({model:'qwen3.5:4b',prompt:'',stream:false,options:{num_ctx:4096}})})
-    assert.ok(warm.ok)
-    await warm.json()
+    const cold=process.env.JARVIS_COLD_BENCH==='1'
+    if(cold){
+      const inventory=await fetch('http://127.0.0.1:11434/api/ps',{redirect:'error'})
+      assert.deepEqual((await inventory.json()).models,[],'Wait for Ollama to idle before comparing cold starts')
+    }else{
+      const warm=await fetch('http://127.0.0.1:11434/api/generate',{method:'POST',redirect:'error',
+        body:JSON.stringify({model:'qwen3.5:4b',prompt:'',stream:false,options:{num_ctx:4096}})})
+      assert.ok(warm.ok)
+      await warm.json()
+    }
     await page.waitForSelector('textarea:not([readonly])')
     await app.evaluate(()=>{
       const cp=process.getBuiltinModule('node:child_process')
@@ -30,6 +36,7 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:180000}
           const body=JSON.parse(options.body)
           body.options.temperature=0
           body.options.seed=23
+          if(globalThis.turn.index===5)body.keep_alive='2s'
           globalThis.turn.model=body.model
           globalThis.turn.context=body.options.num_ctx
           options={...options,body:JSON.stringify(body)}
@@ -68,8 +75,8 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:180000}
     await page.getByText('Listen when I open Jarvis',{exact:true}).click()
     await page.getByText(/Listening for .*Hey Jarvis/).waitFor()
     for(const [index,name] of ['wake','japan','wake','japan','wake','japan'].entries()){
-      await page.waitForTimeout(550)
-      await app.evaluate(()=>{globalThis.turn={}})
+      await page.waitForTimeout(cold&&index===3?40000:550)
+      await app.evaluate((_,index)=>{globalThis.turn={index}},index)
       const start=await page.evaluate(async data=>{
         const source=window.audio.createBufferSource()
         source.buffer=await window.audio.decodeAudioData(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer)
@@ -83,8 +90,12 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:180000}
 
       await page.locator('.assistant').nth(index).waitFor({timeout:75000})
       await page.getByText(/Listening for .*Hey Jarvis/,{exact:true}).waitFor()
-      const t=await app.evaluate(()=>globalThis.turn)
-      assert.ok(t.play&&t.decoded&&t.request&&t.whisper)
+      let t=await app.evaluate(()=>globalThis.turn)
+      for(let i=0;i<200&&!t.play;i++){
+        await page.waitForTimeout(100)
+        t=await app.evaluate(()=>globalThis.turn)
+      }
+      assert.ok(t.play&&t.decoded&&t.request&&t.whisper,JSON.stringify(t))
       const answer=await page.locator('.assistant').nth(index).innerText()
       assert.match(answer,index%2===0?/Paris/i:/Tokyo/i)
       console.log(JSON.stringify({index,name,model:t.model,context:t.context,endpoint:t.whisper-start,whisper:t.decoded-t.whisper,

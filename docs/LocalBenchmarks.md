@@ -128,3 +128,25 @@ All twelve answers contained the expected capital. The median fell by 232 ms (6.
 Set MYJARVIS_TEST_EXE to each unpacked build and run `node --test release-tests/phase23.mjs` separately. Each uses a fresh profile, synthetic microphone, Hey Jarvis on every question, local Whisper, preloaded qwen3.5:4b with 4,096 context, temperature zero and seed 23, and silent Kokoro synthesis. The end of input is estimated with a 0.012 amplitude threshold. The timing includes silence detection, transcription and generation. It excludes physical speaker output. Repeated questions, caching and background load limit generalization. This run does not measure low-memory contexts, other models or coding throughput.
 
 Run `node --test release-tests/draft-performance.mjs` to compare the former full history lookup with a direct draft query. With 2,000 synthetic messages in memory and 51 measurements per path, median lookup fell from 3.680 to 0.021 ms. This isolates one check, not overall conversation speed.
+
+## Phase 23.1 - Hands-free startup and pauses
+
+The most noticeable improvement was the first response. All twelve replies included the expected capital. Both builds used the same installed Whisper, Qwen 3.5 4B and Kokoro Fable assets on this laptop.
+
+| End of synthetic question to playback signal | 2.3.1 (ms) | 2.3.2 (ms) |
+| --- | ---: | ---: |
+| France, cold at activation | 7781 | 2882 |
+| Japan | 2734 | 2748 |
+| France | 3259 | 2485 |
+| Japan after 40 seconds idle | 6483 | 2705 |
+| France | 2870 | 2552 |
+| Japan | 3020 | 2659 |
+| **Median** | **3139.5** | **2682** |
+
+The first reply improved by 63%, the post-pause reply by 58% and the six-request median by 14.6%. Median across the other four warm turns fell from 2945 to 2605.5 ms. This does not meet a 1.5-second simple-answer target. The first reply can still take longer if speech starts immediately or the system is busy. A separate scripted Fable test submitted text immediately and measured 6304 ms to first playback and 796 ms warm.
+
+Set MYJARVIS_TEST_EXE to each unpacked preview, wait for Ollama to have no resident models and set JARVIS_COLD_BENCH=1. Run `node --test release-tests/phase23.mjs`. Use disposable profiles. The benchmark sends the first wake-prefixed recording 550 ms after listening begins. The 2.3.2 app can prepare the model during the question. Both runs use the Phase 23 amplitude threshold, seed and temperature. The clock excludes app launch, time spent asking the question and physical speaker delay. The benchmark waits for a playback signal independently of the display. This comparison covers one session per build and two alternating questions. The earlier Phase 23 run started with a warm language model and no deliberate long pause.
+
+### Should a short question switch models?
+
+Run `node --test release-tests/voice-facts.mjs` separately. Both installed models returned the expected keyword for six of six short prompts. With the same compact instruction, temperature zero and 4096 context, the first request took 4466 ms on 4B and 3465 ms on 2B. Median Ollama response time over the following five prompts was 836 ms on 4B and 666 ms on 2B. These are model-only durations. No speech was involved. A cold model switch costs more than the observed 170 ms warm advantage. Only consider 2B for standalone spoken facts when already loaded. This small test does not establish general factual accuracy.

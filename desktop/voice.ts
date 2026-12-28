@@ -28,6 +28,11 @@ export function installedSpeakers(){
 }
 
 const warmMs=30000
+let handsFree=false
+export function handsFreeSpeech(enabled:boolean){
+  handsFree=enabled
+  if(!enabled&&neural&&!failure)silence()
+}
 let neural=false
 let speech:ChildProcess|undefined
 let playing:(()=>void)|undefined
@@ -51,7 +56,14 @@ export function beginTurn(){
 
 function expireAfter(child:ChildProcess,ms:number){
   clearTimeout(expiry)
-  expiry=setTimeout(()=>{if(speech===child)silence()},ms)
+  const deadline=performance.now()+(handsFree&&neural?300000:ms)
+  function check(){
+    if(speech!==child||failure)return
+    const remaining=deadline-performance.now()
+    if(remaining<=0||!handsFree||freemem()<4*2**30){silence();return}
+    expiry=setTimeout(check,Math.min(10000,remaining))
+  }
+  expiry=setTimeout(check,handsFree&&neural?10000:ms)
 }
 
 function canUseNeural(voice:string){

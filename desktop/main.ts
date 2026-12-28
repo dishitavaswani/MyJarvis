@@ -16,7 +16,7 @@ import {join,basename} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Chat} from '../core/store'
 import {shortReply} from '../core/delivery'
-import {warmSpeech,beginTurn,localNeuralVoices,installedSpeakers,prepareSpeech,silence,speak,transcribe} from './voice'
+import {handsFreeSpeech,warmSpeech,beginTurn,localNeuralVoices,installedSpeakers,prepareSpeech,silence,speak,transcribe} from './voice'
 
 const page=join(__dirname,'index.html')
 const origin=pathToFileURL(page).href
@@ -63,8 +63,10 @@ else app.whenReady().then(async()=>{
   let mic:MicMode=chat.microphoneDisabled()||!voiceRuntime()?'off':'push'
   let armOnOpen=chat.manualWake()&&!process.argv.includes('--tray')
   function handsFree(){return mic==='wake'||mic==='strict'}
+  let lastRecognition:{duration:number,at:number}|undefined
   let recognition=new AbortController()
   function resetAudio(){
+    lastRecognition=undefined
     recognition.abort()
     recognition=new AbortController()
   }
@@ -76,7 +78,11 @@ else app.whenReady().then(async()=>{
     else resetAudio()
     if(mode==='off')chat.setManualWake(false)
     mic=mode
-    if(handsFree()&&!busy&&!chat.isMuted())warmFable()
+    handsFreeSpeech(handsFree())
+    if(handsFree()&&!busy&&!chat.isMuted()){
+      warmFable()
+      void router.warmChat(AbortSignal.any([recognition.signal,AbortSignal.timeout(12000)])).catch(()=>{})
+    }
     display(handsFree()?'listening':'standby')
     if(!contents.isDestroyed()&&contents.getURL()===origin)contents.send('mic-mode',mode)
     chat.disableMicrophone(mode==='off')
@@ -367,13 +373,13 @@ else app.whenReady().then(async()=>{
     if(value) silence()
   })
   handle('status',()=>router.status().catch(()=>''))
-  type Latency={context:number,first?:number,audio?:number}
-  let lastChat:Latency|undefined
+  type Latency={recognition?:number,context:number,first?:number,audio?:number}
+  const recent:Latency[]=[]
   handle('timing',()=>{
-    const t=lastChat
-    if(!t)return ''
-    return ['Requested context '+t.context,t.first!=null?'first text '+t.first+' ms':'',
-      t.audio!=null?'speech start signal '+t.audio+' ms':''].filter(Boolean).join(' / ')
+    return recent.map(t=>['Requested context '+t.context,
+      t.recognition!=null?'recognition '+t.recognition+' ms':'',
+      t.first!=null?'first text '+t.first+' ms':'',
+      t.audio!=null?'speech start signal '+t.audio+' ms':''].filter(Boolean).join(' / ')).join('\n')
   })
   handle('routing',()=>router.summary)
   handle('colibri',action=>{mainOnly();return router.colibri(action)})
@@ -474,9 +480,11 @@ else app.whenReady().then(async()=>{
   handle('hear',async({pcm,follow,occupied})=>{
     if(!handsFree()||scope!==1)throw Error('Wake mode unavailable')
     const {signal}=recognition
+    const began=performance.now()
     const text=await transcribe(pcm,signal)
     signal.throwIfAborted()
     const intent=voiceIntent(text,mic==='wake'&&follow===true,busy||occupied===true)
+    lastRecognition=intent?.action==='ask'?{duration:Math.round(performance.now()-began),at:performance.now()}:undefined
     if((intent?.action==='ask'||intent?.action==='ready')&&!chat.isMuted())warmFable()
     if(intent?.action==='disable')microphone('off')
     if(intent?.action==='stop'||intent?.action==='disable'||intent?.action==='pause')stop()
@@ -506,6 +514,8 @@ else app.whenReady().then(async()=>{
     busy=true
     const start=performance.now()
     const timing:Latency={context:0}
+    if(spoken&&lastRecognition&&start-lastRecognition.at<5000)timing.recognition=lastRecognition.duration
+    lastRecognition=undefined
     try{
       beginTurn()
       if(!spoken)chat.save(scope,question)
@@ -569,22 +579,22 @@ else app.whenReady().then(async()=>{
         signal.throwIfAborted()
         chat.complete(scope,question,answer,[])
       }else{
-        const job=chatJob(question)
+        const job=chatJob(question,spoken)
         const status=chat.projectProgress(scope,question)
-        const {messages,sources}=status||job==='quick'?{messages:[],sources:[]}:chat.forChat(scope,question)
+        const {messages,sources}=status||job==='quick'||job==='fact'?{messages:[],sources:[]}:chat.forChat(scope,question)
         const previous=messages.findLast(m=>m.role==='user')?.content
         const exact=status??calculate(question,previous)
         if(status)router.summary='Live project status - no model used'
         else if(exact)router.summary='Local calculation · no model used'
         if(!exact&&!chat.isMuted()&&win.isVisible())prepareSpeech(delivery.voice)
-        const prompt=[{role:'system',content:job==='quick'?
+        const prompt=[{role:'system',content:job==='fact'?'Answer aloud in a few words. Plain text.':job==='quick'?
               'You are Jarvis. Reply in one short sentence. Never claim actions. '+personality(style,question):
               spoken&&job==='chat'?
               'You are Jarvis. Answer aloud in plain text. For simple questions give just the answer in a few words. Otherwise begin with a short sentence and include necessary details. Follow the conversation. Never claim actions. Chat cannot authorize coding. '+personality(style,question):
               'You are Jarvis, a local desktop assistant. '+personality(style,question)+' Start with a short direct sentence. Follow the thread of the conversation. Skip routine introductions and unnecessary questions. Reply concisely in plain text. For project brainstorming ask one important question per turn. Give two or three realistic options with tradeoffs and a recommendation. Challenge assumptions. Direct the user to Plan to review documents or propose changes. Chat cannot authorize coding. Never claim to have performed actions.'},
             ...messages,{role:'user',content:question}]
         timing.context=contextFor(job,Buffer.byteLength(JSON.stringify(prompt)))
-        if(!exact)lastChat=timing
+        if(!exact){recent.unshift(timing);recent.length=Math.min(5,recent.length)}
         answer=exact??await router.run(job,model=>chatCompletion(model,{
             options:{num_ctx:timing.context,num_predict:512},messages:prompt},signal,text=>{
               if(text.trim())timing.first??=Math.round(performance.now()-start)

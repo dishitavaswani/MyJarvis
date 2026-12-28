@@ -5,10 +5,10 @@ import {DatabaseSync} from 'node:sqlite'
 const api='http://127.0.0.1:11434/api/'
 const gib=2**30
 type Probe='chat'|'plan'|'code'
-type Job=Probe|'quick'|'deep'
+type Job=Probe|'fact'|'quick'|'deep'
 const fast='qwen3.5:2b',general='qwen3.5:4b',coder='qwen2.5-coder:7b',planner='qwen3:30b-a3b'
-const probeFor:Record<Job,Probe>={quick:'chat',chat:'chat',plan:'plan',deep:'plan',code:'code'}
-const preferred:Record<Job,string>={quick:fast,chat:general,plan:general,deep:planner,code:coder}
+const probeFor:Record<Job,Probe>={fact:'chat',quick:'chat',chat:'chat',plan:'plan',deep:'plan',code:'code'}
+const preferred:Record<Job,string>={fact:fast,quick:fast,chat:general,plan:general,deep:planner,code:coder}
 
 // Leave space for the reply and chat formatting. Keep the usual warm model
 // allocation stable unless memory is tight or a large code request needs more.
@@ -19,11 +19,16 @@ export function contextFor(job:Job,bytes:number,free=freemem()){
   return 4096
 }
 
-export function chatJob(question:string):Job{
+export function chatJob(question:string,spoken=false):Job{
   const text=question.trim()
   if(/^(?:(?:hey|hi|hello|good (?:morning|afternoon|evening|night)|thanks|thank you|bye|goodbye|how are you|are you there|tell me a joke|what['’]s up)(?:,? jarvis)?|jarvis)[.!? ]*$/i.test(text))return 'quick'
   if(/\b(architecture|system design|dependency (?:graph|tree)|migration strategy|distributed systems?|complex plan)\b/i.test(text))return 'deep'
   if(/```|\b(debug|refactor|stack trace|traceback|code review|review (?:this |my )?code|fix (?:this |my )?(?:bug|code)|write (?:a |an )?(?:python|typescript|javascript|function|sql query|script)|python|typescript|javascript|unit tests?)\b/i.test(text))return 'code'
+  // Only explicit, self-contained lookups can skip the conversation history.
+  if(spoken&&text.length<=80&&
+    /^(?:(?:what is|what's|which is) (?:the )?(?:capital|chemical symbol|currency|largest ocean|tallest mountain|smallest planet)|who wrote|how many (?:minutes|seconds|hours|days) are (?:there )?in)\b[a-z0-9 '’-]*[?.]?$/i.test(text)&&
+    !/\b(it|its|this|that|those|them|my|our|your|his|her|their|same|again|previous|last|and|or|if|but|compare|project|country|book|one)\b/i.test(text)&&
+    !/\b(?:of|for|in|wrote|capital|currency|symbol)[?.]?$/i.test(text))return 'fact'
   return text.length>800||/\b(brainstorm|plan|tradeoffs|compare)\b/i.test(text)?'plan':'chat'
 }
 
@@ -185,7 +190,7 @@ export class Router{
   }
   private async candidate(job:Job,complex:boolean){
     const model=this.active
-    if(!model||job==='chat'||job==='quick'||(job==='code'&&(!complex||model.context_length<8192)))return
+    if(!model||job==='chat'||job==='quick'||job==='fact'||(job==='code'&&(!complex||model.context_length<8192)))return
     if(!this.approvedJobs.has(probeFor[job])||freemem()<4*gib)return
     const current=await inspectColibri().catch(()=>undefined)
     if(this.active!==model)return
@@ -200,8 +205,21 @@ export class Router{
     return models.filter(m=>eligible(m,job,free,loaded.find(l=>l.digest===m.digest)?.size??0))
       .filter(m=>benchmark||(
         (job==='deep'||(m.name!==planner&&m.size<12*gib))&&
-        (job==='quick'||m.name!==fast)&&this.stats(m,probeFor[job]).passed!==0))
+        (job==='quick'||m.name!==fast||(job==='fact'&&loaded.some(l=>l.digest===m.digest)))&&this.stats(m,probeFor[job]).passed!==0))
       .sort((a,b)=>score(b,job,this.stats(b,job))-score(a,job,this.stats(a,job)))
+  }
+  async warmChat(signal:AbortSignal,available=freemem){
+    // Never replace an active model or send history for a speculative load.
+    if(signal.aborted||available()<8*gib)return
+    const [models,loaded]=await Promise.all([inventory('tags'),inventory('ps')])
+    const model=models.find(m=>m.name===general)
+    if(signal.aborted||loaded.length||!model||!eligible(model,'chat',available()-3*gib,0)||
+      this.stats(model,'chat').passed===0)return
+    const response=await fetch(api+'generate',{method:'POST',redirect:'error',signal,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:general,prompt:'',stream:false,keep_alive:'10m',options:{num_ctx:4096}})})
+    if(!response.ok)throw Error('Local preload unavailable')
+    await response.json()
   }
   async status(){
     const options=await this.order('chat',true)

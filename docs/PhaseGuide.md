@@ -107,6 +107,10 @@ Use **New chat** to start another conversation in Main. Switch back through the 
 
 Fable can get ready as listening begins. Jarvis checks for drafts without loading the conversation. Open **Models** after a chat to see how long the first text and speech signal took after submission. See the [six-request comparison](LocalBenchmarks.md).
 
+## **23.1** Quicker hands-free replies
+
+Jarvis can load 4B as listening starts and keep Fable ready between questions for up to five minutes when memory allows. **Models** shows five recent timings, including recognition for hands-free chat. The wake phrase remains required in strict mode.
+
 ## What remains open
 
 - Measure cold speech startup on longer everyday conversations and investigate any repeatable mid-sentence stops.

@@ -360,7 +360,10 @@ function App(){
         <div className="dialogTitle"><h2>Local models</h2><button onClick={()=>benchmarks.current?.close()}>Close</button></div>
         <p>Jarvis prefers 2B for greetings, 4B for conversation and research, Coder 7B for code and 30B for advanced planning when memory permits.</p>
         {routing&&<p>Last task · {routing}</p>}
-        {timing&&<p>Last model chat after input · {timing}</p>}
+        {timing&&<details><summary>Recent chat timings (newest first)</summary>
+          <p>Recognition is separate. Text and speech times start after input.</p>
+          {timing.split('\n').map((line,i)=><p key={i}>{line}</p>)}
+        </details>}
         <h3>Optional Colibri</h3>
         <p>Only enable a server you trust at 127.0.0.1:8000. After sample tests it may receive planning, research and complex coding content across projects until Jarvis quits. No downloads.</p>
         <p role="status">{engine.message}</p>
