@@ -4,7 +4,7 @@ A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick u
 
 **Windows 11 x64** · **Personal build 2.2.9** · **Private preview**
 
-[Get started](#get-started) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
+[Get started](#get-started) · [Architecture](#how-jarvis-works) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
 
 ![MyJarvis main window with the silver idle ring, chat selector, Plan button and message box](docs/images/main.png)
 
@@ -39,6 +39,18 @@ Press **Ctrl + Alt + J** to bring up the floating chat over your work. Choose **
 | **Use push-to-talk only** | Hold F8 for each draft. This also clears the remembered wake preference. |
 
 > **Closing the window leaves Jarvis in the tray.** Hands-free mode can still hear nearby speakers. Anyone nearby can use the wake phrase. Say “Hey Jarvis, stop listening” to disable the microphone, or choose **Quit MyJarvis** from the tray to exit. Windows sign-in startup is a separate setting.
+
+## How Jarvis works
+
+Jarvis coordinates the work. Ollama and Colibri run local models. OpenCode uses the selected model to propose code. Follow the arrows down to see how a request reaches an engine, or look right to see what Jarvis remembers between sessions.
+
+![Jarvis routes chats directly and approved builds through specialist agents and OpenCode to Ollama or Colibri. Four local SQLite databases store chat and build history, preferences, benchmark results and routines.](docs/images/architecture.svg)
+
+**Ask a question.** The router checks the task, available memory and local benchmarks. Ordinary chat goes directly to Ollama. Colibri can handle eligible planning, research and coding tasks after you enable it for the session. If Colibri fails, Jarvis can retry once with Ollama.
+
+**Request a build.** The coordinator orders the files. Each manager selects a specialist role for a ready file. These roles use the same local model infrastructure. OpenCode returns a proposal to Jarvis, which checks it in a separate folder before you review the prototype.
+
+**Save your work.** Jarvis manages the four databases shown above. The job tracker has its own `applications.sqlite` for your applications. Optional sync sends only selected facts to Supabase or confirmed file snapshots to Google Drive. [Explore the technical architecture](docs/Architecture.md).
 
 ## From idea to working prototype
 
