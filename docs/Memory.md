@@ -305,3 +305,7 @@ The GitHub desktop review replaced the long workflow with separate planning, del
 Added a README voice flowchart for strict manual-launch mode. Checked the transcription, wake phrase, chat routing and Fable playback paths against source. Both SVGs parsed and all 69 local references passed. Documentation only.
 
 Added a model selection diagram and expandable routing rules to the README. Checked task preferences, memory estimates, Colibri eligibility, benchmark scoring and retry limits against core/models.ts. All three SVGs parsed and 73 local references passed. No runtime changes or new model benchmarks.
+
+## 2.3.0 Main conversations
+
+Added New chat in the full Main window. Separate drafts and recent context, shared approved memories, explicit cross-chat search and source navigation. Legacy messages default to thread 1 on first launch. Verified migration with a synthetic earlier database and checked separate prompts, search, restart and draft restoration in disposable profiles. Passed 75 automated and 16 packaged checks. Header fits at 620, 850 and 1080 pixels. Verified backup, all 230 preview files against the installed app and integrity and record preservation across four user databases before first launch. Fable and manual wake retained, Windows startup off. Left closed for manual launch. No self-updater added.

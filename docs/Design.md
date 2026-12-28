@@ -146,3 +146,7 @@ Personalize groups Windows and available Kokoro voices in Offline voice. Show a 
 ## Phase 22.7 manual wake
 
 Separate the remembered manual-launch choice from session-only follow-ups. Return directly to the wake prompt after strict replies. Keep push-to-talk available to clear the preference even after a lock.
+
+## 2.3.0 Main conversations
+
+In the full Main window, New chat sits beside the chat selector. Other conversations are listed by number and first searchable user message. An empty or archived conversation uses a neutral title. Switching restores the draft and stops ongoing speech.

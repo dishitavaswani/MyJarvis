@@ -85,6 +85,7 @@ function App(){
   }
   function refresh(){if(!document.hidden)api.status().then(setOnline)}
   async function change(request:Promise<State>,source?:number){
+    setFollowing(false)
     setPhase('Loading')
     setError('')
     try{
@@ -96,9 +97,10 @@ function App(){
     finally{setPhase('')}
   }
   function navigate(id:number,source?:number){
-    void change(api.open(id),source)
+    void change(id===1&&source!==undefined?api.source(source):api.open(id),source)
   }
   const library={scope:chat.scope,projects,disabled:!idle,navigate,
+    thread:chat.thread,threads:chat.threads,selectThread:(id:number|null)=>void change(api.thread(id)),
     create:(name:string)=>void change(api.create(name)),reload:()=>void change(api.load())}
   useEffect(()=>{
     api.micMode(modeChanged)
@@ -269,7 +271,7 @@ function App(){
       setDecoding(false)
       void capture.then(stop=>stop()).catch(()=>{})
     }
-  },[mic,pushActive,chat.scope,hasDraft])
+  },[mic,pushActive,chat.scope,chat.thread,hasDraft])
   const active=thinking||speaking||phase==='Listening'||phase==='Transcribing'||decoding||(following&&listening)
   return <main data-awake={awake} className={floating?'floating':''}>
     <header><AudioLines size={26}/><b>{floating&&chat.scope!==1?projects.find(p=>p.id===chat.scope)?.name:'Jarvis'}</b>

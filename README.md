@@ -2,7 +2,7 @@
 
 A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick up an earlier project, or turn a rough idea into a web prototype you can try in your browser.
 
-**Windows 11 x64** · **Personal build 2.2.9** · **Private preview**
+**Windows 11 x64** · **Personal build 2.3.0** · **Private preview**
 
 [Get started](#get-started) · [Voice flow](#from-hey-jarvis-to-fable) · [Architecture](#how-jarvis-works) · [Model selection](#how-jarvis-chooses-a-model) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
 
@@ -17,6 +17,12 @@ A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick u
 | **You have repository access** | Follow the [developer setup](#run-from-source). A source ZIP alone does not include the models or voice tools. |
 
 For a quick check, ask **“What is 14:40 plus 45 minutes?”** Jarvis can calculate 15:25 locally. Then ask **“Write a friendly follow-up email after an interview.”** Open **Models** to see which model handled the request and how long it took.
+
+## Start a new conversation
+
+In the full desktop app, choose **Main chat → New chat**. A blank conversation opens without creating a project. Use the chat selector to reopen an earlier conversation by number and first message, or choose **Search** to jump to a specific message. Jarvis restores the last active Main conversation when you reopen the app.
+
+Each conversation has its own draft and message history. New conversations still use your approved memories and can find project information. Messages from other Main conversations stay out of automatic context. The original Main conversation is #1.
 
 ## Talk to Jarvis
 
@@ -202,4 +208,4 @@ For local dictation, `npm.cmd run voice` downloads the pinned Whisper tools and 
 | [Architecture](docs/Architecture.md) · [Rules](docs/Rules.md) | Components, permissions and safety boundaries |
 | [Preview reference](docs/PreviewReference.md) | Detailed setup instructions, earlier releases and advanced examples |
 
-*Screenshots use the Windows 2.2.9 preview with a disposable profile and a scripted example conversation.*
+*Screenshots use the Windows 2.2.9 and 2.3.0 previews with a disposable profile and a scripted example conversation.*

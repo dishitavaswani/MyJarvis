@@ -272,3 +272,7 @@ Fable alone scales the requested Kokoro speed by 1.08 up to 1.2. The worker chec
 ## 2.2.9 Fable playback
 
 Fable prepares on draft input or a recognized request. Short answers queue complete sentences. A worker playback marker gates hands-free text for up to three seconds after answer completion. See [Neural speech](NeuralSpeech.md).
+
+## 2.3.0 Main conversations
+
+Main chat retains scope 1. Each Main message has a thread ID that defaults to 1 for existing data. A SQLite transaction moves the outgoing draft to main_threads and restores the selected draft into chats. Recent context and automatic lookup restrict Main messages to the active conversation. Explicit search and source links can reopen another conversation. Project scopes, saved facts and worker permissions stay unchanged.

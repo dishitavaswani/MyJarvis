@@ -2,7 +2,7 @@
 
 ## Active work
 
-See the [illustrated phase guide](PhaseGuide.md) for the full history through personal build 2.2.9 and [Memory](Memory.md) for evidence. This plan retains the original exit checks. First prototype review remains required.
+See the [illustrated phase guide](PhaseGuide.md) for the full history through personal build 2.3.0 and [Memory](Memory.md) for evidence. This plan retains the original exit checks. First prototype review remains required.
 
 ## Ordered milestones
 
@@ -82,3 +82,7 @@ Check manual relaunch, rejection of a follow-up without the phrase, preference r
 ## 2.2.9 Fable playback
 
 Verify the original missing word, complete short replies, voice and text timing, Stop and mute, and packaged speech recovery. Confirm playback with the owner before updating the installed app.
+
+## 2.3.0 Main conversations
+
+Verify legacy Main history, draft recovery, search navigation, context isolation and project permissions. Check desktop layout, packaged restart and backup before updating. Self-updates remain deferred.

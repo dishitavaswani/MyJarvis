@@ -268,6 +268,16 @@ else app.whenReady().then(async()=>{
       JSON.stringify(plan.blueprint).slice(0,6500)+'\nChange requested: '+idea)
   })
   handle('open',open)
+  function selectThread(select:()=>void){
+    mainOnly()
+    select()
+    silence()
+    resetAudio()
+    folder=''
+    return chat.load(1)
+  }
+  handle('thread',id=>selectThread(()=>chat.switchThread(id)))
+  handle('source',id=>selectThread(()=>chat.openSource(id)))
   handle('create',name=>{available();return open(chat.create(name))})
   handle('projects',()=>chat.projects())
   handle('search',query=>chat.search(scope,query))

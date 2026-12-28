@@ -1,17 +1,18 @@
 import {useEffect,useRef,useState} from 'react'
-import {BookOpen,FolderPlus,Search,X} from 'lucide-react'
+import {BookOpen,FolderPlus,MessageSquarePlus,Search,X} from 'lucide-react'
 import type {Fact,Project,Source} from '../desktop/preload'
 
 const api=window.jarvis
 type Panel='Search'|'Memory'|'New project'|'Save fact'|'Edit fact'|'Forget fact'|'Last activity'
 type Props={
+  thread?:number,threads?:{id:number,title:string}[],selectThread:(id:number|null)=>void,
   scope:number, projects:Project[], disabled:boolean,
   navigate:(id:number,source?:number)=>void,
   create:(name:string)=>void, reload:()=>void,
   selection?:{id:number,text:string}
 }
 
-export function Library({scope,projects,disabled,navigate,create,reload,selection}:Props){
+export function Library({thread,threads,selectThread,scope,projects,disabled,navigate,create,reload,selection}:Props){
   const [panel,setPanel]=useState<Panel>('Search')
   const [input,setInput]=useState('')
   const [facts,setFacts]=useState<Fact[]>([])
@@ -65,9 +66,22 @@ export function Library({scope,projects,disabled,navigate,create,reload,selectio
   return <>
     {selection?<>{suggested&&<small>Suggested memory · Review before saving</small>}<button className="saveFact" onClick={()=>show('Save fact',{id:0,text:selection.text.slice(0,400),source:selection.id})}>
       Save fact</button></>:<nav aria-label="Chat navigation">
-      <select aria-label="Active chat" value={scope} disabled={disabled} onChange={e=>navigate(Number(e.target.value))}>
-        {projects.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}
+      <select aria-label="Active chat" value={scope} disabled={disabled} onChange={e=>{
+        const value=e.target.value
+        if(value.startsWith('thread-'))selectThread(Number(value.slice(7)))
+        else navigate(Number(value))
+      }}>
+        <option value={1}>{main&&threads&&threads.length>1?'Main chat #'+thread:'Main chat'}</option>
+        {main&&threads&&threads.length>1&&<optgroup label="Other conversations">
+          {threads.filter(t=>t.id!==thread).map(t=><option value={'thread-'+t.id} key={t.id}>
+            #{t.id} · {t.title||'Untitled chat'}
+          </option>)}
+        </optgroup>}
+        {projects.slice(1).map(p=><option value={p.id} key={p.id}>{p.name}</option>)}
       </select>
+      {main&&<button disabled={disabled} title="Start a fresh conversation" onClick={()=>selectThread(null)}>
+        <MessageSquarePlus/>New chat
+      </button>}
       <button disabled={disabled} aria-label="New project" title="New project" onClick={()=>show('New project')}><FolderPlus/></button>
       <button disabled={disabled} aria-label="Search" title="Search" onClick={()=>show('Search')}><Search/></button>
       {main&&<>
@@ -99,7 +113,7 @@ export function Library({scope,projects,disabled,navigate,create,reload,selectio
           </div>
         </div>)}
       </>}
-      {panel==='Search'&&<p>{main?'Main chat and all projects':'This project only'} · Matching words, up to 40 results</p>}
+      {panel==='Search'&&<p>{main?'All conversations and projects':'This project only'} · Matching words, up to 40 results</p>}
       {panel==='New project'&&<p>Create a separate chat. Folder selection comes during plan review.</p>}
       {panel==='Save fact'&&<p>Review this detail before saving it locally. Sharing requires a separate choice in Storage.</p>}
       {retiring&&<p>For shared facts, edits and removals are queued for the next manual sync.</p>}

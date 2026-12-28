@@ -64,3 +64,7 @@ Optional local British English neural replies with George and Fable. Keep Window
 ## Phase 22.7 manual wake
 
 Allow explicit opt-in to listen on manual open only. Require Hey Jarvis for every hands-free request in this mode. Retain push-to-talk as the default for new profiles.
+
+## 2.3.0 Main conversations
+
+Start a fresh Main conversation without creating a project. Preserve earlier conversations for manual search and reopening. Isolate recent messages and drafts while retaining approved facts and access to projects.

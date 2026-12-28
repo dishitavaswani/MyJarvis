@@ -99,6 +99,10 @@ This is a reader’s guide to the milestones. The [delivery plan](Phases.md) kee
 
 The pacing change is recorded by name because the original plan does not assign it a separate phase number. All screenshots show the current preview with sample data.
 
+## 2.3.0 Main conversations
+
+Use **New chat** to start another conversation in Main. Switch back through the chat selector or a search result. Each conversation keeps its draft across restarts. This release still uses a manual installer.
+
 ## What remains open
 
 - Measure cold speech startup on longer everyday conversations and investigate any repeatable mid-sentence stops.
