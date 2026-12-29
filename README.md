@@ -2,7 +2,7 @@
 
 A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick up an earlier project, or turn a rough idea into a web prototype you can try in your browser.
 
-**Windows 11 x64** · **Personal preview 2.3.2** · **Private preview**
+**Windows 11 x64** · **Personal preview 2.3.3** · **Private preview**
 
 [Get started](#get-started) · [Voice flow](#from-hey-jarvis-to-fable) · [Architecture](#how-jarvis-works) · [Model selection](#how-jarvis-chooses-a-model) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
 
@@ -52,6 +52,8 @@ Say **“Hey Jarvis, what’s the capital of Japan?”** in one go. This example
 
 ![Whisper transcribes speech locally. Jarvis checks for Hey Jarvis, then sends the question to a model running in Ollama. Main chat shows the full answer while Kokoro reads a short reply in Fable’s voice. Jarvis then waits for the next wake phrase.](docs/images/voice-flow.svg)
 
+**Pausing mid-question.** For longer hands-free requests, Whisper can start during a pause. If you continue before the usual silence limit, Jarvis discards the early transcript and keeps listening. [See the pause tests](docs/LocalBenchmarks.md).
+
 **Why the order matters.** Whisper transcribes nearby speech on your PC before Jarvis checks the first words. In this mode, asking “And France?” on its own gets no reply. Say “Hey Jarvis, what about France?” instead.
 
 **Why the second reply can start sooner.** Jarvis can prepare Kokoro while the model writes the answer and keep it ready for up to five idle minutes in hands-free mode or 30 seconds otherwise. Fable reads up to three short sentences. If Kokoro is unavailable, Jarvis can use a Windows voice. [Read about local speech and timing](docs/NeuralSpeech.md).
@@ -84,7 +86,7 @@ Jarvis coordinates the work. Ollama and Colibri run local models. OpenCode uses 
 - **Ollama.** Jarvis reserves 3 GiB and estimates the additional memory needed as 1.18 times the model size minus memory already occupied by that model, with a minimum of zero additional memory. It checks context size when reported. Models of 12 GiB or more are restricted to deep planning.
 - **Benchmarks.** A failed task test excludes that model for the task. Among eligible models, a good task match and a history of successful answers can outweigh a faster response. Jarvis tests unfamiliar models with no recorded result before sending the real task.
 
-Open **Models → Run benchmarks** to refresh measurements. After a request, check **Models** for the selected model, task and elapsed time. Expand **Recent chat timings** for the last five model requests. Hands-free recognition is shown separately. First text and speech start are both measured from chat submission, so their times overlap. See [laptop benchmark results](docs/LocalBenchmarks.md) and the [routing code](core/models.ts).
+Open **Models → Run benchmarks** to refresh measurements. After a request, check **Models** for the selected model, task and elapsed time. Expand **Recent chat timings** for the last five model requests. Recognition shows the remaining wait after silence detection. It excludes work Whisper finished while you were pausing. First text and speech start are both measured from chat submission, so their times overlap. See [laptop benchmark results](docs/LocalBenchmarks.md) and the [routing code](core/models.ts).
 
 </details>
 

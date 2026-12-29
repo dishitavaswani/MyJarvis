@@ -3,7 +3,7 @@ import {voiceRuntime} from './runtime'
 import {guide} from './setup'
 import {existsSync} from 'node:fs'
 import {Personal,personality,greeting,type VisitAction,type VisitReply,type ProfileAction} from '../core/personal'
-import {voiceIntent,type MicMode} from '../core/voice'
+import {EarlyRecognition,voiceIntent,type MicMode} from '../core/voice'
 import {Schedule} from '../core/schedule'
 import {presence} from './presence'
 import {desktopControl} from './control'
@@ -64,9 +64,11 @@ else app.whenReady().then(async()=>{
   let armOnOpen=chat.manualWake()&&!process.argv.includes('--tray')
   function handsFree(){return mic==='wake'||mic==='strict'}
   let lastRecognition:{duration:number,at:number}|undefined
+  const early=new EarlyRecognition(transcribe)
   let recognition=new AbortController()
   function resetAudio(){
     lastRecognition=undefined
+    early.clear()
     recognition.abort()
     recognition=new AbortController()
   }
@@ -477,11 +479,15 @@ else app.whenReady().then(async()=>{
     const voice=personal.speaker()
     if(voice==='Kokoro - Fable (UK)')warmSpeech(voice)
   }
+  handle('early-speech',pcm=>{
+    if(!pcm||!handsFree()||scope!==1||busy||chat.hasDraft(1))early.clear()
+    else early.start(pcm,recognition.signal)
+  })
   handle('hear',async({pcm,follow,occupied})=>{
     if(!handsFree()||scope!==1)throw Error('Wake mode unavailable')
     const {signal}=recognition
     const began=performance.now()
-    const text=await transcribe(pcm,signal)
+    const text=await early.finish(pcm,signal)
     signal.throwIfAborted()
     const intent=voiceIntent(text,mic==='wake'&&follow===true,busy||occupied===true)
     lastRecognition=intent?.action==='ask'?{duration:Math.round(performance.now()-began),at:performance.now()}:undefined

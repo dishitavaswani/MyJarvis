@@ -150,3 +150,20 @@ Set MYJARVIS_TEST_EXE to each unpacked preview, wait for Ollama to have no resid
 ### Should a short question switch models?
 
 Run `node --test release-tests/voice-facts.mjs` separately. Both installed models returned the expected keyword for six of six short prompts. With the same compact instruction, temperature zero and 4096 context, the first request took 4466 ms on 4B and 3465 ms on 2B. Median Ollama response time over the following five prompts was 836 ms on 4B and 666 ms on 2B. These are model-only durations. No speech was involved. A cold model switch costs more than the observed 170 ms warm advantage. Only consider 2B for standalone spoken facts when already loaded. This small test does not establish general factual accuracy.
+
+## Phase 23.2 - Recognition during silence
+
+Compared 2.3.2 and 2.3.3 using the same six alternating France and Japan questions, each prefixed with Hey Jarvis. Each run started with 4B loaded and a fresh app profile. Times are milliseconds from the estimated last audible sample to each event. Whisper duration is measured separately.
+
+| Median of six | 2.3.2 | 2.3.3 |
+| --- | ---: | ---: |
+| Whisper starts | 667 | 303.5 |
+| Whisper process duration | 581 | 599.5 |
+| Ollama request starts | 1287 | 945 |
+| Fable signals playback | 2320.5 | 2001.5 |
+
+Playback signals in order were 2272, 2425, 2245, 2345, 2296, 2757 ms before and 2499, 2026, 1897, 1977, 1951, 2285 ms after. Five replies improved. The first was 227 ms slower. The median fell by 319 ms (13.7%). Recognition began earlier and overlapped silence detection, while Whisper runtime increased slightly. The benchmark reports its start as the endpoint field for compatibility. That field no longer measures the final silence decision. Model request time is total minus generationAndSpeech.
+
+Set MYJARVIS_TEST_EXE to each unpacked build, leave JARVIS_COLD_BENCH and JARVIS_PAUSE_BENCH unset and run `node --test release-tests/phase23.mjs`. Repeat on 2.3.3 with JARVIS_PAUSE_BENCH=1. The test inserts 320, 400 and 480 ms gaps near a word boundary 1.69 seconds into each local Windows recording. All six paused requests started generation after speech ended, made one model request and returned the expected capital. Five started Whisper twice. A separate frame test resumed after 576 ms and discarded an early stop command.
+
+These runs use a synthetic microphone and silent local synthesis. They exclude physical speaker delay and cannot establish accuracy for different accents or room noise. The existing silence thresholds still apply to longer hesitations.

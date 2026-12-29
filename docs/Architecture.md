@@ -290,3 +290,9 @@ Models shows requested context and available timings for up to five recent model
 When unmuted hands-free listening starts and Jarvis is idle, request a local 4B load with an empty prompt, 4,096 context and a ten-minute keep-alive. Later requests can replace that duration. Skip if any model is resident, if 4B is absent or failed its benchmark, or if memory cannot accommodate the model plus 6 GiB of reserve. Cancellation follows the recognition session and the preload has a twelve-second request timeout. Failure leaves normal on-demand inference available.
 
 Short standalone spoken facts use a compact prompt without chat history. The router may prefer a resident eligible Qwen 2B for those queries. Other conversation and project tasks retain their usual paths. Hands-free timings include a separate Whisper duration. The five-entry list is in memory only and does not retain audio or message text.
+
+## Phase 23.2 hands-free recognition
+
+The renderer continues collecting 64 ms frames. After at least 16 voiced frames and four quiet frames, it can send a copy to local Whisper through the authenticated main process. Only one early decode is pending. The main process does not send it to the language model or evaluate commands. Speech resuming, a capture reset or microphone session change cancels pending work. Unclaimed audio expires after two seconds. Short commands, busy starts and push-to-talk use the ordinary path.
+
+The final recording must match the early audio sample for sample with only one to six additional quiet frames. Missing, empty, failed or mismatched results fall back to full transcription. The original 10-frame silence rule (seven for longer optional follow-ups), 320-frame capture cap and wake checks still apply. Pauses can cost extra CPU when Whisper has to restart. No extra recordings are written to disk. Recent chat timings show the remaining recognition wait after the endpoint, which may be less than total Whisper runtime.

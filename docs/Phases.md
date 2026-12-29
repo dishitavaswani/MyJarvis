@@ -94,3 +94,7 @@ Compare the same six wake-prefixed requests in separate Windows builds with exis
 ## Phase 23.1 - First reply and pauses
 
 Benchmark first use with no resident Ollama models, a 40-second gap and warm turns against 2.3.1. Check short facts on installed models, memory and preload guards, wake requirements, recent timings, interruption, mute, recovery and packaged workflows. Require correct benchmark answers and faster cold and post-pause playback signals. No downloads or replacement of the installed app.
+
+## Phase 23.2 - Silence detection and recognition
+
+Overlap local recognition with silence detection while preserving wake rules and the existing endpoint. Check cancellations, microphone resets, recognition failures and mid-sentence pauses. Compare matched warm-model questions on both packaged builds. Require a lower median wait to model request and playback signal, one correct answer per paused request and passing Windows regressions. Keep the installed application unchanged until separately approved.

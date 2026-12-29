@@ -111,6 +111,10 @@ Fable can get ready as listening begins. Jarvis checks for drafts without loadin
 
 Jarvis can load 4B as listening starts and keep Fable ready between questions for up to five minutes when memory allows. **Models** shows five recent timings, including recognition for hands-free chat. The wake phrase remains required in strict mode.
 
+## **23.2** Less waiting after speech
+
+Jarvis starts local recognition during a pause in longer requests. It waits for the usual silence limit before using the result. Resuming speech cancels the early transcript. See [the timing and hesitation tests](LocalBenchmarks.md).
+
 ## What remains open
 
 - Measure cold speech startup on longer everyday conversations and investigate any repeatable mid-sentence stops.

@@ -264,7 +264,8 @@ function App(){
       }catch{
         if(valid())setError('Voice recognition failed. Check the local Whisper setup.')
       }finally{if(valid())setDecoding(false)}
-    },lost,meter,()=>occupiedNow()?'busy':current.current.following?'follow':'wake')
+    },lost,meter,()=>occupiedNow()?'busy':current.current.following?'follow':'wake',
+      pcm=>{void api.earlySpeech(pcm).catch(()=>{})})
     capture.then(()=>{if(valid())setListening(true)}).catch(lost)
     return ()=>{
       closed=true
@@ -361,7 +362,7 @@ function App(){
         <p>Jarvis prefers 2B for greetings, 4B for conversation and research, Coder 7B for code and 30B for advanced planning when memory permits.</p>
         {routing&&<p>Last task · {routing}</p>}
         {timing&&<details><summary>Recent chat timings (newest first)</summary>
-          <p>Recognition is separate. Text and speech times start after input.</p>
+          <p>Recognition shows the wait after silence detection. Text and speech times start after input.</p>
           {timing.split('\n').map((line,i)=><p key={i}>{line}</p>)}
         </details>}
         <h3>Optional Colibri</h3>

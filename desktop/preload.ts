@@ -68,6 +68,7 @@ const bridge = {
   ask: (draft:string,spoken=false):Promise<Message[]|null> => ipcRenderer.invoke('ask',spoken?{spoken:draft}:draft),
   microphone: (mode?:MicMode):Promise<MicMode>=>ipcRenderer.invoke('microphone',mode),
   micMode: (receive:(mode:MicMode)=>void)=>{ipcRenderer.on('mic-mode',(_,mode)=>receive(mode))},
+  earlySpeech: (pcm:Int16Array|null):Promise<void>=>ipcRenderer.invoke('early-speech',pcm),
   hear: (pcm:Int16Array,follow:boolean,occupied:boolean):Promise<ReturnType<typeof voiceIntent>>=>
     ipcRenderer.invoke('hear',{pcm,follow,occupied}),
   mute: (value:boolean) => ipcRenderer.invoke('mute',value),
