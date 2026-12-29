@@ -331,3 +331,11 @@ Installed 2.3.2 previously after owner approval with a verified app and profile 
 After correcting an async listener build error, 81 automated tests passed. In matched 4B runs on 2.3.2 and 2.3.3, median time from estimated speech end to model request fell from 1287 to 945 ms and to silent playback from 2320.5 to 2001.5 ms. All six additional questions with inserted 320 to 480 ms gaps received one correct answer each. See [benchmark details](LocalBenchmarks.md). The first paired response was slower and restarting Whisper can cost extra CPU. Pauses beyond the existing endpoint can still finish a turn.
 
 The initial Windows suite timed out on a guest question. The unchanged test passed alone and all 17 checks passed together on the same preview on rerun. Cause unconfirmed. Verified 101 local documentation references and 38 phase entries. Next test personal hesitation patterns and physical audio after separate installation approval.
+
+## Phase 23.3 - 2.3.4 preview
+
+The owner confirmed complete replies and a successful mid-question pause on installed 2.3.3. Its first Paris response incurred a 5.03-second Ollama startup. Phase 23.3 leaves the installed build unchanged. Hands-free sessions now check Qwen 4B expiry on the existing router queue. Renew near expiry, stop refreshing when listening ends and release the tracked idle model below 5 GiB free. A cold preload requires extra RAM headroom and an otherwise empty Ollama inventory.
+
+83 automated checks passed. In matched accelerated expiry tests, two post-idle replies averaged 4900.5 ms on 2.3.3 and 1880.5 ms on 2.3.4. A repeat averaged 1806 ms and verified actual 4B unload and recovery using simulated pressure. The model was preloaded at the start. Fable and Whisper used synthetic microphone input and silent synthesis. See [benchmarks](LocalBenchmarks.md). Other Ollama clients can change residency and a cold Fable worker can still delay replies.
+
+All 17 packaged regression checks passed without skips, including tray wake, microphone disable, guest limits and tracker persistence. Verified 103 local documentation references and 39 phase entries. Next test a longer real idle interval on the laptop after separate installation approval.

@@ -115,6 +115,10 @@ Jarvis can load 4B as listening starts and keep Fable ready between questions fo
 
 Jarvis starts local recognition during a pause in longer requests. It waits for the usual silence limit before using the result. Resuming speech cancels the early transcript. See [the timing and hesitation tests](LocalBenchmarks.md).
 
+## **23.3** Keeping conversation ready
+
+Jarvis checks local memory while listening and renews 4B near expiry. Under memory pressure it can release the idle model. Turning off hands-free mode stops renewals and lets Ollama expire the model normally.
+
 ## What remains open
 
 - Measure cold speech startup on longer everyday conversations and investigate any repeatable mid-sentence stops.

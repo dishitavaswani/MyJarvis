@@ -14,6 +14,12 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:260000}
   try{
     const page=await app.firstWindow()
     // Load existing weights without priming the answer or touching the user's history.
+    const idle=process.env.JARVIS_IDLE_BENCH
+    const resident=async()=>{
+      const response=await fetch('http://127.0.0.1:11434/api/ps',{redirect:'error'})
+      assert.ok(response.ok)
+      return (await response.json()).models.find(m=>m.name==='qwen3.5:4b')
+    }
     const pauses=process.env.JARVIS_PAUSE_BENCH==='1'
     const cold=process.env.JARVIS_COLD_BENCH==='1'
     if(cold){
@@ -26,7 +32,7 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:260000}
       await warm.json()
     }
     await page.waitForSelector('textarea:not([readonly])')
-    await app.evaluate(()=>{
+    await app.evaluate((_,idle)=>{
       const cp=process.getBuiltinModule('node:child_process')
       const spawn=cp.spawn
       globalThis.turn={}
@@ -38,6 +44,8 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:260000}
           const body=JSON.parse(options.body)
           body.options.temperature=0
           body.options.seed=23
+          // Accelerate only the chat expiry. Leave the app's refresh policy intact.
+          if(idle)body.keep_alive='25s'
           if(globalThis.turn.index===5)body.keep_alive='2s'
           globalThis.turn.model=body.model
           globalThis.turn.context=body.options.num_ctx
@@ -61,7 +69,7 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:260000}
         }
         return child
       }
-    })
+    },idle)
     await page.evaluate(async()=>{
       await window.jarvis.speakers('Kokoro - Fable (UK)')
       await window.jarvis.mute(false)
@@ -77,7 +85,14 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:260000}
     await page.getByLabel('Microphone settings').click()
     await page.getByText('Listen when I open Jarvis',{exact:true}).click()
     await page.getByText(/Listening for .*Hey Jarvis/).waitFor()
-    for(const [index,name] of ['wake','japan','wake','japan','wake','japan'].entries()){
+    const clips=idle?['wake','japan','wake']:['wake','japan','wake','japan','wake','japan']
+    for(const [index,name] of clips.entries()){
+      if(idle&&index){
+        await page.waitForTimeout(35000)
+        const loaded=!!await resident()
+        console.log('4B after idle',loaded)
+        assert.equal(loaded,idle==='refresh')
+      }
       await page.waitForTimeout(cold&&index===3?40000:550)
       await app.evaluate((_,index)=>{globalThis.turn={index}},index)
       const gap=pauses?[320,320,400,400,480,480][index]:0
@@ -119,6 +134,31 @@ test('Phase 23 synthetic speech to local Fable playback marker',{timeout:260000}
       assert.match(answer,index%2===0?/Paris/i:/Tokyo/i)
       console.log(JSON.stringify({index,name,gap,decodes:t.decodes,model:t.model,context:t.context,endpoint:t.whisper-start,whisper:t.decoded-t.whisper,
         toRequest:t.request-start,generationAndSpeech:t.play-t.request,total:t.play-start}))
+    }
+    if(idle==='refresh'){
+      // Simulate pressure only in the disposable app. Never allocate host RAM.
+      await page.waitForTimeout(17000)
+      const before=await resident()
+      assert.ok(Date.parse(before?.expires_at)>Date.now()+120000,'4B must have been renewed before simulating pressure')
+      console.log('4B resident bytes',before.size)
+      await app.evaluate(()=>{
+        const os=process.getBuiltinModule('node:os')
+        globalThis.restoreMemory=os.freemem
+        os.freemem=()=>3*2**30
+      })
+      await page.waitForTimeout(18000)
+      assert.equal(await resident(),undefined)
+      console.log('4B released under simulated memory pressure')
+      const free=await app.evaluate(()=>{
+        const os=process.getBuiltinModule('node:os')
+        os.freemem=globalThis.restoreMemory
+        return os.freemem()
+      })
+      if(free>=11*2**30){
+        await page.waitForTimeout(22000)
+        assert.ok(await resident(),'4B should return after RAM recovers')
+        console.log('4B reloaded after restoring real free RAM')
+      }
     }
   }finally{await app.close()}
 })

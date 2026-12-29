@@ -167,3 +167,21 @@ Playback signals in order were 2272, 2425, 2245, 2345, 2296, 2757 ms before and 
 Set MYJARVIS_TEST_EXE to each unpacked build, leave JARVIS_COLD_BENCH and JARVIS_PAUSE_BENCH unset and run `node --test release-tests/phase23.mjs`. Repeat on 2.3.3 with JARVIS_PAUSE_BENCH=1. The test inserts 320, 400 and 480 ms gaps near a word boundary 1.69 seconds into each local Windows recording. All six paused requests started generation after speech ended, made one model request and returned the expected capital. Five started Whisper twice. A separate frame test resumed after 576 ms and discarded an early stop command.
 
 These runs use a synthetic microphone and silent local synthesis. They exclude physical speaker delay and cannot establish accuracy for different accents or room noise. The existing silence thresholds still apply to longer hesitations.
+
+## Phase 23.3 - Returning after idle time
+
+The two matched post-idle replies averaged 4900.5 ms on 2.3.3 and 1880.5 ms on 2.3.4, a 61.6% reduction in this accelerated test. The repeat run averaged 1806 ms. The initial warm request was slightly slower on the new build. The main benefit is avoiding a reload after inactivity.
+
+| End of synthetic speech to Fable playback signal | 2.3.3 | 2.3.4 | 2.3.4 repeat |
+| --- | ---: | ---: | ---: |
+| Initial France question | 1641 ms | 1722 ms | 1705 ms |
+| Japan after gap 1 | 4938 ms | 1903 ms | 1855 ms |
+| France after gap 2 | 4863 ms | 1858 ms | 1757 ms |
+
+Each session used a disposable Windows app profile, local Whisper, preloaded Ollama Qwen 3.5 4B, strict wake phrases and silent Fable. The benchmark overrides only the chat keep-alive to 25 seconds for this comparison and waits 35 seconds after each of the first two replies. This isolates model expiry within Fable's five-minute idle window. The app's renewal interval and duration are unchanged. Ollama reported 4B absent before both baseline questions and present before all four post-idle questions on 2.3.4. All nine answers contained the expected capital.
+
+Set MYJARVIS_TEST_EXE to the appropriate unpacked executable and JARVIS_IDLE_BENCH to baseline for 2.3.3 or refresh for 2.3.4. Leave the pause and cold benchmark flags unset. Run `node --test release-tests/phase23.mjs` separately while no other tasks need 4B. The refresh test changes the preview's reported free RAM to 3 GiB and checks the real Ollama inventory. It can unload the shared local model. No physical memory stress is applied.
+
+In the repeat run, the 4B runner reported 3,146,734,631 bytes (about 2.93 GiB) and had more than two minutes remaining. It was absent 18 seconds after simulated pressure began and present again 22 seconds after restoring real memory readings. Those are observation intervals. The model size is not a measurement of net free RAM.
+
+The small sample does not predict latency for an overnight break, a sleeping PC or a cold speech engine. Measured time excludes physical speaker latency.

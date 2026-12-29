@@ -215,3 +215,66 @@ test('short spoken facts use a resident 2B without requiring a model switch',asy
   assert.equal(await router.run('fact',async name=>name),fast.name)
   assert.equal(await router.run('chat',async name=>name),small.name)
 })
+
+test('4B renews near expiry, releases on pressure and waits for RAM to recover',async t=>{
+  const router=new Router()
+  router.init(':memory:')
+  const controller=new AbortController()
+  let free=12,loaded=[]
+  const requests=[]
+  const check=()=>router.warmChat(controller.signal,()=>free*unit)
+  const resident=seconds=>({...small,context_length:4096,expires_at:new Date(Date.now()+seconds*1000).toISOString()})
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if(url.endsWith('/generate')){
+      const body=JSON.parse(options.body)
+      assert.equal(body.prompt,'')
+      assert.equal(body.model,small.name)
+      requests.push(body.keep_alive)
+      loaded=body.keep_alive===0?[]:[resident(600)]
+      return Response.json({done:true})
+    }
+    return Response.json({models:url.endsWith('tags')?[small]:loaded})
+  })
+  loaded=[resident(120)]
+  await check()
+  loaded=[{...resident(30),context_length:8192}]
+  await check()
+  loaded=[resident(30)]
+  await check()
+  await check()
+  assert.deepEqual(requests,['10m'])
+  free=4
+  await check()
+  await check()
+  free=7
+  await check()
+  assert.deepEqual(requests,['10m',0])
+  free=12
+  await check()
+  loaded=[resident(300)] // another request changed the expiry
+  free=4
+  await check()
+  assert.deepEqual(requests,['10m',0,'10m'])
+})
+
+test('hands-free maintenance stops on cancellation and skips a paused listener',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const router=new Router()
+  const controller=new AbortController()
+  let ready=false,checks=0
+  t.mock.method(router,'warmChat',async(signal,available,canWarm)=>{
+    if(canWarm())checks++
+  })
+  router.listenForChat(controller.signal,()=>ready)
+  const settle=()=>new Promise(resolve=>setImmediate(resolve))
+  await settle()
+  assert.equal(checks,0)
+  ready=true
+  t.mock.timers.tick(12000)
+  await settle()
+  assert.equal(checks,1)
+  controller.abort()
+  t.mock.timers.tick(24000)
+  await settle()
+  assert.equal(checks,1)
+})

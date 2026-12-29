@@ -98,3 +98,7 @@ Benchmark first use with no resident Ollama models, a 40-second gap and warm tur
 ## Phase 23.2 - Silence detection and recognition
 
 Overlap local recognition with silence detection while preserving wake rules and the existing endpoint. Check cancellations, microphone resets, recognition failures and mid-sentence pauses. Compare matched warm-model questions on both packaged builds. Require a lower median wait to model request and playback signal, one correct answer per paused request and passing Windows regressions. Keep the installed application unchanged until separately approved.
+
+## Phase 23.3 - Conversation model retention
+
+Use finite Ollama keep-alives while hands-free listening is active. Yield memory under pressure and allow recovery without rapid unload and reload cycles. Compare matched post-idle requests with 2.3.3 and verify actual model residency and release using simulated low RAM. Check session cancellation, external expiry changes, routing, wake behavior and packaged regressions. No new models or changes to the installed app.

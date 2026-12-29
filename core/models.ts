@@ -56,7 +56,7 @@ export function calculate(question:string,previous=''){
   const result=time+(day?' ('+(day>0?'+':'')+day+'d)':'')
   return follow&&!/\b(reply|respond|answer)\b/i.test(text)?result+'. No event was changed.':result
 }
-type Model={name:string,digest:string,size:number,capabilities?:string[],remote_model?:string,remote_host?:string,context_length?:number}
+type Model={expires_at?:string,name:string,digest:string,size:number,capabilities?:string[],remote_model?:string,remote_host?:string,context_length?:number}
 type Stats={successes:number,failures:number,latency:number,passed:number|null}
 const probes={
   chat:['Reply with only the number of minutes in two hours.',/^120[.!]?$/],
@@ -208,18 +208,74 @@ export class Router{
         (job==='quick'||m.name!==fast||(job==='fact'&&loaded.some(l=>l.digest===m.digest)))&&this.stats(m,probeFor[job]).passed!==0))
       .sort((a,b)=>score(b,job,this.stats(b,job))-score(a,job,this.stats(a,job)))
   }
-  async warmChat(signal:AbortSignal,available=freemem){
-    // Never replace an active model or send history for a speculative load.
-    if(signal.aborted||available()<8*gib)return
-    const [models,loaded]=await Promise.all([inventory('tags'),inventory('ps')])
-    const model=models.find(m=>m.name===general)
-    if(signal.aborted||loaded.length||!model||!eligible(model,'chat',available()-3*gib,0)||
-      this.stats(model,'chat').passed===0)return
+  private listening?:AbortSignal
+  private managed?:{digest:string,expiry:string}
+  private async rememberChat(signal:AbortSignal,digest:string){
+    this.managed=undefined
+    const current=(await inventory('ps')).find(m=>m.name===general&&m.digest===digest)
+    if(signal.aborted||!current?.expires_at)return
+    const remaining=Date.parse(current.expires_at)-Date.now()
+    if(remaining>0&&remaining<=610000)this.managed={digest,expiry:current.expires_at}
+  }
+  listenForChat(signal:AbortSignal,canWarm:()=>boolean){
+    if(signal.aborted)return
+    this.listening=signal
+    let timer:NodeJS.Timeout|undefined
+    signal.addEventListener('abort',()=>{
+      clearTimeout(timer)
+      if(this.listening===signal){this.listening=undefined;this.managed=undefined}
+    },{once:true})
+    const check=async()=>{
+      if(signal.aborted)return
+      const limit=AbortSignal.any([signal,AbortSignal.timeout(12000)])
+      try{
+        await this.serial(()=>this.warmChat(limit,freemem,canWarm),limit)
+      }catch{
+        // A stopped or unavailable local service must not prevent on-demand chat.
+      }
+      if(!signal.aborted)timer=setTimeout(check,12000)
+    }
+    void check()
+  }
+  async warmChat(signal:AbortSignal,available=freemem,canWarm=()=>true){
+    if(signal.aborted)return
+    if(!this.managed&&(available()<5*gib||!canWarm()))return
+    const loaded=await inventory('ps')
+    if(signal.aborted)return
+    const current=loaded.find(m=>m.name===general)
+    if(!current||current.digest!==this.managed?.digest||current.expires_at!==this.managed?.expiry)
+      this.managed=undefined
+    const release=available()<5*gib
+    if(release){
+      // An external client may have claimed a previously idle runner.
+      if(!this.managed||!current||Date.parse(this.managed.expiry)<=Date.now())return
+    }else{
+      if(!canWarm())return
+      if(current){
+        const remaining=Date.parse(current.expires_at??'')-Date.now()
+        if(!(remaining>0&&remaining<=60000)||current.context_length!==4096)return
+      }else if(loaded.length||available()<8*gib)return
+    }
+    const model=(await inventory('tags')).find(m=>m.name===general)
+    if(signal.aborted||!model||model.remote_model||model.remote_host||
+      (current&&model.digest!==current.digest))return
+    if(release){
+      const latest=(await inventory('ps')).find(m=>m.name===general)
+      if(signal.aborted||!latest||latest.digest!==model.digest||!this.managed||
+        latest.expires_at!==this.managed.expiry||available()>=5*gib)return
+    }else{
+      const free=available()
+      if(free<5*gib||!eligible(model,'chat',current?free:free-3*gib,current?.size??0)||
+        this.stats(model,'chat').passed===0||!canWarm())return
+    }
     const response=await fetch(api+'generate',{method:'POST',redirect:'error',signal,
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:general,prompt:'',stream:false,keep_alive:'10m',options:{num_ctx:4096}})})
-    if(!response.ok)throw Error('Local preload unavailable')
+      body:JSON.stringify({model:general,prompt:'',stream:false,keep_alive:release?0:'10m',
+        options:release?undefined:{num_ctx:4096}})})
+    if(!response.ok)throw Error('Local model maintenance unavailable')
     await response.json()
+    if(release)this.managed=undefined
+    else if(!signal.aborted)await this.rememberChat(signal,model.digest)
   }
   async status(){
     const options=await this.order('chat',true)
@@ -278,6 +334,9 @@ export class Router{
           signal?.throwIfAborted()
           const ms=this.record(model,job,start,true)
           if(model===this.active&&ms>90000)this.active=undefined
+          if(model.name===general&&this.listening&&!this.listening.aborted){
+            void this.rememberChat(this.listening,model.digest).catch(()=>{})
+          }
           this.last=model.name
           this.summary=model.name+' · '+job+' · '+ms+' ms'+(attempt?' · retry':'')
           return result

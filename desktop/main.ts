@@ -72,6 +72,8 @@ else app.whenReady().then(async()=>{
     recognition.abort()
     recognition=new AbortController()
   }
+  let chatSession:AbortController|undefined
+  app.once('before-quit',()=>chatSession?.abort())
   function microphone(mode:MicMode){
     if(!['off','push','wake','strict'].includes(mode))throw Error('Unknown microphone setting')
     if(mode!=='off'&&!voiceRuntime())throw Error('Visual C++ x64 required')
@@ -81,9 +83,11 @@ else app.whenReady().then(async()=>{
     if(mode==='off')chat.setManualWake(false)
     mic=mode
     handsFreeSpeech(handsFree())
-    if(handsFree()&&!busy&&!chat.isMuted()){
-      warmFable()
-      void router.warmChat(AbortSignal.any([recognition.signal,AbortSignal.timeout(12000)])).catch(()=>{})
+    chatSession?.abort()
+    if(handsFree()){
+      if(!busy&&!chat.isMuted())warmFable()
+      chatSession=new AbortController()
+      router.listenForChat(chatSession.signal,()=>!closing&&!busy&&!chat.hasDraft(1))
     }
     display(handsFree()?'listening':'standby')
     if(!contents.isDestroyed()&&contents.getURL()===origin)contents.send('mic-mode',mode)
