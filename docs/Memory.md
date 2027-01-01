@@ -351,3 +351,7 @@ Simulated Electron lock, suspend, resume and unlock with fake media, a local Oll
 Added optional read-only NOCA Lite inspection alongside native layout. Simulation is the default. Tests exercised approval denial, missing Ubuntu, a simulated connected target, cancellation, returning to Windows and a real local Ollama explanation of sample counts. Fixed the initial UI test selector to use the source combobox role. Passed 87 automated and all 19 packaged tests, including simulated standby. No installer or installed profile changes. No software downloads.
 
 Live setup deferred at owner request. The connector expects preconfigured Ubuntu, /usr/local/bin/noca and an existing linked Lite session. No live controller, remote action or physical sleep cycle was tested. Verify response shapes and permissions with an isolated live target after separate setup approval. See [NOCA](NOCA.md).
+
+## Phase 24.1 - 2.4.1 preview
+
+Ollama selects wording from two options. Validated observations supply all facts. Invalid replies and offline errors use a labeled local summary. No terminal count or readiness inference. The first restricted Windows test run failed on desktop permissions. The full Windows rerun passed 88 automated checks. All 19 packaged checks passed (18 together plus new-chat separately). Real local Ollama with simulated NOCA produced “The simulated desktop has 2 visible windows and 1 registered browser session. The working directory is listed above.” No live target or installation changes. Keep 2.4.0 installed pending separate upgrade approval.

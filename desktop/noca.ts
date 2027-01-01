@@ -37,8 +37,8 @@ export function nocaControl(win:BrowserWindow){
       return await inspect(input,AbortSignal.any([signal,AbortSignal.timeout(75000)]),
         (args,s)=>command('wsl.exe',['--distribution','Ubuntu','--cd','~','--exec','/usr/local/bin/noca',...args],s),
         (summary,s)=>router.run('chat',model=>chatCompletion(model,{
-          messages:[{role:'system',content:'Explain these observations in two short sentences. Computer means visible window count, browser means registered session count and terminal means working directory available. Do not infer readiness or claim changes.'},
-            {role:'user',content:summary}],options:{num_ctx:4096,num_predict:100}},s),s))
+          messages:[{role:'system',content:'Choose the most natural wording for these observations. Computer counts visible windows, browser counts registered sessions, terminal only indicates a reported working directory. A uses "has" for counts and points to the directory listed above. B uses "shows" for counts and says the workspace reported its working directory. Ignore absent checks. Reply with exactly A or B.'},
+            {role:'user',content:summary}],options:{num_ctx:4096,num_predict:8}},s),s))
     }catch{
       throw Error(signal.aborted?'Stopped':'NOCA check incomplete')
     }finally{current=undefined}

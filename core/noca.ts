@@ -51,6 +51,27 @@ function parse(service:Service,raw:string){
 const samples={computer:{windows:[{title:'Editor'},{title:'Browser'}]},browser:{count:1},
   terminal:{working_directory:'/home/demo/project'}}
 
+// Ollama chooses the phrasing. Only validated controller data supplies facts.
+function describe(metrics:Record<string,string|number>,demo:boolean,choice:string){
+  const counts:string[]=[]
+  function count(n:number,noun:string){
+    return (n===0?'no':String(n))+' '+noun+(n===1?'':'s')
+  }
+  if(typeof metrics.computer==='number')counts.push(count(metrics.computer,'visible window'))
+  if(typeof metrics.browser==='number')counts.push(count(metrics.browser,'registered browser session'))
+  const lines:string[]=[]
+  if(counts.length){
+    const subject=demo?'The simulated desktop':'The desktop'
+    lines.push(subject+(choice==='B'?' shows ':' has ')+counts.join(' and ')+'.')
+  }
+  if(metrics.terminal==='available'){
+    const subject=demo&&!counts.length?'The simulation':'The workspace'
+    lines.push(choice==='B'?subject+' reported its working directory.':
+      'The working directory is listed above'+(demo&&!counts.length?' for this simulation':'')+'.')
+  }
+  return lines.join(' ')
+}
+
 export async function inspect(input:Inspection,signal:AbortSignal,send:Transport,
   explain:(summary:string,signal:AbortSignal)=>Promise<string>):Promise<Report>{
   const plan=planInspection(input)
@@ -66,9 +87,12 @@ export async function inspect(input:Inspection,signal:AbortSignal,send:Transport
   }
   const report:Report={source:input.mode==='demo'?'Simulation':input.target,findings}
   if(input.explain){
-    try{report.explanation=(await explain(JSON.stringify(metrics),signal)).slice(0,800)}
-    catch{report.explanation='Local explanation unavailable. The observations are shown above.'}
+    let choice=''
+    try{choice=(await explain(JSON.stringify(metrics),signal)).trim()}
+    catch{signal.throwIfAborted()}
     signal.throwIfAborted()
+    const fallback=choice!=='A'&&choice!=='B'
+    report.explanation=(fallback?'Local summary: ':'')+describe(metrics,input.mode==='demo',choice)
   }
   return report
 }

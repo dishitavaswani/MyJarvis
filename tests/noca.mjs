@@ -26,9 +26,9 @@ test('NOCA demo stays offline and live summaries exclude target text and headers
   const results=[{roots:[{title:'secret'}]},{count:0},{working_directory:'/home/private'}]
   const live=await inspect({...input,explain:true},signal,async()=>response(results.shift()),async summary=>{
     assert.deepEqual(JSON.parse(summary),{computer:1,browser:0,terminal:'available'})
-    return 'Observed one window.'
+    return 'B'
   })
-  assert.equal(live.explanation,'Observed one window.')
+  assert.equal(live.explanation,'The desktop shows 1 visible window and no registered browser sessions. The workspace reported its working directory.')
   assert.doesNotMatch(JSON.stringify(live),/secret/)
 })
 
@@ -48,4 +48,17 @@ test('a stopped inspection discards late output and never runs the next check',a
     return response([])
   },assert.fail),{name:'AbortError'})
   assert.equal(calls,1)
+})
+
+test('Only checked facts survive invented prose or an unavailable model',async()=>{
+  for(const [check,body,expected] of [
+    ['computer',[],'The desktop has no visible windows.'],
+    ['browser',2,'The desktop has 2 registered browser sessions.'],
+    ['terminal','/private','The working directory is listed above.']
+  ]){
+    for(const choose of [async()=>'A',async()=>'Ready, one terminal',async()=>{throw Error('offline')}]){
+      const report=await inspect({...input,check,explain:true},signal,async()=>response(body),choose)
+      assert.equal(report.explanation.replace(/^Local summary: /,''),expected)
+    }
+  }
 })

@@ -7,8 +7,10 @@ The connector is optional. Your existing Windows controls, Ollama routing and vo
 1. Open Main chat, then **Desktop** and **Inspect an isolated desktop**.
 2. Leave **Simulation** selected. Choose a single check or all three.
 3. Select **Run simulation**. The fixed sample shows two windows, one browser session and `/home/demo/project`. It never reads your desktop or starts WSL.
-4. Optionally enable a local explanation and rerun. Ollama receives numeric counts and whether a directory was available. It receives no window titles, target identifiers or paths. The explanation cannot trigger actions.
+4. Optionally enable a local explanation and rerun. Ollama receives numeric counts and whether a directory was available. It receives no window titles, target identifiers or paths. It chooses between two phrasings. Jarvis fills in verified facts and skips unchecked items. The explanation cannot trigger actions.
 5. Use **Back to Windows** for local window layout. Close the dialog to discard the inspection.
+
+For example, “The simulated desktop has 2 visible windows and 1 registered browser session. The working directory is listed above.” A reported directory tells you nothing about how many terminals are open or whether a task can run. If Ollama is offline or replies with an unexpected choice, Jarvis labels the fallback “Local summary” and uses the same checked facts.
 
 ## Connected mode for a later live trial
 

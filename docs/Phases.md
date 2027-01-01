@@ -110,3 +110,7 @@ Pause capture on sleep or lock. After unlock, prepare 4B and Fable once for a pr
 ## Phase 24 - Optional NOCA Lite connector
 
 Keep native Windows layout controls available. In Main chat add simulation and separately approved read-only NOCA checks for desktop windows, browser session count and terminal working directory. Use synthetic controller responses and the installed local model for optional explanations. Verify input validation, controller errors, approval denial, missing WSL, stop, cancellation of late results, local summary privacy and return to native controls. Live target setup and validation require a later decision. No downloads, autonomous remote changes or new permissions for existing tools.
+
+## Phase 24.1 - Accurate NOCA explanations
+
+Use local Ollama to select phrasing and render only validated observations. Distinguish the simulation, keep paths out of the prompt and avoid inferring terminal counts or readiness. Check zero, singular, plural, individual services, invalid responses, offline fallback and cancellation. Require a real local model selection in the packaged simulation. Leave live setup and installation separate.
