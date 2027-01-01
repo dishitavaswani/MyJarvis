@@ -68,3 +68,7 @@ Allow explicit opt-in to listen on manual open only. Require Hey Jarvis for ever
 ## 2.3.0 Main conversations
 
 Start a fresh Main conversation without creating a project. Preserve earlier conversations for manual search and reopening. Isolate recent messages and drafts while retaining approved facts and access to projects.
+
+## Phase 24 - Isolated workspace inspection
+
+From Main chat the owner can keep using native window layout or review selected information from an isolated workspace. The default is a labeled simulation with no target access. Connected reads require a target name and one-use confirmation. A local explanation is optional. A failed inspection must not silently substitute simulated data or act on Windows. See [NOCA](NOCA.md).

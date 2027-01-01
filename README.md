@@ -2,7 +2,7 @@
 
 A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick up an earlier project, or turn a rough idea into a web prototype you can try in your browser.
 
-**Windows 11 x64** · **Personal preview 2.3.5** · **Private preview**
+**Windows 11 x64** · **Personal preview 2.4.0** · **Private preview**
 
 [Get started](#get-started) · [Voice flow](#from-hey-jarvis-to-fable) · [Architecture](#how-jarvis-works) · [Model selection](#how-jarvis-chooses-a-model) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
 
@@ -179,8 +179,15 @@ The tracker records your applications locally. It does not submit them. See the 
 | Compare two articles | **Research** | Paste public HTTPS links, review the request and compare cited results. Unreadable pages are listed separately. |
 | Reuse a writing instruction | **Skills** | Draft a text skill or import public Markdown. Inspect its permissions, test it and activate the version you trust. |
 | Get a weekday reminder | **Routines** | Pick a time and decide whether missed runs should catch up, skip or ask. Local routines need Jarvis running. |
-| Arrange two windows | **Desktop** | Preview the layout and approve moves. **Ctrl + Alt + Shift + J** stops desktop moves. This tool only arranges windows. |
+| Arrange two windows | **Desktop** | Preview the layout and approve moves. **Ctrl + Alt + Shift + J** stops desktop moves. This Windows permission only covers layout. |
+| Inspect an isolated workspace | **Desktop → Inspect an isolated desktop** | Start with **Run simulation**. [NOCA Lite](docs/NOCA.md) can read window and browser session counts and the working directory. |
 | Review account access | **Connections** | Choose individual operations such as GitHub issue lists or Gmail unread counts. LinkedIn supports your basic profile only. |
+
+## Try NOCA without setting it up
+
+In Main chat, open **Desktop**, select **Inspect an isolated desktop** and choose **Run simulation**. The sample workspace has two windows, one registered browser session and a project folder. Select the optional explanation to ask your local model what those numbers mean. Use **Back to Windows** to return to local window controls.
+
+Connected mode needs an existing NVIDIA NOCA Lite session. Jarvis asks before each inspection. The live connection is unverified. No NOCA software, target machine or model is included. [Read the connector guide](docs/NOCA.md).
 
 ## What stays on my PC?
 

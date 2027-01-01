@@ -1,0 +1,74 @@
+// The renderer selects a check. Only the main process builds controller requests.
+const checks={
+  computer:{path:'/accessibility/windows',label:'Desktop windows'},
+  browser:{path:'/session/count',label:'Browser sessions'},
+  terminal:{path:'/command/working-directory',label:'Working directory'}
+} as const
+type Service=keyof typeof checks
+export type Inspection={mode:'demo'|'live',target:string,check:Service|'all',explain:boolean}
+export type Finding={label:string,value:string}
+export type Report={source:string,findings:Finding[],explanation?:string}
+export type Transport=(args:string[],signal:AbortSignal)=>Promise<string>
+
+export function planInspection(input:Inspection){
+  if(!input||!['demo','live'].includes(input.mode)||typeof input.explain!=='boolean'||
+    typeof input.target!=='string'||!/^[a-z0-9][a-z0-9-]{0,62}$/.test(input.target)||
+    typeof input.check!=='string'||(input.check!=='all'&&!Object.hasOwn(checks,input.check)))
+    throw Error('Invalid NOCA inspection')
+  const list:Service[]=input.check==='all'?['computer','browser','terminal']:[input.check]
+  return list.map(service=>({
+    service,label:checks[service].label,
+    args:['task','send',input.target,'--service',service,'--method','GET','--path',checks[service].path,
+      '--timeout','10','--output','json']
+  }))
+}
+
+function parse(service:Service,raw:string){
+  if(Buffer.byteLength(raw)>262144)throw Error('Response too large')
+  const result=JSON.parse(raw)
+  const data=result?.data
+  if(result?.error||result?.ok===false||result?.success===false||!Number.isInteger(data?.status_code)||
+    data.status_code<200||data.status_code>=300)throw Error('Controller did not succeed')
+  const body=data.body
+  if(service==='computer'){
+    const rows=Array.isArray(body)?body:body?.windows??body?.roots
+    if(Array.isArray(rows)&&rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)))
+      return {value:String(rows.length),metric:rows.length}
+  }
+  if(service==='browser'){
+    const count=body?.count??body
+    if(Number.isSafeInteger(count)&&count>=0)return {value:String(count),metric:count}
+  }
+  if(service==='terminal'){
+    const path=body?.working_directory??body?.cwd??body
+    if(typeof path==='string'&&path.startsWith('/')&&path.length<=512&&
+      !/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(path))
+      return {value:path,metric:'available'}
+  }
+  throw Error('Unknown controller response')
+}
+
+const samples={computer:{windows:[{title:'Editor'},{title:'Browser'}]},browser:{count:1},
+  terminal:{working_directory:'/home/demo/project'}}
+
+export async function inspect(input:Inspection,signal:AbortSignal,send:Transport,
+  explain:(summary:string,signal:AbortSignal)=>Promise<string>):Promise<Report>{
+  const plan=planInspection(input)
+  const findings:Finding[]=[]
+  const metrics:Record<string,string|number>={}
+  for(const {service,label,args} of plan){
+    signal.throwIfAborted()
+    const raw=input.mode==='demo'?JSON.stringify({data:{status_code:200,body:samples[service]}}):await send(args,signal)
+    signal.throwIfAborted()
+    const {value,metric}=parse(service,raw)
+    findings.push({label,value})
+    metrics[service]=metric
+  }
+  const report:Report={source:input.mode==='demo'?'Simulation':input.target,findings}
+  if(input.explain){
+    try{report.explanation=(await explain(JSON.stringify(metrics),signal)).slice(0,800)}
+    catch{report.explanation='Local explanation unavailable. The observations are shown above.'}
+    signal.throwIfAborted()
+  }
+  return report
+}

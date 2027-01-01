@@ -1,8 +1,10 @@
+import {Noca} from './Noca'
 import {useEffect,useRef,useState} from 'react'
 import type {DesktopState} from '../desktop/control'
 
 const empty:DesktopState={stage:'Idle',mode:'Observe',titles:[],steps:[],completed:0,note:''}
 export function Desktop({disabled}:{disabled:boolean}){
+  const [remote,setRemote]=useState(false)
   const panel=useRef<HTMLDialogElement>(null)
   const [state,setState]=useState(empty)
   const [left,setLeft]=useState(-1)
@@ -20,11 +22,14 @@ export function Desktop({disabled}:{disabled:boolean}){
     <button disabled={disabled} onClick={()=>panel.current?.showModal()}>Desktop</button>
     <dialog className="planner" aria-label="Desktop permissions" ref={panel} onClose={()=>{
       void act({action:'close'})
+      setRemote(false)
       setState(empty)
       setLeft(-1)
       setRight(-1)
     }}>
-      <div className="dialogTitle"><h2>Arrange windows</h2><button onClick={()=>panel.current?.close()}>Close</button></div>
+      <div className="dialogTitle"><h2>{remote?'NOCA Lite':'Arrange windows'}</h2><button onClick={()=>panel.current?.close()}>Close</button></div>
+      {remote?<Noca back={()=>setRemote(false)}/>:<>
+      <button disabled={active} onClick={()=>{void act({action:'close'});setState(empty);setLeft(-1);setRight(-1);setRemote(true)}}>Inspect an isolated desktop</button>
       <p>Read titles and positions locally for visible, resizable windows. Restore minimized or maximized windows first. Closing this panel cancels remaining moves.</p>
       <button disabled={active} onClick={()=>{setLeft(-1);setRight(-1);void act({action:'scan'})}}>Scan windows</button>
       {!!titles.length&&<fieldset disabled={active||stage==='Done'}>
@@ -47,6 +52,7 @@ export function Desktop({disabled}:{disabled:boolean}){
         {active&&<><button onClick={()=>void act({action:'take'})}>Take over</button>
           <button onClick={()=>void act({action:'stop'})}>Emergency stop</button></>}
       </div>
+      </>}
     </dialog>
   </>
 }

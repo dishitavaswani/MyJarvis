@@ -123,6 +123,10 @@ Jarvis checks local memory while listening and renews 4B near expiry. Under memo
 
 An unlock can prepare local speech and chat after an interrupted hands-free session. The microphone waits for your explicit choice. A disabled microphone stays off.
 
+## **24** Optional NOCA Lite inspections
+
+The Windows desktop tool can also inspect an isolated workspace through NOCA Lite. Start with [the offline simulation](NOCA.md) to learn what each read permission includes. Live deployment is deferred.
+
 ## What remains open
 
 - Measure cold speech startup on longer everyday conversations and investigate any repeatable mid-sentence stops.

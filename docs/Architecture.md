@@ -308,3 +308,9 @@ Below 5 GiB free, use keep_alive zero for the matching idle 4B model after Jarvi
 ## Phase 23.4 - Wake recovery
 
 Remember only whether an active Main hands-free session was interrupted. Suspend and lock abort audio and stop ongoing model renewal. Resume alone cannot start preparation. A Windows unlock consumes eligibility once. After a one-second delay, recheck cancellation, chat scope, guest state, draft, microphone, ongoing work and mute. Use the existing memory guards, Fable idle expiry and serialized local 4B preparation. Retry a failed model request once after two seconds within a fifteen-second deadline. Manual microphone changes, app shutdown and session changes invalidate work. No new microphone permission, background service or Windows startup change is involved.
+
+## Phase 24 - NOCA Lite
+
+The Desktop panel sends a typed inspection to Main. Main checks scope, visibility and busy state and requires a one-use native confirmation for live reads. The core maps selected checks to fixed GET routes. Simulation uses local sample responses through the same parser. Live transport checks Ubuntu registration before calling the fixed Linux CLI through System32 WSL without a shell. No process is installed or provisioned. A failed or cancelled live operation cannot fall back to local desktop control.
+
+The parser rejects malformed, oversized and non-successful responses, drops headers and window contents, and returns only the selected findings. An optional local chat request gets counts and availability without user or target text. The model response is display-only. An abort signal stops dispatch and ignores late replies. See [NOCA](NOCA.md) for the supported contracts and limits.

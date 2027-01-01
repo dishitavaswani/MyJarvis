@@ -150,3 +150,7 @@ Separate the remembered manual-launch choice from session-only follow-ups. Retur
 ## 2.3.0 Main conversations
 
 In the full Main window, New chat sits beside the chat selector. Other conversations are listed by number and first searchable user message. An empty or archived conversation uses a neutral title. Switching restores the draft and stops ongoing speech.
+
+## NOCA Lite
+
+Desktop opens on the existing Windows layout controls. The isolated workspace panel starts in Simulation. Keep the simulation label visible with the sample result. In connected mode, show the requested target, the selected checks, the local explanation option and the approval step. Present observations as text. Stop inspection and Back to Windows return control without changing the native layout. Clear reports on dismissal.

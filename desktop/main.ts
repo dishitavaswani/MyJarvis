@@ -6,6 +6,7 @@ import {Personal,personality,greeting,type VisitAction,type VisitReply,type Prof
 import {EarlyRecognition,voiceIntent,type MicMode} from '../core/voice'
 import {Schedule} from '../core/schedule'
 import {presence} from './presence'
+import {nocaControl} from './noca'
 import {desktopControl} from './control'
 import {researchPlan,readPages,report} from '../core/research'
 import {app,safeStorage,BrowserWindow,ipcMain,session,dialog,shell,Notification,powerMonitor} from 'electron'
@@ -60,6 +61,14 @@ else app.whenReady().then(async()=>{
     backgroundColor:'#0c0c0b',autoHideMenuBar:true,
     webPreferences:{preload:join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   const contents=win.webContents
+  const noca=nocaControl(win)
+  function clearInspection(){
+    noca.stop()
+    if(!contents.isDestroyed()&&contents.getURL()===origin)contents.send('clear-inspection')
+  }
+  app.once('before-quit',noca.stop)
+  contents.on('render-process-gone',noca.stop)
+  contents.on('did-start-loading',noca.stop)
   let mic:MicMode=chat.microphoneDisabled()||!voiceRuntime()?'off':'push'
   let armOnOpen=chat.manualWake()&&!process.argv.includes('--tray')
   function handsFree(){return mic==='wake'||mic==='strict'}
@@ -106,6 +115,7 @@ else app.whenReady().then(async()=>{
   let pendingUnlock=false
   function pauseForStandby(){
     if(closing)return
+    clearInspection()
     pendingUnlock ||= handsFree()&&scope===1&&!visiting
     stop()
     endListening()
@@ -180,6 +190,13 @@ else app.whenReady().then(async()=>{
   }
   const desktop=desktopControl(win)
   app.on('before-quit',desktop.close)
+  handle('noca-stop',noca.stop)
+  handle('noca',async request=>{
+    mainOnly()
+    if(!win.isVisible()||win.isMinimized())throw Error('Open Main chat')
+    busy=true
+    try{return await noca.run(request)}finally{busy=false}
+  })
   handle('desktop',request=>{
     if(['close','stop','take','pause'].includes(request?.action))return desktop.act(request)
     mainOnly()
@@ -537,7 +554,7 @@ else app.whenReady().then(async()=>{
     return text
   })
   let active:AbortController|undefined
-  function stop(){active?.abort();silence()}
+  function stop(){noca.stop();active?.abort();silence()}
   handle('stop',stop)
   contents.on('render-process-gone',stop)
   app.on('before-quit',stop)
@@ -659,6 +676,7 @@ else app.whenReady().then(async()=>{
     if(visiting)expireVisit()
     else if(mic==='push'){resetAudio();contents.send('visit-expired')}
     silence()
+    clearInspection()
     desktop.act({action:'stop'})
   },()=>microphone('off'),()=>{void guide(true).catch(()=>{})})
   handle('display',mode=>{if(['full','float','hide'].includes(mode)||(mode==='wake'&&handsFree()))display(mode)})

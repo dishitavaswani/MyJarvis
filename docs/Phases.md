@@ -106,3 +106,7 @@ Use finite Ollama keep-alives while hands-free listening is active. Yield memory
 ## Phase 23.4 - Recovery after Windows standby
 
 Pause capture on sleep or lock. After unlock, prepare 4B and Fable once for a previously active hands-free session. Never restore hands-free access automatically. Verify event ordering, duplicate unlock, cancellation, explicit reactivation, microphone disablement and Windows regressions in disposable profiles. Defer physical sleep testing until authorized.
+
+## Phase 24 - Optional NOCA Lite connector
+
+Keep native Windows layout controls available. In Main chat add simulation and separately approved read-only NOCA checks for desktop windows, browser session count and terminal working directory. Use synthetic controller responses and the installed local model for optional explanations. Verify input validation, controller errors, approval denial, missing WSL, stop, cancellation of late results, local summary privacy and return to native controls. Live target setup and validation require a later decision. No downloads, autonomous remote changes or new permissions for existing tools.

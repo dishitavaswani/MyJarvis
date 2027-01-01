@@ -1,0 +1,51 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {buildSync} from 'esbuild'
+import {createRequire} from 'node:module'
+
+buildSync({entryPoints:['core/noca.ts'],bundle:true,platform:'node',outfile:'dist/noca-test.cjs'})
+const {inspect,planInspection}=createRequire(import.meta.url)('../dist/noca-test.cjs')
+const input={mode:'live',target:'lite-1',check:'all',explain:false}
+const response=(body,status_code=200)=>JSON.stringify({data:{status_code,body}})
+const signal=new AbortController().signal
+
+test('NOCA only constructs fixed read requests with a single safe target',()=>{
+  for(const target of ['','--help','ubuntu;id','../../x','x $y','bad/name','a'.repeat(64),null])
+    assert.throws(()=>planInspection({...input,target}))
+  for(const check of ['__proto__','constructor','click','/command/run',null])
+    assert.throws(()=>planInspection({...input,check}))
+  const steps=planInspection({...input,path:'/command/run',method:'POST'})
+  assert.deepEqual(steps.map(s=>s.args[8]),['/accessibility/windows','/session/count','/command/working-directory'])
+  for(const s of steps)assert.deepEqual(s.args.slice(0,7),['task','send','lite-1','--service',s.service,'--method','GET'])
+})
+
+test('NOCA demo stays offline and live summaries exclude target text and headers',async()=>{
+  const demo=await inspect({...input,mode:'demo'},signal,assert.fail,assert.fail)
+  assert.equal(demo.source,'Simulation')
+  assert.deepEqual(demo.findings.map(f=>f.value),['2','1','/home/demo/project'])
+  const results=[{roots:[{title:'secret'}]},{count:0},{working_directory:'/home/private'}]
+  const live=await inspect({...input,explain:true},signal,async()=>response(results.shift()),async summary=>{
+    assert.deepEqual(JSON.parse(summary),{computer:1,browser:0,terminal:'available'})
+    return 'Observed one window.'
+  })
+  assert.equal(live.explanation,'Observed one window.')
+  assert.doesNotMatch(JSON.stringify(live),/secret/)
+})
+
+test('NOCA rejects HTTP errors, unexpected shapes, invalid numbers and oversized output',async()=>{
+  for(const raw of [response(1,403),response(-1),response('3'),response({count:1.2}),
+    '{"ok":false,"data":{"status_code":200,"body":1}}','malformed','x'.repeat(262145)])
+    await assert.rejects(inspect({...input,check:'browser'},signal,async()=>raw,assert.fail))
+  await assert.rejects(inspect({...input,check:'terminal'},signal,async()=>response('/home/ok\nspoof'),assert.fail))
+})
+
+test('a stopped inspection discards late output and never runs the next check',async()=>{
+  const controller=new AbortController()
+  let calls=0
+  await assert.rejects(inspect({...input,explain:true},controller.signal,async()=>{
+    calls++
+    controller.abort()
+    return response([])
+  },assert.fail),{name:'AbortError'})
+  assert.equal(calls,1)
+})

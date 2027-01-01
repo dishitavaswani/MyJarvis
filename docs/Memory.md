@@ -345,3 +345,9 @@ All 17 packaged regression checks passed without skips, including tray wake, mic
 After an interrupted hands-free session, only an explicit Windows unlock can trigger one-shot 4B and unmuted Fable preparation. The owner chose manual microphone reactivation. No Windows startup or installed profile changes. Verified 83 automated checks and 18 packaged checks in a full clean rerun. Initial guest access timed out, and a focused retry also hit a Main visibility guard. Tests now restore and verify their disposable preview before guarded actions. Production access rules are unchanged. The original visibility issue was intermittent.
 
 Simulated Electron lock, suspend, resume and unlock with fake media, a local Ollama response fixture and silent Fable. Confirmed duplicate unlock protection, manual restart and disabled microphone behavior. No physical sleep test or live post-standby timings. Next is the optional offline-tested NOCA connector.
+
+## Phase 24 - 2.4.0 preview
+
+Added optional read-only NOCA Lite inspection alongside native layout. Simulation is the default. Tests exercised approval denial, missing Ubuntu, a simulated connected target, cancellation, returning to Windows and a real local Ollama explanation of sample counts. Fixed the initial UI test selector to use the source combobox role. Passed 87 automated and all 19 packaged tests, including simulated standby. No installer or installed profile changes. No software downloads.
+
+Live setup deferred at owner request. The connector expects preconfigured Ubuntu, /usr/local/bin/noca and an existing linked Lite session. No live controller, remote action or physical sleep cycle was tested. Verify response shapes and permissions with an isolated live target after separate setup approval. See [NOCA](NOCA.md).

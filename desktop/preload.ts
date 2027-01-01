@@ -1,3 +1,4 @@
+import type {Inspection,Report} from '../core/noca'
 import type {Preferences,ProfileAction,VisitAction,VisitReply} from '../core/personal'
 import type {MicMode,voiceIntent} from '../core/voice'
 import type {ScheduleAction,ScheduleState} from '../core/schedule'
@@ -56,6 +57,13 @@ const bridge = {
   remember: (text:string,source:number|null):Promise<Fact[]> => ipcRenderer.invoke('remember',{text,source}),
   revise: (id:number,text:string|null):Promise<Fact[]> => ipcRenderer.invoke('revise',{id,text}),
   save: (draft:string) => ipcRenderer.invoke('draft',draft),
+  inspectTarget: (request:Inspection):Promise<Report>=>ipcRenderer.invoke('noca',request),
+  stopInspection: ():Promise<void>=>ipcRenderer.invoke('noca-stop'),
+  clearInspection: (receive:()=>void)=>{
+    const listener=()=>receive()
+    ipcRenderer.on('clear-inspection',listener)
+    return ()=>{ipcRenderer.off('clear-inspection',listener)}
+  },
   desktop: (request:DesktopAction):Promise<void>=>ipcRenderer.invoke('desktop',request),
   desktopState: (receive:(state:DesktopState)=>void)=>{
     const listener=(_:Electron.IpcRendererEvent,state:DesktopState)=>receive(state)
