@@ -114,3 +114,7 @@ Keep native Windows layout controls available. In Main chat add simulation and s
 ## Phase 24.1 - Accurate NOCA explanations
 
 Use local Ollama to select phrasing and render only validated observations. Distinguish the simulation, keep paths out of the prompt and avoid inferring terminal counts or readiness. Check zero, singular, plural, individual services, invalid responses, offline fallback and cancellation. Require a real local model selection in the packaged simulation. Leave live setup and installation separate.
+
+## Phase 24.2 - Live NOCA Lite trial
+
+Use a dedicated Ubuntu WSL user and a separate Ubuntu desktop with no shared Windows folders. Verify the gateway, image signature, SSH host identity, controllers and Lite routes. Require a one-time approval for the three read-only checks in a disposable packaged profile. Verify local explanation, return to Windows, shutdown and regression tests. Keep the installed app unchanged. Do not commit VM images, credentials, raw observations or local configuration.

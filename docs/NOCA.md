@@ -1,6 +1,6 @@
 # NOCA Lite connector
 
-The connector is optional. Your existing Windows controls, Ollama routing and voice settings work without NOCA. Phase 24 was scoped for offline verification. **A live Ubuntu target has not been tested.**
+The connector is optional. Your existing Windows controls, Ollama routing and voice settings work without NOCA. Phase 24.2 verified the three read-only checks and local Ollama explanation against an isolated Ubuntu 24.04 desktop using NOCA 0.0.2 and OpenShell 0.1.4.
 
 ## Try it locally
 
@@ -12,9 +12,19 @@ The connector is optional. Your existing Windows controls, Ollama routing and vo
 
 For example, “The simulated desktop has 2 visible windows and 1 registered browser session. The working directory is listed above.” A reported directory tells you nothing about how many terminals are open or whether a task can run. If Ollama is offline or replies with an unexpected choice, Jarvis labels the fallback “Local summary” and uses the same checked facts.
 
-## Connected mode for a later live trial
+## Connected mode
 
-This preview expects an existing WSL distribution named Ubuntu, an executable at `/usr/local/bin/noca` inside it, and a configured CLI that works without an interactive shell. An operator must already have a trusted, isolated desktop linked to a running Lite session. The field is the NOCA sandbox name, for example `lite-1`. The connector does not install or start those services, request API credentials or create a session. NVIDIA's default installation location may differ from the fixed path above.
+The 2.4.2 preview runs `/usr/local/bin/noca` as Linux user `jarvis` in the WSL distribution named Ubuntu. This account must own the configured gateway and Lite session. Changing the default WSL user does not change the account Jarvis uses. Docker group membership gives the operator broad control inside WSL. Keep the operator separate from the guest desktop and never share personal folders with the guest.
+
+An operator must already have a trusted, isolated desktop linked to a running Lite session. The field is the NOCA sandbox name, for example `jarvis-lite`. The connector does not install or start those services, request API credentials or create a session. NVIDIA's default installation location may differ from the fixed path above.
+
+### Optional live test
+
+Start the isolated guest and check that the intended X11 session owns its display. A graphical login screen can occupy the display and prevent the test desktop from starting. Start the registered controller bundle. Verify all three services are ready with `noca vm services status <vm>`. SSH reachability alone is insufficient.
+
+Check `noca gateway status`, `noca sandbox list` and `noca task session status <sandbox>` as the operator. Verify the expected guest is linked and the Lite session is running before inspecting. A ready sandbox alone does not establish controller readiness.
+
+Set `MYJARVIS_TEST_EXE` to the unpacked preview executable and `MYJARVIS_NOCA_TARGET` to the approved sandbox name. Run `node --test release-tests/noca-live.mjs`. Check the target and choose **Allow once** in the native dialog. The test uses a disposable profile, requires all three findings and an Ollama-selected explanation, and returns to Windows controls. Without a target it skips. Stop the session and guest after the trial.
 
 Choose **Connected NOCA Lite**, enter the name, select the checks and choose **Review inspection**. Review the named target and permissions. Approval allows one inspection. No approval is saved. Each check issues one `noca task send` request with JSON output. Only these paths are supported.
 
@@ -24,7 +34,7 @@ Choose **Connected NOCA Lite**, enter the name, select the checks and choose **R
 | Browser sessions | browser GET `/session/count` | Number registered, which does not guarantee a responsive page |
 | Working directory | terminal GET `/command/working-directory` | Absolute Linux path, shown only in the report |
 
-The controller must expose these routes to the linked Lite session. The adapter expects `data.status_code` and `data.body`. It accepts a window list or a windows/roots array, a count or count field, and a path or working_directory/cwd field. Unknown schemas and HTTP errors fail closed. Validate actual response shapes before relying on any live observation.
+The 0.0.2 CLI returns top-level `status_code` and `body`. Jarvis checks the service, GET method, path and non-mutating flag. It counts `body.data.roots`, rejects truncated desktop lists, reads `body.active_sessions` instead of browser capacity and validates `body.working_directory`. The wrapped `data.status_code` and `data.body` format remains supported for simulation and earlier fixtures.
 
 **Stop inspection** cancels the local client and remaining checks. A request already sent may still finish and appear in NOCA's own records. NOCA can retain request metadata independently. Jarvis does not write reports to chat, memory or a project. Closing the panel, hiding the app or locking the desktop clears local results. No screenshots, browser page contents, remote clicks, command execution or file transfers are requested.
 

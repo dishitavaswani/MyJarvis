@@ -60,7 +60,7 @@ test('Desktop switches between Windows and NOCA, gates reads and cancels work',{
     const log=await events()
     assert.equal(log.length,5)
     for(const args of log.slice(2)){
-      assert.deepEqual(args.slice(0,9),['--distribution','Ubuntu','--cd','~','--exec','/usr/local/bin/noca','task','send','lite-1'])
+      assert.deepEqual(args.slice(0,11),['--distribution','Ubuntu','--user','jarvis','--cd','~','--exec','/usr/local/bin/noca','task','send','lite-1'])
       assert.equal(args[args.indexOf('--method')+1],'GET')
     }
     await policy('wait')

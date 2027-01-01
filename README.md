@@ -187,7 +187,7 @@ The tracker records your applications locally. It does not submit them. See the 
 
 In Main chat, open **Desktop**, select **Inspect an isolated desktop** and choose **Run simulation**. The sample workspace has two windows, one registered browser session and a project folder. Select the optional explanation to ask your local model what those numbers mean. Use **Back to Windows** to return to local window controls.
 
-Connected mode needs an existing NVIDIA NOCA Lite session. Jarvis asks before each inspection. The live connection is unverified. No NOCA software, target machine or model is included. [Read the connector guide](docs/NOCA.md).
+Connected mode needs a running NVIDIA NOCA Lite session. Jarvis asks before each inspection. The 2.4.2 preview passed a live read-only test against an isolated Ubuntu desktop using NOCA 0.0.2. Desktop accessibility entries can include more than ordinary windows. No NOCA software, target machine or model is included. [Read the connector guide](docs/NOCA.md).
 
 ## What stays on my PC?
 

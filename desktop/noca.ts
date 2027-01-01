@@ -26,7 +26,7 @@ export function nocaControl(win:BrowserWindow){
         const names=plan.map(p=>p.label).join(', ')
         const {response}=await dialog.showMessageBox(win,{type:'question',buttons:['Cancel','Allow once'],
           defaultId:0,cancelId:0,message:'Inspect NOCA Lite target '+input.target+'?',
-          detail:'Ubuntu via WSL. Read only: '+names+'. NOCA records request metadata. '+
+          detail:'Ubuntu via WSL as jarvis. Read only: '+names+'. NOCA records request metadata. '+
             (input.explain?'Local Ollama receives only counts and availability.':'No model will receive the results.')})
         if(signal.aborted||response!==1||!win.isVisible())throw Error('Cancelled')
         const installed=await command('reg.exe',['query','HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Lxss',
@@ -35,7 +35,7 @@ export function nocaControl(win:BrowserWindow){
           return {source:'Setup required',findings:[],explanation:'Ubuntu on WSL is unavailable. No target contacted. Use Simulation or set up NOCA separately.'}
       }
       return await inspect(input,AbortSignal.any([signal,AbortSignal.timeout(75000)]),
-        (args,s)=>command('wsl.exe',['--distribution','Ubuntu','--cd','~','--exec','/usr/local/bin/noca',...args],s),
+        (args,s)=>command('wsl.exe',['--distribution','Ubuntu','--user','jarvis','--cd','~','--exec','/usr/local/bin/noca',...args],s),
         (summary,s)=>router.run('chat',model=>chatCompletion(model,{
           messages:[{role:'system',content:'Choose the most natural wording for these observations. Computer counts visible windows, browser counts registered sessions, terminal only indicates a reported working directory. A uses "has" for counts and points to the directory listed above. B uses "shows" for counts and says the workspace reported its working directory. Ignore absent checks. Reply with exactly A or B.'},
             {role:'user',content:summary}],options:{num_ctx:4096,num_predict:8}},s),s))

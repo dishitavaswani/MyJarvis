@@ -26,17 +26,22 @@ export function planInspection(input:Inspection){
 function parse(service:Service,raw:string){
   if(Buffer.byteLength(raw)>262144)throw Error('Response too large')
   const result=JSON.parse(raw)
-  const data=result?.data
+  const direct=Object.hasOwn(result??{},'status_code')
+  if(direct&&(result.method!=='GET'||result.service!==service||result.path!==checks[service].path||
+    result.mutating!==false||result.data!==undefined))throw Error('Unexpected NOCA route')
+  const data=direct?result:result?.data
   if(result?.error||result?.ok===false||result?.success===false||!Number.isInteger(data?.status_code)||
     data.status_code<200||data.status_code>=300)throw Error('Controller did not succeed')
   const body=data.body
+  if(body?.ok===false||body?.error||body?.success===false)throw Error('Service failed')
   if(service==='computer'){
-    const rows=Array.isArray(body)?body:body?.windows??body?.roots
+    if(body?.data?.truncated===true)throw Error('Incomplete desktop list')
+    const rows=direct?body?.data?.roots:Array.isArray(body)?body:body?.windows??body?.roots
     if(Array.isArray(rows)&&rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)))
       return {value:String(rows.length),metric:rows.length}
   }
   if(service==='browser'){
-    const count=body?.count??body
+    const count=direct?body?.active_sessions:body?.count??body
     if(Number.isSafeInteger(count)&&count>=0)return {value:String(count),metric:count}
   }
   if(service==='terminal'){
@@ -54,10 +59,11 @@ const samples={computer:{windows:[{title:'Editor'},{title:'Browser'}]},browser:{
 // Ollama chooses the phrasing. Only validated controller data supplies facts.
 function describe(metrics:Record<string,string|number>,demo:boolean,choice:string){
   const counts:string[]=[]
-  function count(n:number,noun:string){
-    return (n===0?'no':String(n))+' '+noun+(n===1?'':'s')
+  function count(n:number,noun:string,plural=noun+'s'){
+    return (n===0?'no':String(n))+' '+(n===1?noun:plural)
   }
-  if(typeof metrics.computer==='number')counts.push(count(metrics.computer,'visible window'))
+  if(typeof metrics.computer==='number')counts.push(demo?count(metrics.computer,'visible window'):
+    count(metrics.computer,'accessibility entry','accessibility entries'))
   if(typeof metrics.browser==='number')counts.push(count(metrics.browser,'registered browser session'))
   const lines:string[]=[]
   if(counts.length){
@@ -82,7 +88,7 @@ export async function inspect(input:Inspection,signal:AbortSignal,send:Transport
     const raw=input.mode==='demo'?JSON.stringify({data:{status_code:200,body:samples[service]}}):await send(args,signal)
     signal.throwIfAborted()
     const {value,metric}=parse(service,raw)
-    findings.push({label,value})
+    findings.push({label:input.mode==='live'&&service==='computer'?'Desktop accessibility entries':label,value})
     metrics[service]=metric
   }
   const report:Report={source:input.mode==='demo'?'Simulation':input.target,findings}

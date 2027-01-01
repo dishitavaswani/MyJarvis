@@ -28,7 +28,7 @@ test('NOCA demo stays offline and live summaries exclude target text and headers
     assert.deepEqual(JSON.parse(summary),{computer:1,browser:0,terminal:'available'})
     return 'B'
   })
-  assert.equal(live.explanation,'The desktop shows 1 visible window and no registered browser sessions. The workspace reported its working directory.')
+  assert.equal(live.explanation,'The desktop shows 1 accessibility entry and no registered browser sessions. The workspace reported its working directory.')
   assert.doesNotMatch(JSON.stringify(live),/secret/)
 })
 
@@ -52,7 +52,7 @@ test('a stopped inspection discards late output and never runs the next check',a
 
 test('Only checked facts survive invented prose or an unavailable model',async()=>{
   for(const [check,body,expected] of [
-    ['computer',[],'The desktop has no visible windows.'],
+    ['computer',[],'The desktop has no accessibility entries.'],
     ['browser',2,'The desktop has 2 registered browser sessions.'],
     ['terminal','/private','The working directory is listed above.']
   ]){
@@ -60,5 +60,22 @@ test('Only checked facts survive invented prose or an unavailable model',async()
       const report=await inspect({...input,check,explain:true},signal,async()=>response(body),choose)
       assert.equal(report.explanation.replace(/^Local summary: /,''),expected)
     }
+  }
+})
+
+test('NOCA 0.0.2 direct responses bind the request and discard private fields',async()=>{
+  const sample={service:'computer',method:'GET',mutating:false,path:'/accessibility/windows',
+    status_code:200,body:{ok:true,data:{roots:[{app_name:'private'},{}],truncated:false}}}
+  const replies=[sample,{...sample,service:'browser',path:'/session/count',body:{active_sessions:0,max_sessions:8}},
+    {...sample,service:'terminal',path:'/command/working-directory',body:{working_directory:'/home/lab'}}]
+  const report=await inspect({...input,explain:true},signal,async()=>JSON.stringify(replies.shift()),async text=>{
+    assert.deepEqual(JSON.parse(text),{computer:2,browser:0,terminal:'available'})
+    return 'A'
+  })
+  assert.deepEqual(report.findings.map(f=>f.value),['2','0','/home/lab'])
+  assert.doesNotMatch(JSON.stringify(report),/private/)
+  for(const change of [{mutating:true},{method:'POST'},{service:'browser'},{path:'/wrong'},{status_code:503},
+    {body:{...sample.body,ok:false}},{body:{data:{roots:[],truncated:true}}}]){
+    await assert.rejects(inspect({...input,check:'computer'},signal,async()=>JSON.stringify({...sample,...change}),assert.fail))
   }
 })
