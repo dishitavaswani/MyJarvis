@@ -118,3 +118,7 @@ Use local Ollama to select phrasing and render only validated observations. Dist
 ## Phase 24.2 - Live NOCA Lite trial
 
 Use a dedicated Ubuntu WSL user and a separate Ubuntu desktop with no shared Windows folders. Verify the gateway, image signature, SSH host identity, controllers and Lite routes. Require a one-time approval for the three read-only checks in a disposable packaged profile. Verify local explanation, return to Windows, shutdown and regression tests. Keep the installed app unchanged. Do not commit VM images, credentials, raw observations or local configuration.
+
+## Phase 24.3 - Guest form and checklist automation
+
+Use one native approval per task on the isolated local board. Verify the linked guest, active application, controls and each edit. Test denied approval, invalid requests, protected fields, existing drafts, changed sessions, cancellation, skipping completed items and partial completion. Verify a local save and selected checklist changes in the live guest before release. No general desktop access, remote shell, clipboard, external submissions or model-generated actions.

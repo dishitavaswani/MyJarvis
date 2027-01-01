@@ -1,4 +1,5 @@
 import type {Inspection,Report} from '../core/noca'
+import type {BoardTask} from '../core/nocaTask'
 import type {Preferences,ProfileAction,VisitAction,VisitReply} from '../core/personal'
 import type {MicMode,voiceIntent} from '../core/voice'
 import type {ScheduleAction,ScheduleState} from '../core/schedule'
@@ -57,7 +58,7 @@ const bridge = {
   remember: (text:string,source:number|null):Promise<Fact[]> => ipcRenderer.invoke('remember',{text,source}),
   revise: (id:number,text:string|null):Promise<Fact[]> => ipcRenderer.invoke('revise',{id,text}),
   save: (draft:string) => ipcRenderer.invoke('draft',draft),
-  inspectTarget: (request:Inspection):Promise<Report>=>ipcRenderer.invoke('noca',request),
+  inspectTarget: (request:Inspection|BoardTask):Promise<Report>=>ipcRenderer.invoke('noca',request),
   stopInspection: ():Promise<void>=>ipcRenderer.invoke('noca-stop'),
   clearInspection: (receive:()=>void)=>{
     const listener=()=>receive()

@@ -181,6 +181,7 @@ The tracker records your applications locally. It does not submit them. See the 
 | Get a weekday reminder | **Routines** | Pick a time and decide whether missed runs should catch up, skip or ask. Local routines need Jarvis running. |
 | Arrange two windows | **Desktop** | Preview the layout and approve moves. **Ctrl + Alt + Shift + J** stops desktop moves. This Windows permission only covers layout. |
 | Inspect an isolated workspace | **Desktop → Inspect an isolated desktop** | Start with **Run simulation**. [NOCA Lite](docs/NOCA.md) can read window and browser session counts and the working directory. |
+| Save a task or finish checklist items | **Desktop → Inspect an isolated desktop → Local board tasks** | In the 2.4.3 preview, review one task and let Jarvis carry out and verify the edits on the [isolated guest board](docs/NOCA.md#local-board-tasks-in-the-243-preview). |
 | Review account access | **Connections** | Choose individual operations such as GitHub issue lists or Gmail unread counts. LinkedIn supports your basic profile only. |
 
 ## Try NOCA without setting it up

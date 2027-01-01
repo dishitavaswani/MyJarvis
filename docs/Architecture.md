@@ -314,3 +314,9 @@ Remember only whether an active Main hands-free session was interrupted. Suspend
 The Desktop panel sends a typed inspection to Main. Main checks scope, visibility and busy state and requires a one-use native confirmation for live reads. The core maps selected checks to fixed GET routes. Simulation uses local sample responses through the same parser. Live transport checks Ubuntu registration before calling the fixed Linux CLI through System32 WSL without a shell. No process is installed or provisioned. A failed or cancelled live operation cannot fall back to local desktop control.
 
 The parser rejects malformed, oversized and non-successful responses, drops headers and window contents, and returns only the selected findings. An optional local chat request gets counts and availability without user or target text. The model response is display-only. An abort signal stops dispatch and ignores late replies. See [NOCA](NOCA.md) for the supported contracts and limits.
+
+### Phase 24.3 — Board execution
+
+The main process validates a title or checklist selection and requests native consent. A deterministic executor checks the Lite link and matches the active GTK window by provider, application and title. It scopes snapshots to that root and binds actions to the latest state and element references. It checks session continuity, controller identity, window generation, structure and relevant values before proceeding. Only the task result is passed to the UI. No model selects controls or receives guest text.
+
+The board is a trusted fixture in an isolated VM. Matching accessibility labels cannot authenticate an application on a hostile desktop. Use the dedicated lab only. A failed verification leaves any earlier edits in place. There is no background retry.

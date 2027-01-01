@@ -38,6 +38,19 @@ The 0.0.2 CLI returns top-level `status_code` and `body`. Jarvis checks the serv
 
 **Stop inspection** cancels the local client and remaining checks. A request already sent may still finish and appear in NOCA's own records. NOCA can retain request metadata independently. Jarvis does not write reports to chat, memory or a project. Closing the panel, hiding the app or locking the desktop clears local results. No screenshots, browser page contents, remote clicks, command execution or file transfers are requested.
 
+## Local board tasks in the 2.4.3 preview
+
+The two tasks require the bundled example board source in [noca-board.py](../release-tests/noca-board.py) running in the guest's active X11 session. The board uses Python 3 and GTK 3. Launch it inside the guest as the desktop user with its original filename. Start a fresh board for a new test. The board appends local events to ~/jarvis-board.jsonl inside the guest. Closing it resets the visible controls but retains that file.
+
+Choose **Desktop → Inspect an isolated desktop → Source → Local board tasks**. The target is fixed to **jarvis-lite** linked to **jarvis-lab**. Use only non-sensitive samples. The title can appear in guest records, CLI arguments and NOCA logs.
+
+- **Save a task** enters a title into an empty field, verifies the text, presses **Save locally** and checks the confirmation and empty field. Use up to 80 characters, starting with a letter or digit. A matching last save or existing draft blocks submission.
+- **Complete checklist items** checks only the selected entries. Jarvis skips completed items and checks the entire checklist after each change.
+
+Choose **Review task** to see the native confirmation. **Allow task once** applies to that task alone. Jarvis checks the guest controls by accessibility reference. No screenshot, arbitrary click coordinates, keyboard shortcuts, or browser or terminal requests are used. The task has two minutes after approval. **Stop task** prevents further dispatch. An action already sent can finish. Inspect the board before retrying.
+
+For the manual packaged test, set MYJARVIS_TEST_EXE to the preview and MYJARVIS_BOARD_TEST to form or checklist. Run `node --test release-tests/noca-board.mjs`. Each test needs its own approval. The checklist test expects the first two entries to be unchecked.
+
 ## References and checks
 
 See NVIDIA's [Lite workflow](https://github.com/NVIDIA/NOCA/blob/main/hosted_docs/docs/docs/managed.mdx#lite), [response format](https://github.com/NVIDIA/NOCA/blob/main/hosted_docs/docs/how-it-works/agent/lite-mode.mdx) and [CLI reference](https://github.com/NVIDIA/NOCA/blob/main/hosted_docs/docs/docs/cli-reference.mdx).

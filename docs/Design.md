@@ -154,3 +154,5 @@ In the full Main window, New chat sits beside the chat selector. Other conversat
 ## NOCA Lite
 
 Desktop opens on the existing Windows layout controls. The isolated workspace panel starts in Simulation. Keep the simulation label visible with the sample result. In connected mode, show the requested target, the selected checks, the local explanation option and the approval step. Present observations as text. Stop inspection and Back to Windows return control without changing the native layout. Clear reports on dismissal.
+
+Local board tasks have a separate source option, a fixed sandbox and a named guest. Show the exact title or checklist items in the native approval dialog. Default to Cancel. Keep Stop task available during execution. Distinguish verified changes from already completed items and warn that interrupted operations can leave partial edits.

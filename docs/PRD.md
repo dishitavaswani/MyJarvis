@@ -72,3 +72,7 @@ Start a fresh Main conversation without creating a project. Preserve earlier con
 ## Phase 24 - Isolated workspace inspection
 
 From Main chat the owner can keep using native window layout or review selected information from an isolated workspace. The default is a labeled simulation with no target access. Connected reads require a target name and one-use confirmation. A local explanation is optional. A failed inspection must not silently substitute simulated data or act on Windows. See [NOCA](NOCA.md).
+
+### Phase 24.3 — Local guest tasks
+
+The owner can approve a single local board save or a set of named checklist entries on the isolated guest. Jarvis must verify each edit, skip existing checks, protect pending drafts and stop on an unexpected board. Only the supplied guest board is supported. Browser submissions, arbitrary application control and autonomous terminal access are outside this phase.

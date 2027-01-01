@@ -3,6 +3,7 @@ import {join} from 'node:path'
 import {dialog,type BrowserWindow} from 'electron'
 import {inspect,planInspection,type Inspection,type Report} from '../core/noca'
 import {router,chatCompletion} from '../core/models'
+import {runBoard,type BoardTask} from '../core/nocaTask'
 
 function command(exe:'reg.exe'|'wsl.exe',args:string[],signal:AbortSignal){
   return new Promise<string>((resolve,reject)=>{
@@ -16,12 +17,24 @@ function command(exe:'reg.exe'|'wsl.exe',args:string[],signal:AbortSignal){
 export function nocaControl(win:BrowserWindow){
   let current:AbortController|undefined
   function stop(){current?.abort()}
-  async function run(input:Inspection):Promise<Report>{
+  async function run(input:Inspection|BoardTask):Promise<Report>{
     if(current||!win.isVisible())throw Error('Open Main and finish the current check.')
-    const plan=planInspection(input)
     const active=current=new AbortController()
     const signal=active.signal
     try{
+      const send=(args:string[],s:AbortSignal)=>{
+        if(!win.isVisible()||win.isMinimized())throw Error('Window hidden')
+        return command('wsl.exe',['--distribution','Ubuntu','--user','jarvis','--cd','~','--exec','/usr/local/bin/noca',...args],s)
+      }
+      if(input.mode==='board'){
+        return await runBoard(input,signal,send,async detail=>{
+          const choice=await dialog.showMessageBox(win,{type:'question',buttons:['Cancel','Allow task once'],
+            defaultId:0,cancelId:0,message:'Change the local board on jarvis-lite?',
+            detail:detail+'\n\nGuest: jarvis-lab. Read accessibility controls and verify each change. The guest saves edits locally. NOCA may retain task data. Stop prevents further actions but does not undo changes.'})
+          return choice.response===1
+        })
+      }
+      const plan=planInspection(input)
       if(input.mode==='live'){
         const names=plan.map(p=>p.label).join(', ')
         const {response}=await dialog.showMessageBox(win,{type:'question',buttons:['Cancel','Allow once'],
@@ -35,7 +48,7 @@ export function nocaControl(win:BrowserWindow){
           return {source:'Setup required',findings:[],explanation:'Ubuntu on WSL is unavailable. No target contacted. Use Simulation or set up NOCA separately.'}
       }
       return await inspect(input,AbortSignal.any([signal,AbortSignal.timeout(75000)]),
-        (args,s)=>command('wsl.exe',['--distribution','Ubuntu','--user','jarvis','--cd','~','--exec','/usr/local/bin/noca',...args],s),
+        send,
         (summary,s)=>router.run('chat',model=>chatCompletion(model,{
           messages:[{role:'system',content:'Choose the most natural wording for these observations. Computer counts visible windows, browser counts registered sessions, terminal only indicates a reported working directory. A uses "has" for counts and points to the directory listed above. B uses "shows" for counts and says the workspace reported its working directory. Ignore absent checks. Reply with exactly A or B.'},
             {role:'user',content:summary}],options:{num_ctx:4096,num_predict:8}},s),s))
