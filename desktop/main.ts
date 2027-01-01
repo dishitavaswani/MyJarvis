@@ -80,7 +80,7 @@ else app.whenReady().then(async()=>{
     if((mode==='wake'||mode==='strict')&&(scope!==1||!win.isVisible()))throw Error('Open Main chat')
     if(visiting)expireVisit()
     else resetAudio()
-    if(mode==='off')chat.setManualWake(false)
+    if(mode==='off'){pendingUnlock=false;chat.setManualWake(false)}
     mic=mode
     handsFreeSpeech(handsFree())
     chatSession?.abort()
@@ -101,9 +101,34 @@ else app.whenReady().then(async()=>{
       if(!visiting&&!contents.isDestroyed())contents.send('visit-expired')
     }
   }
-  powerMonitor.on('lock-screen',()=>{stop();endListening()})
-  powerMonitor.on('suspend',()=>{stop();endListening()})
+  // Windows can report both events in either order. Capture eligibility once,
+  // stop input immediately, and only prepare output on an explicit unlock.
+  let pendingUnlock=false
+  function pauseForStandby(){
+    if(closing)return
+    pendingUnlock ||= handsFree()&&scope===1&&!visiting
+    stop()
+    endListening()
+  }
+  powerMonitor.on('lock-screen',pauseForStandby)
+  powerMonitor.on('suspend',pauseForStandby)
+  powerMonitor.on('resume',()=>{if(handsFree())pauseForStandby()})
+  powerMonitor.on('unlock-screen',()=>{
+    if(handsFree())pauseForStandby()
+    if(closing||!pendingUnlock)return
+    pendingUnlock=false
+    const signal=AbortSignal.any([recognition.signal,AbortSignal.timeout(15000)])
+    const allowed=()=>!signal.aborted&&!closing&&scope===1&&!visiting&&mic==='push'&&
+      !busy&&!chat.microphoneDisabled()&&!chat.hasDraft(1)
+    // Give the Windows audio stack time to reconnect. Never open an input device.
+    setTimeout(()=>{
+      if(!allowed())return
+      if(!chat.isMuted())warmFable()
+      void router.prepareAfterUnlock(signal,allowed).catch(()=>{})
+    },1000)
+  })
   contents.on('did-start-loading',()=>{
+    pendingUnlock=false
     if(handsFree())endListening()
     resetAudio()
     visiting=false
@@ -142,6 +167,7 @@ else app.whenReady().then(async()=>{
   }
   function open(id:number){
     available()
+    pendingUnlock=false
     const state=chat.load(id)
     silence()
     connections.cancel()
@@ -475,6 +501,7 @@ else app.whenReady().then(async()=>{
       if(arm&&mic==='push'&&scope===1&&win.isVisible()&&!chat.hasDraft(1))return microphone('strict')
       return mic
     }
+    pendingUnlock=false
     const mode=microphone(value)
     if(mode!=='off')chat.setManualWake(mode==='strict')
     return mode

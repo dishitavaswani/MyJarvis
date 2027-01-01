@@ -328,7 +328,7 @@ function App(){
         <p>Hold F8 to dictate and review before sending. Mute controls speech output separately.</p>
         <button onClick={()=>void chooseMic('push')}>Use push-to-talk only</button>
         <p>Hands-free uses local Whisper on nearby speech, including in the tray. Anyone nearby can speak. Say “Hey Jarvis” followed by a question. Recognized requests go straight to Main chat and are saved there. No audio is saved.</p>
-        <p>Manual launch remembers your choice. Start every request with “Hey Jarvis”. Choose push-to-talk only to forget this setting.</p>
+        <p>Manual launch remembers your choice. Start every request with “Hey Jarvis”. After sleep or lock, turn listening back on here. Choose push-to-talk only to forget this setting.</p>
         <button disabled={mic==='strict'||chat.scope!==1||!idle} onClick={()=>void chooseMic('strict')}>Listen when I open Jarvis</button>
         <p>Session only replaces that preference. After a reply, speak within 12 seconds without repeating the wake phrase. Say “Hey Jarvis, wait” to interrupt and continue, “Hey Jarvis, stop” to end the turn or “Hey Jarvis, stop listening” to disable the mic.</p>
         <button disabled={mic==='wake'||chat.scope!==1||!idle} onClick={()=>void chooseMic('wake')}>Enable Hey Jarvis for this session</button>

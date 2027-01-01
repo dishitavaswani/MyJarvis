@@ -48,3 +48,7 @@ Keep friend matching separate from automatic wake listening. Require consent bef
 ## Phase 22 - Optional Colibri
 
 Only the owner in Main chat can enable a trusted loopback Colibri server for this session. Never infer consent from discovery. Never install a model or launch a server during discovery or testing. Metadata checks are not authentication. Keep existing project boundaries and OpenCode tool denial. Use synthetic data for qualification. Require fresh approval after quitting or losing the selected server.
+
+## Standby
+
+An unlock may warm local models after an interrupted hands-free session. Never resume microphone capture from a power event. The user must explicitly re-enable hands-free mode. Never lock, suspend or restart the owner’s PC as part of automated testing.

@@ -119,6 +119,10 @@ Jarvis starts local recognition during a pause in longer requests. It waits for 
 
 Jarvis checks local memory while listening and renews 4B near expiry. Under memory pressure it can release the idle model. Turning off hands-free mode stops renewals and lets Ollama expire the model normally.
 
+## **23.4** Preparing for chat after standby
+
+An unlock can prepare local speech and chat after an interrupted hands-free session. The microphone waits for your explicit choice. A disabled microphone stays off.
+
 ## What remains open
 
 - Measure cold speech startup on longer everyday conversations and investigate any repeatable mid-sentence stops.

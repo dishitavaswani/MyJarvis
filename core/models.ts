@@ -237,6 +237,18 @@ export class Router{
     }
     void check()
   }
+  async prepareAfterUnlock(signal:AbortSignal,allowed:()=>boolean){
+    const attempt=()=>this.serial(async()=>{
+      if(allowed())await this.warmChat(signal,freemem,allowed)
+    },signal)
+    try{await attempt()}
+    catch{
+      // Retry once without blocking foreground work while Ollama resumes.
+      if(signal.aborted)return
+      await new Promise(resolve=>setTimeout(resolve,2000))
+      if(!signal.aborted&&allowed())await attempt()
+    }
+  }
   async warmChat(signal:AbortSignal,available=freemem,canWarm=()=>true){
     if(signal.aborted)return
     if(!this.managed&&(available()<5*gib||!canWarm()))return

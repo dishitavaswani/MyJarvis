@@ -339,3 +339,9 @@ The owner confirmed complete replies and a successful mid-question pause on inst
 83 automated checks passed. In matched accelerated expiry tests, two post-idle replies averaged 4900.5 ms on 2.3.3 and 1880.5 ms on 2.3.4. A repeat averaged 1806 ms and verified actual 4B unload and recovery using simulated pressure. The model was preloaded at the start. Fable and Whisper used synthetic microphone input and silent synthesis. See [benchmarks](LocalBenchmarks.md). Other Ollama clients can change residency and a cold Fable worker can still delay replies.
 
 All 17 packaged regression checks passed without skips, including tray wake, microphone disable, guest limits and tracker persistence. Verified 103 local documentation references and 39 phase entries. Next test a longer real idle interval on the laptop after separate installation approval.
+
+## Phase 23.4 - 2.3.5 preview
+
+After an interrupted hands-free session, only an explicit Windows unlock can trigger one-shot 4B and unmuted Fable preparation. The owner chose manual microphone reactivation. No Windows startup or installed profile changes. Verified 83 automated checks and 18 packaged checks in a full clean rerun. Initial guest access timed out, and a focused retry also hit a Main visibility guard. Tests now restore and verify their disposable preview before guarded actions. Production access rules are unchanged. The original visibility issue was intermittent.
+
+Simulated Electron lock, suspend, resume and unlock with fake media, a local Ollama response fixture and silent Fable. Confirmed duplicate unlock protection, manual restart and disabled microphone behavior. No physical sleep test or live post-standby timings. Next is the optional offline-tested NOCA connector.

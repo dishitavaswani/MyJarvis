@@ -102,3 +102,7 @@ Overlap local recognition with silence detection while preserving wake rules and
 ## Phase 23.3 - Conversation model retention
 
 Use finite Ollama keep-alives while hands-free listening is active. Yield memory under pressure and allow recovery without rapid unload and reload cycles. Compare matched post-idle requests with 2.3.3 and verify actual model residency and release using simulated low RAM. Check session cancellation, external expiry changes, routing, wake behavior and packaged regressions. No new models or changes to the installed app.
+
+## Phase 23.4 - Recovery after Windows standby
+
+Pause capture on sleep or lock. After unlock, prepare 4B and Fable once for a previously active hands-free session. Never restore hands-free access automatically. Verify event ordering, duplicate unlock, cancellation, explicit reactivation, microphone disablement and Windows regressions in disposable profiles. Defer physical sleep testing until authorized.

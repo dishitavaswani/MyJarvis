@@ -43,9 +43,23 @@ test('Private enrollment, supervised guest limits and profile removal across res
       }
     })
   }
+  // Guest and microphone access require a visible Main window. Restore only
+  // this disposable test window if Windows minimized it between interactions.
+  const showMain=async()=>{
+    const visible=await app.evaluate(({BrowserWindow})=>{
+      const win=BrowserWindow.getAllWindows()[0]
+      const wasVisible=win.isVisible()
+      if(win.isMinimized())win.restore()
+      if(!win.isVisible())win.showInactive()
+      return [wasVisible,win.isVisible()]
+    })
+    if(!visible[0])console.log('Restored hidden test window')
+    assert.ok(visible[1])
+  }
   const click=name=>page.getByRole('button',{name,exact:true}).click()
   async function capture(name,file){
     await page.evaluate(data=>window.sample=data,clip(file))
+    await showMain()
     await click(name)
     await page.getByText(/Listening for [47] seconds/).waitFor()
     await page.getByText(/Listening for [47] seconds/).waitFor({state:'hidden'})
@@ -67,6 +81,7 @@ test('Private enrollment, supervised guest limits and profile removal across res
     await capture('Record sample 2 of 2','David1')
     await click('Save friend')
     await page.getByText('GuestSample',{exact:true}).waitFor()
+    await showMain()
     await click('Start supervised visit')
     await page.getByLabel('I consent to this voice check').check()
     await capture('Check greeting','David-1')
@@ -86,6 +101,7 @@ test('Private enrollment, supervised guest limits and profile removal across res
     assert.match(prompt[0].content,/encouraging/)
     await click('Personalize')
     await page.getByLabel('Access for GuestSample').selectOption('chat')
+    await showMain()
     await click('Start supervised visit')
     assert.equal((await check('Zira0')).questions,false)
     await app.evaluate(()=>{

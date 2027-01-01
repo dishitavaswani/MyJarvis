@@ -2,7 +2,7 @@
 
 A Windows assistant that runs local AI models on your PC. Talk to Jarvis, pick up an earlier project, or turn a rough idea into a web prototype you can try in your browser.
 
-**Windows 11 x64** · **Personal preview 2.3.4** · **Private preview**
+**Windows 11 x64** · **Personal preview 2.3.5** · **Private preview**
 
 [Get started](#get-started) · [Voice flow](#from-hey-jarvis-to-fable) · [Architecture](#how-jarvis-works) · [Model selection](#how-jarvis-chooses-a-model) · [How Jarvis builds](#from-idea-to-working-prototype) · [Build a tracker](#build-a-job-tracker) · [Voice controls](#talk-to-jarvis) · [Explore every phase](docs/PhaseGuide.md)
 
@@ -51,6 +51,8 @@ Press **Ctrl + Alt + J** to bring up the floating chat over your work. Choose **
 Say **“Hey Jarvis, what’s the capital of Japan?”** in one go. This example follows an ordinary chat question with **Listen when I open Jarvis** enabled, Fable selected and speech unmuted.
 
 ![Whisper transcribes speech locally. Jarvis checks for Hey Jarvis, then sends the question to a model running in Ollama. Main chat shows the full answer while Kokoro reads a short reply in Fable’s voice. Jarvis then waits for the next wake phrase.](docs/images/voice-flow.svg)
+
+**After sleep or lock.** If hands-free listening was on, Jarvis can prepare local 4B and unmuted Fable after Windows unlocks. Open **Microphone settings** and choose **Listen when I open Jarvis** to resume strict wake. Unlocking alone never restarts listening.
 
 **Coming back after a break.** While hands-free listening is on, Jarvis can keep the local 4B conversation model ready. If free RAM drops below 5 GiB, Jarvis asks Ollama to release its idle copy. After memory recovers, Jarvis can load it again. Your next answer may take longer during memory pressure. [See the idle tests](docs/LocalBenchmarks.md).
 
