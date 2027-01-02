@@ -191,6 +191,11 @@ else app.whenReady().then(async()=>{
   const desktop=desktopControl(win)
   app.on('before-quit',desktop.close)
   handle('noca-stop',noca.stop)
+  handle('noca-plan',async text=>{
+    mainOnly()
+    busy=true
+    try{return await noca.plan(text)}finally{busy=false}
+  })
   handle('noca',async request=>{
     mainOnly()
     if(!win.isVisible()||win.isMinimized())throw Error('Open Main chat')
@@ -678,7 +683,7 @@ else app.whenReady().then(async()=>{
     silence()
     clearInspection()
     desktop.act({action:'stop'})
-  },()=>microphone('off'),()=>{void guide(true).catch(()=>{})})
+  },()=>microphone('off'),()=>{void guide(true).catch(()=>{})},noca.stop)
   handle('display',mode=>{if(['full','float','hide'].includes(mode)||(mode==='wake'&&handsFree()))display(mode)})
   checkRoutines()
 })

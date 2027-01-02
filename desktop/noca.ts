@@ -4,6 +4,7 @@ import {dialog,type BrowserWindow} from 'electron'
 import {inspect,planInspection,type Inspection,type Report} from '../core/noca'
 import {router,chatCompletion} from '../core/models'
 import {runBoard,type BoardTask} from '../core/nocaTask'
+import {boardInstructions,proposeBoard} from '../core/nocaPlan'
 
 function command(exe:'reg.exe'|'wsl.exe',args:string[],signal:AbortSignal){
   return new Promise<string>((resolve,reject)=>{
@@ -17,21 +18,37 @@ function command(exe:'reg.exe'|'wsl.exe',args:string[],signal:AbortSignal){
 export function nocaControl(win:BrowserWindow){
   let current:AbortController|undefined
   function stop(){current?.abort()}
+  async function plan(text:string){
+    if(current||!win.isVisible()||win.isMinimized())throw Error('Open Main chat')
+    const active=current=new AbortController()
+    const signal=AbortSignal.any([active.signal,AbortSignal.timeout(60000)])
+    try{
+      const proposal=await proposeBoard(text,prompt=>router.run('chat',model=>chatCompletion(model,{
+        messages:[{role:'system',content:boardInstructions},{role:'user',content:prompt}],
+        format:'json',options:{temperature:0,num_ctx:4096,num_predict:128}
+      },signal),signal))
+      signal.throwIfAborted()
+      return proposal
+    }catch{throw Error('No verified plan')}
+    finally{current=undefined}
+  }
   async function run(input:Inspection|BoardTask):Promise<Report>{
     if(current||!win.isVisible())throw Error('Open Main and finish the current check.')
     const active=current=new AbortController()
     const signal=active.signal
     try{
+      let approvedBoard=false
       const send=(args:string[],s:AbortSignal)=>{
-        if(!win.isVisible()||win.isMinimized())throw Error('Window hidden')
+        if(win.isDestroyed()||!(win.isMinimized()?approvedBoard:win.isVisible()))throw Error('Window hidden')
         return command('wsl.exe',['--distribution','Ubuntu','--user','jarvis','--cd','~','--exec','/usr/local/bin/noca',...args],s)
       }
       if(input.mode==='board'){
         return await runBoard(input,signal,send,async detail=>{
           const choice=await dialog.showMessageBox(win,{type:'question',buttons:['Cancel','Allow task once'],
             defaultId:0,cancelId:0,message:'Change the local board on jarvis-lite?',
-            detail:detail+'\n\nGuest: jarvis-lab. Read accessibility controls and verify each change. The guest saves edits locally. NOCA may retain task data. Stop prevents further actions but does not undo changes.'})
-          return choice.response===1
+            detail:detail+'\n\nGuest: jarvis-lab. Continues when minimized. Use Stop NOCA in the tray to cancel. The guest saves edits locally. NOCA may retain task data. Stop does not undo edits.'})
+          approvedBoard=choice.response===1&&!signal.aborted
+          return approvedBoard
         })
       }
       const plan=planInspection(input)
@@ -56,5 +73,5 @@ export function nocaControl(win:BrowserWindow){
       throw Error(signal.aborted?'Stopped':'NOCA check incomplete')
     }finally{current=undefined}
   }
-  return {run,stop}
+  return {run,stop,plan}
 }

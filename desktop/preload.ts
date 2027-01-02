@@ -60,6 +60,7 @@ const bridge = {
   save: (draft:string) => ipcRenderer.invoke('draft',draft),
   inspectTarget: (request:Inspection|BoardTask):Promise<Report>=>ipcRenderer.invoke('noca',request),
   stopInspection: ():Promise<void>=>ipcRenderer.invoke('noca-stop'),
+  planBoard: (text:string):Promise<BoardTask>=>ipcRenderer.invoke('noca-plan',text),
   clearInspection: (receive:()=>void)=>{
     const listener=()=>receive()
     ipcRenderer.on('clear-inspection',listener)

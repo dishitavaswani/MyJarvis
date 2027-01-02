@@ -371,3 +371,11 @@ Resume only when owner is available for Allow once. In Ubuntu as jarvis, check D
 Owner approved one task at a time on jarvis-lite linked to jarvis-lab. Implemented scoped accessibility set_text and press for the supplied offline GTK board. The first form prompt expired. A later attempt stopped after listing windows with no guest edits. A read-only replay verified the expected controls. After moving the execution timeout after approval, both native approvals and both live workflows passed with the preview kept visible. Confirmed exactly one local save and the two selected checks, with the third unchanged. No new software or models installed. Guest, gateway and dedicated WSL distribution stopped.
 
 93 automated tests, 19 packaged regressions and two separately approved live tests passed. The trusted guest fixture is required. No general desktop autonomy, external submissions or background retries. Reopen the board in the guest X11 session for future trials and confirm controller readiness first. The owner’s installed Jarvis remains 2.4.2. Installation is a separate decision.
+
+## Phase 24.4 - Natural-language board plans and minimized execution
+
+2.4.3 was installed and verified before this phase. Leave it installed pending separate upgrade approval. 2.4.4 preview uses local inference for editable proposals, preserves native approval and adds tray Stop NOCA. The unslop skill was unavailable. Used the approved existing dark style with a compact green-accented panel. No downloads.
+
+Preview tests checked both proposed plans before guest contact. The first live form attempts stopped at window discovery with no edits. Reopened the board, confirmed focus and refreshed the controllers. Form and checklist passed with the preview minimized during all four action responses. Guest log confirmed only the three expected additions. Stopped the guest, gateway and WSL. Keep the board active and trusted. General application automation remains out of scope.
+
+Parallel tests timed out on desktop control and script parsing. Sequential rerun passed all 95 unchanged checks. All 19 packaged tests passed. Cold Fable onset measured 22476 ms and warm onset 2652 ms during this run. Investigate separately under controlled load. No voice performance improvement claimed.

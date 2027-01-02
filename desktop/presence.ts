@@ -42,7 +42,7 @@ function icon(){
   return nativeImage.createFromBitmap(pixels,{width:32,height:32})
 }
 
-export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void,onMicOff?:()=>void,onSetup?:()=>void){
+export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void,onMicOff?:()=>void,onSetup?:()=>void,onStopNoca?:()=>void){
   const tray=new Tray(icon())
   const shortcut=app.commandLine.hasSwitch('user-data-dir')&&process.argv.includes('--alternate-shortcut')?'Control+Alt+Shift+J':'Control+Alt+J'
   const login=startup(join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs','Startup','MyJarvis.lnk'),process.execPath)
@@ -83,7 +83,7 @@ export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void,onMicOf
     notify()
   }
   function hide(){
-    if(quitting||!win.isVisible())return
+    if(quitting||(!win.isVisible()&&!win.isMinimized()))return
     onHide()
     win.hide()
   }
@@ -99,6 +99,7 @@ export function presence(win:BrowserWindow,load:()=>void,onHide:()=>void,onMicOf
       {label:'Open MyJarvis',click:()=>show(false)},
       {label:registered?'Floating assistant    Ctrl + Alt + J':'Floating assistant (shortcut unavailable)',click:toggle},
       {label:'Hide to tray',click:hide},
+      {label:'Stop NOCA',click:()=>onStopNoca?.()},
       {label:'Disable microphone',click:()=>onMicOff?.()},
       {type:'separator'},
       {label:'Start this build in tray at sign-in',type:'checkbox',enabled:app.isPackaged,checked,click:async()=>{

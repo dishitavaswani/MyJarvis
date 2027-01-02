@@ -20,7 +20,7 @@ export function Desktop({disabled}:{disabled:boolean}){
   }
   return <>
     <button disabled={disabled} onClick={()=>panel.current?.showModal()}>Desktop</button>
-    <dialog className="planner" aria-label="Desktop permissions" ref={panel} onClose={()=>{
+    <dialog className={remote?'planner noca':'planner'} aria-label="Desktop permissions" ref={panel} onClose={()=>{
       void act({action:'close'})
       setRemote(false)
       setState(empty)

@@ -320,3 +320,9 @@ The parser rejects malformed, oversized and non-successful responses, drops head
 The main process validates a title or checklist selection and requests native consent. A deterministic executor checks the Lite link and matches the active GTK window by provider, application and title. It scopes snapshots to that root and binds actions to the latest state and element references. It checks session continuity, controller identity, window generation, structure and relevant values before proceeding. Only the task result is passed to the UI. No model selects controls or receives guest text.
 
 The board is a trusted fixture in an isolated VM. Matching accessibility labels cannot authenticate an application on a hostile desktop. Use the dedicated lab only. A failed verification leaves any earlier edits in place. There is no background retry.
+
+### Phase 24.4 — Planning boundary
+
+The main process routes a short user request to local chat inference through noca-plan. Planning has no guest transport. The parser accepts only a verbatim title or a selection from the fixed checklist. The renderer shows the editable proposal. Main validates the edited data again and requires native consent. The model never supplies an accessibility reference, target, URL or executable step.
+
+Only a board run with a positive response has permission to continue minimized. The flag is local to the run. The tray Stop NOCA action cancels the current abort controller. Lock, suspend, close, hide, renderer loss and shutdown keep their existing cancellation paths.

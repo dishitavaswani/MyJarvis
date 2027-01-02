@@ -76,3 +76,7 @@ From Main chat the owner can keep using native window layout or review selected 
 ### Phase 24.3 — Local guest tasks
 
 The owner can approve a single local board save or a set of named checklist entries on the isolated guest. Jarvis must verify each edit, skip existing checks, protect pending drafts and stop on an unexpected board. Only the supplied guest board is supported. Browser submissions, arbitrary application control and autonomous terminal access are outside this phase.
+
+### Phase 24.4 — Describe a task
+
+The owner can ask for one supported board task in natural language, review and change the proposed fields, and approve the exact changes. No guest contact occurs during planning. A minimized app must finish an approved board task without regaining focus. Restore the window to see the result or use Stop NOCA from the tray to cancel.

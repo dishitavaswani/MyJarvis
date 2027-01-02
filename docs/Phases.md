@@ -122,3 +122,7 @@ Use a dedicated Ubuntu WSL user and a separate Ubuntu desktop with no shared Win
 ## Phase 24.3 - Guest form and checklist automation
 
 Use one native approval per task on the isolated local board. Verify the linked guest, active application, controls and each edit. Test denied approval, invalid requests, protected fields, existing drafts, changed sessions, cancellation, skipping completed items and partial completion. Verify a local save and selected checklist changes in the live guest before release. No general desktop access, remote shell, clipboard, external submissions or model-generated actions.
+
+## Phase 24.4 - Natural-language board plans and minimized execution
+
+Translate a short request to an editable board proposal with the local model. Require one visible approval before execution. Minimize the preview automatically during live tests, verify both actions for each task and compare the resulting guest records. Retain the existing task boundary, cancellation and stop controls. Check malformed proposals, inspect the dark panel layout and run Windows regressions before release.
